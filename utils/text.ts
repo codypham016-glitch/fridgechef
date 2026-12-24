@@ -12,3 +12,9 @@ export function uniqueTags(values: readonly string[]): string[] {
   }
   return [...seen.values()];
 }
+
+/** A SQL LIKE pattern matching text anywhere in a name, treating %, _ and \ as ordinary characters. */
+export function toSearchPattern(search: string): string {
+  const text = search.trim().toLowerCase().replace(/\s+/g, ' ');
+  return `%${text.replace(/[\\%_]/g, '\\$&')}%`;
+}

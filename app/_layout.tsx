@@ -79,6 +79,10 @@ function RootNavigator() {
             name="ingredients/new"
             options={{ presentation: 'modal', title: 'Add ingredient' }}
           />
+          <Stack.Screen
+            name="ingredients/[id]"
+            options={{ presentation: 'modal', title: 'Ingredient' }}
+          />
           <Stack.Screen name="settings/preferences" options={{ title: 'Preferences' }} />
           <Stack.Screen name="settings/delete-account" options={{ title: 'Delete account' }} />
         </Stack.Protected>

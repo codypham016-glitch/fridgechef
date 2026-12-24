@@ -510,6 +510,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      discard_ingredient: {
+        Args: { p_ingredient_id: string; p_reason: Database['public']['Enums']['waste_reason'] };
+        Returns: undefined;
+      };
       get_kitchen_overview: {
         Args: { p_attention_days: number; p_today: string };
         Returns: {

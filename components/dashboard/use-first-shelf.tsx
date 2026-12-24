@@ -5,6 +5,7 @@ import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ErrorState, Notice, Skeleton } from '@/components/common/feedback';
 import { TextLink } from '@/components/common/panel';
+import { Touchable } from '@/components/common/touchable';
 import { CategoryIcon } from '@/components/inventory/category-icon';
 import { colors, radius, spacing } from '@/constants/theme';
 import {
@@ -128,18 +129,25 @@ function Items({ section }: { section: ShelfSection<Ingredient> }) {
       {section.items.slice(0, ITEMS_PER_SECTION).map((item) => {
         const quantity = formatQuantity(item);
         return (
-          <View role="listitem" key={item.id} style={[styles.item, stacked && styles.itemStacked]}>
-            <CategoryIcon category={item.category} size={34} />
-            <View style={!stacked && styles.itemText}>
-              <AppText variant="captionStrong" numberOfLines={2}>
-                {item.name}
-              </AppText>
-              {quantity && (
-                <AppText variant="caption" color="inkMuted" numberOfLines={1}>
-                  {quantity}
+          <View role="listitem" key={item.id}>
+            <Touchable
+              href={{ pathname: '/ingredients/[id]', params: { id: item.id } }}
+              baseStyle={[styles.item, stacked && styles.itemStacked]}
+              hoverStyle={styles.itemHover}
+              pressedStyle={styles.itemHover}
+            >
+              <CategoryIcon category={item.category} size={34} />
+              <View style={!stacked && styles.itemText}>
+                <AppText variant="captionStrong" numberOfLines={2}>
+                  {item.name}
                 </AppText>
-              )}
-            </View>
+                {quantity && (
+                  <AppText variant="caption" color="inkMuted" numberOfLines={1}>
+                    {quantity}
+                  </AppText>
+                )}
+              </View>
+            </Touchable>
           </View>
         );
       })}
@@ -204,6 +212,7 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: radius.small,
     backgroundColor: colors.surface,
   },
+  itemHover: { backgroundColor: colors.sage },
   itemStacked: { flexDirection: 'column', alignItems: 'flex-start', gap: spacing.xs },
   itemText: { flex: 1, minWidth: 0 },
   board: {

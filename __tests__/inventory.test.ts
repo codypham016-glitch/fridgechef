@@ -4,9 +4,13 @@ import {
   emptyIngredient,
   formatQuantity,
   ingredientSchema,
-  toNewIngredient,
+  toIngredientFields,
+  toIngredientValues,
 } from '@/features/inventory/ingredient-form';
+import { dateSourceOptions } from '@/features/inventory/options';
+import type { Ingredient } from '@/services/inventory';
 import { addDays } from '@/utils/dates';
+import { toSearchPattern } from '@/utils/text';
 
 const today = '2026-12-30';
 const dated = (days: number) => ({ expiration_date: addDays(today, days) });
@@ -59,7 +63,7 @@ describe('ingredient form', () => {
   const values = { ...emptyIngredient, name: '  Spinach ' };
 
   it('keeps unknown amounts and dates unknown', () => {
-    expect(toNewIngredient(ingredientSchema.parse(values))).toEqual({
+    expect(toIngredientFields(ingredientSchema.parse(values))).toEqual({
       name: 'Spinach',
       storage_location: 'refrigerator',
       category: 'other',
@@ -67,7 +71,32 @@ describe('ingredient form', () => {
       unit: null,
       expiration_date: null,
       expiration_date_type: null,
+      purchase_date: null,
+      notes: null,
     });
+  });
+
+  it('saves an ingredient unchanged when nothing is edited', () => {
+    const fields = {
+      name: 'Rice',
+      storage_location: 'pantry',
+      category: 'grains',
+      quantity: 1.5,
+      unit: 'kg',
+      expiration_date: '2027-03-01',
+      expiration_date_type: 'ai_estimated',
+      purchase_date: '2026-12-01',
+      notes: 'Opened',
+    } as const;
+    const loaded = toIngredientValues(fields as unknown as Ingredient);
+    expect(toIngredientFields(ingredientSchema.parse(loaded))).toEqual(fields);
+  });
+
+  it('never offers "Estimated by AI" for a date a person enters', () => {
+    const values = (current: Parameters<typeof dateSourceOptions>[0]) =>
+      dateSourceOptions(current).map((option) => option.value);
+    expect(values('user_entered')).toEqual(['manufacturer_label', 'user_entered']);
+    expect(values('ai_estimated')).toContain('ai_estimated');
   });
 
   it('records where a date came from', () => {
@@ -76,7 +105,7 @@ describe('ingredient form', () => {
       expirationDate: today,
       dateSource: 'user_entered',
     });
-    expect(toNewIngredient(parsed)).toMatchObject({
+    expect(toIngredientFields(parsed)).toMatchObject({
       expiration_date: today,
       expiration_date_type: 'user_entered',
     });
@@ -107,4 +136,9 @@ it('summarizes the kitchen in one sentence', () => {
   expect(summary(4, 0)).toMatch(/^Nothing on your shelves/);
   expect(summary(4, 1)).toBe('1 ingredient needs your attention.');
   expect(summary(4, 3)).toBe('3 ingredients need your attention.');
+});
+
+it('searches for the text as typed, not as a pattern', () => {
+  expect(toSearchPattern('  Whole   MILK ')).toBe('%whole milk%');
+  expect(toSearchPattern('50%_\\')).toBe('%50\\%\\_\\\\%');
 });

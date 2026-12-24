@@ -11,10 +11,15 @@ Each milestone ends with passing checks, a tested flow and updated docs.
 - Vercel, EAS Build, Submit and Update configuration
 - A first slice of the kitchen: add an ingredient, view and filter by location
 
-## 2. Kitchen management: next
+## 2. Kitchen management: in progress
 
-- Edit, remove, change amounts, move and mark as used; log waste with a reason
+Done:
+
+- Edit, remove, change amounts, move and mark as used (with undo); log waste with a reason
 - Search, category filter, purchase date, notes and photos
+
+Next:
+
 - Photo recognition and typed or spoken entry, always confirmed by the user before saving
 - Barcode lookup
 - Shared AI plumbing: provider call, response validation, per-user limits and usage log
@@ -47,9 +52,10 @@ Each milestone ends with passing checks, a tested flow and updated docs.
 - Automated browser tests in CI, security review, performance pass
 - iOS and Android device testing, store listings, privacy policy
 
-## Known gaps in milestone 1
+## Known gaps
 
 - Quick actions on Home are limited to "Add ingredient". Scan, generate, plan and shopping list appear
   with the features behind them.
-- An ingredient cannot be edited or removed yet.
+- Photos show on the ingredient's own screen, not in the lists. Lists need small versions first, so
+  they don't download full-size photos.
 - Guest access waits for milestone 3, when there will be something for guests to try.

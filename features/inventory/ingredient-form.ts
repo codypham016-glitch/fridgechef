@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { NewIngredient } from '@/services/inventory';
+import type { Ingredient, IngredientFields } from '@/services/inventory';
 import { isDateKey } from '@/utils/dates';
 
 export const ingredientSchema = z
@@ -33,7 +33,11 @@ export const ingredientSchema = z
     expirationDate: z
       .string()
       .refine((value) => value === '' || isDateKey(value), 'Choose a valid date.'),
-    dateSource: z.enum(['manufacturer_label', 'user_entered']),
+    dateSource: z.enum(['manufacturer_label', 'user_entered', 'ai_estimated']),
+    purchaseDate: z
+      .string()
+      .refine((value) => value === '' || isDateKey(value), 'Choose a valid date.'),
+    notes: z.string().trim().max(1000, 'Use 1,000 characters or fewer.'),
   })
   .refine((values) => values.unit === '' || values.quantity !== '', {
     path: ['quantity'],
@@ -50,9 +54,26 @@ export const emptyIngredient: IngredientValues = {
   unit: '',
   expirationDate: '',
   dateSource: 'manufacturer_label',
+  purchaseDate: '',
+  notes: '',
 };
 
-export function toNewIngredient(values: IngredientValues): NewIngredient {
+export function toIngredientValues(ingredient: Ingredient): IngredientValues {
+  return {
+    name: ingredient.name,
+    location: ingredient.storage_location,
+    category: ingredient.category,
+    quantity: ingredient.quantity?.toString() ?? '',
+    unit: ingredient.unit ?? '',
+    expirationDate: ingredient.expiration_date ?? '',
+    dateSource: ingredient.expiration_date_type ?? emptyIngredient.dateSource,
+    purchaseDate: ingredient.purchase_date ?? '',
+    notes: ingredient.notes ?? '',
+  };
+}
+
+/** Blank answers are stored as unknown, never as a guess. */
+export function toIngredientFields(values: IngredientValues): IngredientFields {
   return {
     name: values.name,
     storage_location: values.location,
@@ -61,6 +82,8 @@ export function toNewIngredient(values: IngredientValues): NewIngredient {
     unit: values.unit === '' ? null : values.unit,
     expiration_date: values.expirationDate === '' ? null : values.expirationDate,
     expiration_date_type: values.expirationDate === '' ? null : values.dateSource,
+    purchase_date: values.purchaseDate === '' ? null : values.purchaseDate,
+    notes: values.notes === '' ? null : values.notes,
   };
 }
 

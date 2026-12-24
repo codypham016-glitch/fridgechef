@@ -16,7 +16,12 @@ import UtensilsCrossed from 'lucide-react-native/icons/utensils-crossed';
 import Wheat from 'lucide-react-native/icons/wheat';
 import type { LucideIcon } from 'lucide-react-native';
 
-import type { IngredientCategory, StorageLocation } from '@/services/inventory';
+import type {
+  DateSource,
+  IngredientCategory,
+  StorageLocation,
+  WasteReason,
+} from '@/services/inventory';
 
 export const storageLocations: Record<StorageLocation, { label: string; icon: LucideIcon }> = {
   refrigerator: { label: 'Refrigerator', icon: Refrigerator },
@@ -49,3 +54,24 @@ function toOptions<K extends string>(record: Record<K, { label: string }>) {
 
 export const storageLocationOptions = toOptions(storageLocations);
 export const ingredientCategoryOptions = toOptions(ingredientCategories);
+
+const dateSources = {
+  manufacturer_label: { label: 'Printed on the package' },
+  user_entered: { label: 'My own estimate' },
+  ai_estimated: { label: 'Estimated by AI' },
+} as const satisfies Record<DateSource, unknown>;
+
+/** "Estimated by AI" is only ever set by the app, so it is offered only while it is true. */
+export function dateSourceOptions(current: DateSource) {
+  return toOptions(dateSources).filter(
+    ({ value }) => value !== 'ai_estimated' || current === 'ai_estimated',
+  );
+}
+
+export const wasteReasonOptions: readonly { value: WasteReason; label: string }[] = [
+  { value: 'expired', label: 'Past its date' },
+  { value: 'spoiled', label: 'Went bad' },
+  { value: 'leftover', label: "Leftovers we didn't eat" },
+  { value: 'disliked', label: "Didn't like it" },
+  { value: 'other', label: 'Something else' },
+];

@@ -38,7 +38,12 @@ export function TextField({ label, hint, error, password = false, ...input }: Te
           aria-invalid={Boolean(error)}
           secureTextEntry={password && !visible}
           placeholderTextColor={colors.inkMuted}
-          style={[inputStyle, password && styles.withToggle, error && styles.invalid]}
+          style={[
+            inputStyle,
+            input.multiline && styles.multiline,
+            password && styles.withToggle,
+            error && styles.invalid,
+          ]}
         />
         {password && (
           <View style={styles.toggle}>
@@ -55,6 +60,7 @@ export function TextField({ label, hint, error, password = false, ...input }: Te
 }
 
 const styles = StyleSheet.create({
+  multiline: { height: 104, paddingVertical: spacing.md, textAlignVertical: 'top' },
   invalid: { borderColor: colors.danger },
   withToggle: { paddingRight: 52 },
   toggle: { position: 'absolute', right: 3, top: 3 },

@@ -44,6 +44,15 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // Sessions are stored without a biometric prompt, so no Face ID permission is needed.
     ['expo-secure-store', { faceIDPermission: false }],
     'expo-status-bar',
+    'expo-image',
+    [
+      'expo-image-picker',
+      {
+        photosPermission: 'Choose photos of your food to keep with your ingredients.',
+        cameraPermission: 'Take photos of your food to keep with your ingredients.',
+        microphonePermission: false,
+      },
+    ],
     '@react-native-community/datetimepicker',
     [
       'expo-splash-screen',

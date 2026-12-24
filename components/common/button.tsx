@@ -17,6 +17,8 @@ type ButtonProps = {
   loadingLabel?: string;
   loading?: boolean;
   disabled?: boolean;
+  /** For a button that shows or hides something: whether it is showing. */
+  expanded?: boolean;
   style?: StyleProp<ViewStyle>;
 } & (
   | { onPress: () => void; href?: never; replace?: never }
@@ -37,6 +39,7 @@ export function Button({
   loading = false,
   loadingLabel,
   disabled = false,
+  expanded,
   style,
   ...action
 }: ButtonProps) {
@@ -48,6 +51,7 @@ export function Button({
       accessibilityRole="button"
       accessibilityLabel={text}
       aria-busy={loading}
+      aria-expanded={expanded}
       disabled={disabled || loading}
       baseStyle={[styles.base, styles[variant], disabled && styles.disabled, style]}
       hoverStyle={hoverStyles[variant]}

@@ -1,29 +1,69 @@
 import type { Database } from '@/types/database';
 import type { DateKey } from '@/utils/dates';
+import { toSearchPattern } from '@/utils/text';
 
+import { deletePhoto, uploadPhoto } from './photos';
 import { getSupabase } from './supabase/client';
 
 type Public = Database['public'];
+type IngredientInsert = Public['Tables']['ingredients']['Insert'];
 export type Ingredient = Public['Tables']['ingredients']['Row'];
-export type NewIngredient = Omit<Public['Tables']['ingredients']['Insert'], 'user_id' | 'id'>;
 export type StorageLocation = Public['Enums']['storage_location'];
 export type IngredientCategory = Public['Enums']['ingredient_category'];
+export type DateSource = NonNullable<Ingredient['expiration_date_type']>;
+export type WasteReason = Public['Enums']['waste_reason'];
+
+/** The columns a person edits. */
+export type IngredientFields = Pick<
+  IngredientInsert,
+  'name' | 'storage_location' | 'category' | 'quantity' | 'unit' | 'notes'
+> &
+  Pick<IngredientInsert, 'purchase_date' | 'expiration_date' | 'expiration_date_type'>;
+
+/** What should happen to the photo when an ingredient is saved. */
+export type PhotoChange =
+  { kind: 'keep' } | { kind: 'remove' } | { kind: 'replace'; localUri: string };
+
+export type IngredientFilters = {
+  location: StorageLocation | null;
+  category: IngredientCategory | null;
+  search: string;
+};
 
 export const INGREDIENT_PAGE_SIZE = 50;
 
+/** Postgres: text that cannot be read as the column's type. */
+const INVALID_ID = '22P02';
+
 /** One page of what is in the kitchen, ordered by location, then name. */
-export async function fetchIngredients(options: {
-  location: StorageLocation | null;
-  page: number;
-}): Promise<Ingredient[]> {
-  const from = options.page * INGREDIENT_PAGE_SIZE;
+export async function fetchIngredients(
+  filters: IngredientFilters,
+  page: number,
+): Promise<Ingredient[]> {
+  const from = page * INGREDIENT_PAGE_SIZE;
   let query = getSupabase().from('ingredients').select('*').is('consumed_at', null);
-  if (options.location) query = query.eq('storage_location', options.location);
+  if (filters.location) query = query.eq('storage_location', filters.location);
+  if (filters.category) query = query.eq('category', filters.category);
+  if (filters.search) query = query.ilike('normalized_name', toSearchPattern(filters.search));
   const { data, error } = await query
     .order('storage_location')
     .order('normalized_name')
     .order('id')
     .range(from, from + INGREDIENT_PAGE_SIZE - 1);
+  if (error) throw error;
+  return data;
+}
+
+/** Null when it does not exist, belongs to someone else, or is no longer in the kitchen. */
+export async function fetchIngredient(id: string): Promise<Ingredient | null> {
+  const { data, error } = await getSupabase()
+    .from('ingredients')
+    .select('*')
+    .eq('id', id)
+    .is('consumed_at', null)
+    .maybeSingle();
+  // A mistyped link can hold something that is not an id at all.
+  if (error?.code === INVALID_ID) return null;
   if (error) throw error;
   return data;
 }
@@ -45,7 +85,59 @@ export async function fetchIngredientsDatedBy(
   return data;
 }
 
-export async function createIngredient(ingredient: NewIngredient): Promise<void> {
-  const { error } = await getSupabase().from('ingredients').insert(ingredient);
+/**
+ * Creates an ingredient, or updates `existing`. A new photo is uploaded before the row is
+ * written and the old one deleted after, so a failure never leaves a row without its photo.
+ */
+export async function saveIngredient(input: {
+  existing: Ingredient | null;
+  fields: IngredientFields;
+  photo: PhotoChange;
+}): Promise<void> {
+  const { existing, fields, photo } = input;
+  const oldPhoto = existing?.image_url ?? null;
+  const uploaded = photo.kind === 'replace' ? await uploadPhoto(photo.localUri) : null;
+  const image_url = photo.kind === 'keep' ? oldPhoto : uploaded;
+
+  const table = getSupabase().from('ingredients');
+  const { error } = existing
+    ? await table
+        .update({ ...fields, image_url })
+        .eq('id', existing.id)
+        .select('id')
+        .single()
+    : await table.insert({ ...fields, image_url });
+  if (error) {
+    if (uploaded) await deletePhoto(uploaded);
+    throw error;
+  }
+  if (oldPhoto && oldPhoto !== image_url) await deletePhoto(oldPhoto);
+}
+
+/** Marks an ingredient as used, or puts it back in the kitchen. */
+export async function setIngredientUsed(id: string, used: boolean): Promise<void> {
+  const { error } = await getSupabase()
+    .from('ingredients')
+    .update({ consumed_at: used ? new Date().toISOString() : null })
+    .eq('id', id)
+    .select('id')
+    .single();
   if (error) throw error;
+}
+
+/** Records food as thrown away and takes it out of the kitchen. */
+export async function discardIngredient(ingredient: Ingredient, reason: WasteReason) {
+  const { error } = await getSupabase().rpc('discard_ingredient', {
+    p_ingredient_id: ingredient.id,
+    p_reason: reason,
+  });
+  if (error) throw error;
+  if (ingredient.image_url) await deletePhoto(ingredient.image_url);
+}
+
+/** Removes an ingredient without recording it as used or wasted, e.g. one added by mistake. */
+export async function removeIngredient(ingredient: Ingredient): Promise<void> {
+  const { error } = await getSupabase().from('ingredients').delete().eq('id', ingredient.id);
+  if (error) throw error;
+  if (ingredient.image_url) await deletePhoto(ingredient.image_url);
 }
