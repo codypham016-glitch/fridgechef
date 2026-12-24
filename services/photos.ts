@@ -5,24 +5,36 @@ import { getSupabase } from './supabase/client';
 
 const BUCKET = 'ingredient-photos';
 const MAX_EDGE = 1200;
+const MAX_EDGE_TO_READ = 1568;
 const SIGNED_URL_SECONDS = 60 * 60;
+
+/** A photo as the picker returns it. */
+export type PickedPhoto = { uri: string; width: number; height: number };
 
 /**
  * Shrinks a chosen photo and re-encodes it as JPEG. Re-encoding also drops hidden details
  * such as the location where the photo was taken.
  */
-export async function preparePhoto(asset: {
-  uri: string;
-  width: number;
-  height: number;
-}): Promise<string> {
-  const context = ImageManipulator.manipulate(asset.uri);
-  if (Math.max(asset.width, asset.height) > MAX_EDGE) {
-    context.resize(asset.width >= asset.height ? { width: MAX_EDGE } : { height: MAX_EDGE });
+async function reencode(photo: PickedPhoto, maxEdge: number, base64: boolean) {
+  const context = ImageManipulator.manipulate(photo.uri);
+  if (Math.max(photo.width, photo.height) > maxEdge) {
+    context.resize(photo.width >= photo.height ? { width: maxEdge } : { height: maxEdge });
   }
   const image = await context.renderAsync();
-  const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.8 });
-  return saved.uri;
+  return image.saveAsync({ format: SaveFormat.JPEG, compress: 0.8, base64 });
+}
+
+/** Prepares a photo to keep with an ingredient. */
+export async function preparePhoto(photo: PickedPhoto): Promise<string> {
+  return (await reencode(photo, MAX_EDGE, false)).uri;
+}
+
+/** Prepares a photo to be read once and not kept. Larger, so small labels stay readable. */
+export async function encodePhoto(photo: PickedPhoto): Promise<{ uri: string; base64: string }> {
+  const { uri, base64 } = await reencode(photo, MAX_EDGE_TO_READ, true);
+  if (!base64) throw new Error('The photo could not be encoded');
+  // Browsers include a "data:image/jpeg;base64," prefix.
+  return { uri, base64: base64.replace(/^data:[^,]*,/, '') };
 }
 
 /** Uploads a prepared photo to the signed-in user's private folder and returns its path. */

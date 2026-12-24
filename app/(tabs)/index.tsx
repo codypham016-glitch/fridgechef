@@ -38,7 +38,12 @@ export default function KitchenScreen() {
           )}
           <View style={styles.actions}>
             <Button label="Add ingredient" href="/ingredients/new" />
-            {!isEmpty && <Button variant="text" label="Scan barcode" href="/ingredients/scan" />}
+            {!isEmpty && (
+              <>
+                <Button variant="text" label="Add several" href="/ingredients/several" />
+                <Button variant="text" label="Scan barcode" href="/ingredients/scan" />
+              </>
+            )}
           </View>
           <UseFirst soon={soon} past={past} today={today} />
         </View>

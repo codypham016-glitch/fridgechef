@@ -150,6 +150,19 @@ export async function saveIngredient(input: {
   if (oldPhoto && oldPhoto !== image_url) await deletePhoto(oldPhoto);
 }
 
+/**
+ * Adds several ingredients, all or none. Each brings its own id, so trying again after a lost
+ * connection never adds the same food twice.
+ */
+export async function addIngredients(
+  items: readonly (IngredientFields & { id: string })[],
+): Promise<void> {
+  const { error } = await getSupabase()
+    .from('ingredients')
+    .upsert([...items]);
+  if (error) throw error;
+}
+
 /** Marks an ingredient as used, or puts it back in the kitchen. */
 export async function setIngredientUsed(id: string, used: boolean): Promise<void> {
   const { error } = await getSupabase()

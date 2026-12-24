@@ -80,6 +80,10 @@ function RootNavigator() {
             options={{ presentation: 'modal', title: 'Add ingredient' }}
           />
           <Stack.Screen
+            name="ingredients/several"
+            options={{ presentation: 'modal', title: 'Add several' }}
+          />
+          <Stack.Screen
             name="ingredients/scan"
             options={{ presentation: 'fullScreenModal', title: 'Scan barcode' }}
           />

@@ -12,12 +12,15 @@ export function IconButton(props: {
   disabled?: boolean;
   /** Smaller and softer, for an icon repeated on every row. The touch area stays the same. */
   quiet?: boolean;
+  /** For an icon that opens and closes something. */
+  expanded?: boolean;
 }) {
   const Icon = props.icon;
   return (
     <Touchable
       accessibilityRole="button"
       accessibilityLabel={props.label}
+      aria-expanded={props.expanded}
       onPress={props.onPress}
       disabled={props.disabled}
       baseStyle={[styles.base, props.disabled && styles.disabled]}

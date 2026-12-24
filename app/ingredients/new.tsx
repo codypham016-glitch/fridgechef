@@ -1,5 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
@@ -8,6 +9,7 @@ import { BlankLines } from '@/components/common/ledger';
 import { Screen } from '@/components/common/screen';
 import { useToast } from '@/components/common/toast';
 import { IngredientForm } from '@/components/inventory/ingredient-form';
+import { spacing } from '@/constants/theme';
 import { normalizeBarcode } from '@/features/inventory/barcode';
 import { emptyIngredient, type IngredientValues } from '@/features/inventory/ingredient-form';
 import { storageLocations } from '@/features/inventory/options';
@@ -35,7 +37,10 @@ export default function NewIngredientScreen() {
         <ScannedProduct key={barcode} barcode={barcode} onSaved={handleSaved} onCancel={close} />
       ) : (
         <>
-          <Button variant="text" label="Scan barcode instead" href="/ingredients/scan" replace />
+          <View style={styles.otherWays}>
+            <Button variant="text" label="Add several" href="/ingredients/several" replace />
+            <Button variant="text" label="Scan barcode" href="/ingredients/scan" replace />
+          </View>
           <IngredientForm initial={emptyIngredient} onSaved={handleSaved} onCancel={close} />
         </>
       )}
@@ -82,3 +87,7 @@ function describeMatch(match: ProductMatch | null): string {
     ? 'Filled in from the last time you added it.'
     : 'From Open Food Facts, which anyone can edit. Check it against the package.';
 }
+
+const styles = StyleSheet.create({
+  otherWays: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg },
+});

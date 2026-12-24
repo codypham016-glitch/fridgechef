@@ -58,7 +58,7 @@ export function Button({
       hoverStyle={styles.active}
       pressedStyle={styles.active}
     >
-      {loading && <ActivityIndicator size="small" color={colors[color]} />}
+      {loading && <ActivityIndicator size="small" color={colors[color]} aria-hidden />}
       <AppText
         variant="strong"
         color={color}

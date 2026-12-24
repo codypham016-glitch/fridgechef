@@ -23,6 +23,43 @@ export type Database = {
   };
   public: {
     Tables: {
+      ai_requests: {
+        Row: {
+          created_at: string;
+          feature: Database['public']['Enums']['ai_feature'];
+          finished_at: string | null;
+          id: string;
+          input_tokens: number | null;
+          model: string;
+          output_tokens: number | null;
+          status: Database['public']['Enums']['ai_request_status'];
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          feature: Database['public']['Enums']['ai_feature'];
+          finished_at?: string | null;
+          id?: string;
+          input_tokens?: number | null;
+          model: string;
+          output_tokens?: number | null;
+          status?: Database['public']['Enums']['ai_request_status'];
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          feature?: Database['public']['Enums']['ai_feature'];
+          finished_at?: string | null;
+          id?: string;
+          input_tokens?: number | null;
+          model?: string;
+          output_tokens?: number | null;
+          status?: Database['public']['Enums']['ai_request_status'];
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       cooking_history: {
         Row: {
           cooked_at: string;
@@ -567,8 +604,21 @@ export type Database = {
       normalize_food_name: { Args: { name: string }; Returns: string };
       put_away_shopping_items: { Args: { p_bought_on: string; p_items: Json }; Returns: undefined };
       save_shopping_list: { Args: { p_name: string }; Returns: string };
+      start_ai_request: {
+        Args: {
+          p_feature: Database['public']['Enums']['ai_feature'];
+          p_model: string;
+          p_total_daily_limit: number;
+          p_user_daily_limit: number;
+          p_user_id: string;
+          p_user_minute_limit: number;
+        };
+        Returns: Record<string, unknown>;
+      };
     };
     Enums: {
+      ai_feature: 'ingredients_from_text' | 'ingredients_from_photo';
+      ai_request_status: 'started' | 'succeeded' | 'refused' | 'unusable' | 'failed';
       cooking_experience: 'beginner' | 'intermediate' | 'advanced';
       cooking_feedback: 'loved' | 'liked' | 'disliked';
       expiration_date_type: 'manufacturer_label' | 'user_entered' | 'ai_estimated';
@@ -709,6 +759,8 @@ export const Constants = {
   },
   public: {
     Enums: {
+      ai_feature: ['ingredients_from_text', 'ingredients_from_photo'],
+      ai_request_status: ['started', 'succeeded', 'refused', 'unusable', 'failed'],
       cooking_experience: ['beginner', 'intermediate', 'advanced'],
       cooking_feedback: ['loved', 'liked', 'disliked'],
       expiration_date_type: ['manufacturer_label', 'user_entered', 'ai_estimated'],

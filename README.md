@@ -83,12 +83,40 @@ npm run types:db
 
 ## AI provider
 
-No AI feature exists yet; the first, photo recognition, arrives in milestone 2. The key will live only in Supabase, never in
-the app, Vercel or EAS:
+"Add several" turns words or a photo into a list of ingredients to confirm. It uses Claude, through
+the `suggest-ingredients` function. Without these settings the rest of the app works as usual, and
+typed lists can still be split at the commas.
 
-```bash
-npx supabase secrets set AI_PROVIDER_API_KEY=your-key
+1. Create an API key in the [Claude Console](https://platform.claude.com), and set a monthly spend
+   limit there.
+2. Choose a model that reads images from the
+   [model list](https://platform.claude.com/docs/en/about-claude/models/overview). It decides the
+   cost of each request and how long the provider keeps the data.
+3. Save both in Supabase, then deploy. The key lives only there, never in the app, Vercel or EAS:
+
+   ```bash
+   npx supabase secrets set AI_PROVIDER_API_KEY=your-key AI_MODEL=your-model-id
+   npx supabase functions deploy suggest-ingredients
+   ```
+
+| Optional setting       | Default | What it limits, over 24 hours                         |
+| ---------------------- | ------- | ----------------------------------------------------- |
+| `AI_USER_DAILY_LIMIT`  | 30      | Requests from one person. 0 turns AI off              |
+| `AI_TOTAL_DAILY_LIMIT` | 500     | Requests from everyone together, which caps your cost |
+
+Each request is logged in `ai_requests` with its model and tokens, never its words or photo. To see
+what each day used, run this in the SQL editor:
+
+```sql
+select created_at::date as day, feature, model, status,
+  count(*), sum(input_tokens) as input_tokens, sum(output_tokens) as output_tokens
+from public.ai_requests group by 1, 2, 3, 4 order by 1 desc;
 ```
+
+To try it locally, put the same settings in `supabase/functions/.env`, which git ignores, and run
+`npx supabase functions serve`.
+
+Before launch, name the AI provider in your privacy policy and in both stores' privacy forms.
 
 ## Deploy the web app to Vercel
 

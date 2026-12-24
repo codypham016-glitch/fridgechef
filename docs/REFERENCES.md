@@ -37,7 +37,7 @@ whole week goes to the list at once.
 ## By screen
 
 **Kitchen.** Food grouped by place, with search, filters and order. Dated food can be acted on where it
-is listed. Done, apart from photo recognition.
+is listed. Writing, scanning and photos all add food. Done.
 
 **Cook: finding a recipe.** Ingredients are the way in. Each recipe leads with its picture, name, time
 and what you have, such as "6 of 7, missing cream", in words and not color alone. Filter by "Missing

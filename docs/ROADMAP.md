@@ -11,20 +11,15 @@ Each milestone ends with passing checks, a tested flow and updated docs.
 - Vercel, EAS Build, Submit and Update configuration
 - A first slice of the kitchen: add an ingredient, view and filter by location
 
-## 2. Kitchen management: in progress
-
-Done:
+## 2. Kitchen management: done
 
 - Edit, remove, change amounts, move and mark as used (with undo); log waste with a reason
 - "Used it up" straight from Use first, and ordering by date
 - Search, category filter, purchase date, notes and photos
 - The kitchen ledger design in [DESIGN.md](DESIGN.md), across every screen
 - Barcode lookup: camera or typed number, product details, and memory of past corrections
-
-Next:
-
-- Photo recognition and typed or spoken entry, always confirmed by the user before saving
-- Shared AI plumbing: provider call, response validation, per-user limits and usage log
+- "Add several": typed or spoken words, or a photo, become a list to confirm before saving
+- Shared AI plumbing: provider call, response validation, limits per person and in total, usage log
 
 ## 3. AI recipe discovery
 

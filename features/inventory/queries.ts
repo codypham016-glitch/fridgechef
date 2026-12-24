@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-query';
 
 import {
+  addIngredients,
   discardIngredient,
   fetchIngredient,
   fetchIngredients,
@@ -113,6 +114,8 @@ function useKitchenMutation<Input>(mutationFn: (input: Input) => Promise<void>) 
 }
 
 export const useSaveIngredient = () => useKitchenMutation(saveIngredient);
+
+export const useAddIngredients = () => useKitchenMutation(addIngredients);
 
 export const useRemoveIngredient = () => useKitchenMutation(removeIngredient);
 

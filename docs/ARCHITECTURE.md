@@ -48,6 +48,15 @@ inventory is cached under `kitchenKey`; invalidating it refreshes the list, "Use
 **Secrets live only in Edge Functions.** Each function verifies its caller with `requireUser` before
 using the service role.
 
+**AI suggests, people decide.** Every AI feature goes through `askForData` in
+`supabase/functions/_shared/ai.ts`, which checks the limits, logs the request, calls the provider and
+validates the answer. `start_ai_request` counts and records in one locked step, so requests sent
+together cannot pass a limit. The log holds tokens and outcomes, never content.
+
+`suggest-ingredients` saves nothing. A photo answer has no field for amounts, an amount from text is
+kept only if the words quoted for it are really in the text, and uncertain food starts unticked. The
+app validates the answer again, then the person confirms it.
+
 ## Differences from the PRD's suggested schema
 
 - `ingredients.consumed_at` supports "mark as consumed" without losing history.
@@ -59,6 +68,7 @@ using the service role.
 - `features/shopping/foods.ts` guesses aisles and storage places. A person's own history comes first.
 - `user_preferences` is keyed by `user_id`, and notification settings are separate columns, off by
   default.
+- `ai_requests` is extra: usage and cost for the AI features, closed to app users.
 - `cooking_history.recipe_title` keeps history readable after a recipe is deleted.
 - Times are named `prep_minutes` and `cook_minutes`.
 

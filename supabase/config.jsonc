@@ -470,6 +470,11 @@
       // The function verifies the caller itself (requireUser), which also works
       // with asymmetric JWT signing keys.
       "verify_jwt": false
+    },
+    "suggest-ingredients": {
+      "enabled": true,
+      // Verifies the caller itself, as above.
+      "verify_jwt": false
     }
   },
 
