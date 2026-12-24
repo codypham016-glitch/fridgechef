@@ -10,6 +10,8 @@ export function IconButton(props: {
   label: string;
   onPress: () => void;
   disabled?: boolean;
+  /** Smaller and softer, for an icon repeated on every row. The touch area stays the same. */
+  quiet?: boolean;
 }) {
   const Icon = props.icon;
   return (
@@ -22,7 +24,11 @@ export function IconButton(props: {
       hoverStyle={styles.active}
       pressedStyle={styles.active}
     >
-      <Icon size={22} color={colors.ink} aria-hidden />
+      <Icon
+        size={props.quiet ? 18 : 22}
+        color={props.quiet ? colors.inkSoft : colors.ink}
+        aria-hidden
+      />
     </Touchable>
   );
 }

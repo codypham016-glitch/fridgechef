@@ -87,6 +87,18 @@ function RootNavigator() {
             name="ingredients/[id]"
             options={{ presentation: 'modal', title: 'Ingredient' }}
           />
+          <Stack.Screen
+            name="shopping/[id]"
+            options={{ presentation: 'modal', title: 'Edit item' }}
+          />
+          <Stack.Screen
+            name="shopping/put-away"
+            options={{ presentation: 'modal', title: 'Put away' }}
+          />
+          <Stack.Screen
+            name="shopping/saved"
+            options={{ presentation: 'modal', title: 'Saved lists' }}
+          />
           <Stack.Screen name="settings/preferences" options={{ title: 'Preferences' }} />
           <Stack.Screen name="settings/delete-account" options={{ title: 'Delete account' }} />
         </Stack.Protected>

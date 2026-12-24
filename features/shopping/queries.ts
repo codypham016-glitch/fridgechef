@@ -1,0 +1,110 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
+import { kitchenKey } from '@/features/inventory/queries';
+import {
+  addSavedList,
+  addShoppingItem,
+  deleteSavedList,
+  fetchPurchases,
+  fetchSavedLists,
+  fetchShoppingList,
+  fetchStock,
+  putAwayShopping,
+  removeShoppingItem,
+  restoreShoppingItem,
+  saveShoppingList,
+  setItemsCleared,
+  updateShoppingItem,
+  type PutAwayItem,
+  type ShoppingItem,
+  type ShoppingItemFields,
+} from '@/services/shopping';
+import type { DateKey } from '@/utils/dates';
+
+const shoppingKey = ['shopping'] as const;
+const listKey = [...shoppingKey, 'list'] as const;
+
+export const useShoppingList = () => useQuery({ queryKey: listKey, queryFn: fetchShoppingList });
+
+export const usePurchases = () =>
+  useQuery({ queryKey: [...shoppingKey, 'purchases'], queryFn: fetchPurchases });
+
+export const useSavedLists = () =>
+  useQuery({ queryKey: [...shoppingKey, 'saved'], queryFn: fetchSavedLists });
+
+/** Under kitchenKey, so any change to the kitchen refreshes it. */
+export const useStock = () => useQuery({ queryKey: [...kitchenKey, 'stock'], queryFn: fetchStock });
+
+function useShoppingMutation<Input, Result>(mutationFn: (input: Input) => Promise<Result>) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSuccess: () => client.invalidateQueries({ queryKey: shoppingKey }),
+  });
+}
+
+export const useAddItem = () => useShoppingMutation(addShoppingItem);
+
+export const useUpdateItem = () =>
+  useShoppingMutation((input: { id: string; fields: ShoppingItemFields }) =>
+    updateShoppingItem(input.id, input.fields),
+  );
+
+export const useRemoveItem = () => useShoppingMutation(removeShoppingItem);
+
+export const useRestoreItem = () => useShoppingMutation(restoreShoppingItem);
+
+export const useSetItemsCleared = () =>
+  useShoppingMutation((input: { ids: readonly string[]; cleared: boolean }) =>
+    setItemsCleared(input.ids, input.cleared),
+  );
+
+export const useSaveList = () => useShoppingMutation(saveShoppingList);
+
+export const useAddSavedList = () => useShoppingMutation(addSavedList);
+
+export const useDeleteSavedList = () => useShoppingMutation(deleteSavedList);
+
+const crossOffKey = [...shoppingKey, 'cross-off'] as const;
+
+/** Crosses an item off, or puts it back. The page changes at once and is corrected if saving fails. */
+export function useCrossOff() {
+  const client = useQueryClient();
+  const show = (id: string, bought: boolean) =>
+    client.setQueryData<ShoppingItem[]>(listKey, (items) =>
+      items?.map((item) => (item.id === id ? { ...item, is_purchased: bought } : item)),
+    );
+  return useMutation({
+    mutationKey: crossOffKey,
+    // One at a time, in order, so quick taps on the same item end on the last one.
+    scope: { id: 'cross-off' },
+    mutationFn: ({ id, bought }: { id: string; bought: boolean }) =>
+      updateShoppingItem(id, { is_purchased: bought }),
+    onMutate: async ({ id, bought }) => {
+      show(id, bought);
+      // A list already on its way would undo the change.
+      await client.cancelQueries({ queryKey: listKey });
+      show(id, bought);
+    },
+    onError: (_error, { id, bought }) => show(id, !bought),
+    onSettled: () => {
+      // Wait for the last of several quick taps, or a refresh would undo the ones still saving.
+      if (client.isMutating({ mutationKey: crossOffKey }) === 1) {
+        return client.invalidateQueries({ queryKey: listKey });
+      }
+    },
+  });
+}
+
+export function usePutAway() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { items: readonly PutAwayItem[]; boughtOn: DateKey }) =>
+      putAwayShopping(input.items, input.boughtOn),
+    onSuccess: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: shoppingKey }),
+        client.invalidateQueries({ queryKey: kitchenKey }),
+      ]),
+  });
+}

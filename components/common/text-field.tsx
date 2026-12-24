@@ -1,6 +1,6 @@
 import Eye from 'lucide-react-native/icons/eye';
 import EyeOff from 'lucide-react-native/icons/eye-off';
-import { useState } from 'react';
+import { useState, type ComponentRef, type Ref } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { colors, fonts, radius, spacing } from '@/constants/theme';
@@ -22,6 +22,7 @@ export const inputStyle = {
 } as const;
 
 type TextFieldProps = Omit<TextInputProps, 'style' | 'secureTextEntry'> & {
+  ref?: Ref<ComponentRef<typeof TextInput>>;
   label: string;
   hideLabel?: boolean;
   hint?: string;

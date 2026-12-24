@@ -386,6 +386,7 @@ export type Database = {
       shopping_items: {
         Row: {
           category: Database['public']['Enums']['grocery_category'];
+          cleared_at: string | null;
           created_at: string;
           estimated_price: number | null;
           id: string;
@@ -400,6 +401,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           category?: Database['public']['Enums']['grocery_category'];
+          cleared_at?: string | null;
           created_at?: string;
           estimated_price?: number | null;
           id?: string;
@@ -413,6 +415,7 @@ export type Database = {
         };
         Update: {
           category?: Database['public']['Enums']['grocery_category'];
+          cleared_at?: string | null;
           created_at?: string;
           estimated_price?: number | null;
           id?: string;
@@ -439,6 +442,7 @@ export type Database = {
           budget: number | null;
           created_at: string;
           id: string;
+          is_current: boolean;
           name: string;
           updated_at: string;
           user_id: string;
@@ -448,6 +452,7 @@ export type Database = {
           budget?: number | null;
           created_at?: string;
           id?: string;
+          is_current?: boolean;
           name: string;
           updated_at?: string;
           user_id?: string;
@@ -456,6 +461,7 @@ export type Database = {
           budget?: number | null;
           created_at?: string;
           id?: string;
+          is_current?: boolean;
           name?: string;
           updated_at?: string;
           user_id?: string;
@@ -516,6 +522,35 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      add_saved_list: { Args: { p_list_id: string }; Returns: number };
+      add_shopping_item: {
+        Args: {
+          p_category: Database['public']['Enums']['grocery_category'];
+          p_name: string;
+          p_quantity?: number;
+          p_unit?: string;
+        };
+        Returns: {
+          category: Database['public']['Enums']['grocery_category'];
+          cleared_at: string | null;
+          created_at: string;
+          estimated_price: number | null;
+          id: string;
+          ingredient_name: string;
+          is_purchased: boolean;
+          normalized_name: string;
+          quantity: number | null;
+          shopping_list_id: string;
+          unit: string | null;
+          user_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'shopping_items';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       discard_ingredient: {
         Args: { p_ingredient_id: string; p_reason: Database['public']['Enums']['waste_reason'] };
         Returns: undefined;
@@ -530,6 +565,8 @@ export type Database = {
         }[];
       };
       normalize_food_name: { Args: { name: string }; Returns: string };
+      put_away_shopping_items: { Args: { p_bought_on: string; p_items: Json }; Returns: undefined };
+      save_shopping_list: { Args: { p_name: string }; Returns: string };
     };
     Enums: {
       cooking_experience: 'beginner' | 'intermediate' | 'advanced';

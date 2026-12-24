@@ -34,9 +34,18 @@ Next:
 - Guest access to Cook without an account
 - Recipes that fit today, and recipe photographs
 
-## 4. Grocery management
+## 4. Grocery management: in progress
 
-- Lists, categories, purchase tracking, budget
+Done:
+
+- One current list: add with suggestions and amounts in words, sorted by aisle, crossed off with a tap
+- Editing, removing, clearing, buying again, and saved lists to reuse
+- What the kitchen already holds, shown next to each item
+- Putting bought food into the kitchen, with a place and a date
+- Estimated cost from people's own guesses, against their weekly budget
+
+Next, once recipes exist:
+
 - Missing ingredients from recipes, compared with what is at home, including unit conversion
 
 ## 5. Meal planning
@@ -56,7 +65,7 @@ Next:
 
 ## Known gaps
 
-- Cook and Shopping say they aren't ready yet. Their content arrives with milestones 3 to 5.
+- Cook says it isn't ready yet. Its content arrives with milestones 3 and 5.
 - Photos show on the ingredient's own screen, not in the lists. Lists need small versions first, so
   they don't download full-size photos.
 - Guest access waits for milestone 3, when there will be something for guests to try.

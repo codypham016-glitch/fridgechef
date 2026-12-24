@@ -52,6 +52,11 @@ using the service role.
 
 - `ingredients.consumed_at` supports "mark as consumed" without losing history.
 - `planned_meals`, `recipe_ingredients` and `shopping_items` carry `user_id` for the isolation above.
+- Each person has one current shopping list, created by the first item and kept unique by an index.
+  Other lists are saved copies. Items that leave the list keep `cleared_at`, which is the history
+  behind "Buy again".
+- Adding, saving and putting away are SQL functions, so each happens completely or not at all.
+- `features/shopping/foods.ts` guesses aisles and storage places. A person's own history comes first.
 - `user_preferences` is keyed by `user_id`, and notification settings are separate columns, off by
   default.
 - `cooking_history.recipe_title` keeps history readable after a recipe is deleted.

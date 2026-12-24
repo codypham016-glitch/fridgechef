@@ -22,14 +22,22 @@ const plurals: Readonly<Record<string, string>> = {
 };
 const singulars = Object.fromEntries(Object.entries(plurals).map(([one, many]) => [many, one]));
 
+/** "cups" and "Cup" are both "cup", so amounts can be compared and added up. */
+export function toSingularUnit(unit: string): string {
+  const word = unit.trim().toLowerCase();
+  return singulars[word] ?? word;
+}
+
+/** Counted units, such as "can". They read naturally after "a". */
+export const countedUnits: readonly string[] = Object.keys(plurals);
+
 /** As a person would say it: "400 g", "2 cups", "half a bag". Null when the amount is unknown. */
 export function formatQuantity(item: { quantity: number | null; unit: string | null }) {
   const { quantity, unit } = item;
   if (quantity === null) return null;
   if (!unit) return String(quantity);
-  const word = unit.toLowerCase();
-  const singular = singulars[word] ?? (word in plurals ? word : null);
-  if (singular === null) return `${quantity} ${unit}`;
+  const singular = toSingularUnit(unit);
+  if (!(singular in plurals)) return `${quantity} ${unit}`;
   if (quantity === 0.5) return `half a ${singular}`;
   return `${quantity} ${quantity > 1 ? plurals[singular] : singular}`;
 }

@@ -3,10 +3,13 @@ import { useState } from 'react';
 import {
   Pressable,
   StyleSheet,
+  type GestureResponderEvent,
   type PressableProps,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+
+import { isWeb } from '@/constants/theme';
 
 type TouchableProps = Omit<PressableProps, 'style' | 'ref'> & {
   /** Makes this a real link: an anchor on web, in-app navigation everywhere. */
@@ -38,9 +41,21 @@ function Surface({
   ...props
 }: Omit<TouchableProps, 'href' | 'replace'> & { style?: unknown }) {
   const [hovered, setHovered] = useState(false);
+  // React Native Web presses checkboxes and radio buttons with Enter only. Browsers use Space.
+  const pressWithSpace: Pick<PressableProps, 'onKeyDown'> = {
+    onKeyDown: (event) => {
+      // On web this is a browser event, which carries more than the native type says.
+      const { key, repeat } = event as unknown as KeyboardEvent;
+      if (key !== ' ') return;
+      event.preventDefault();
+      if (!repeat) props.onPress?.(event as unknown as GestureResponderEvent);
+    },
+  };
+  const isChoice = props.role === 'checkbox' || props.role === 'radio';
   return (
     <Pressable
       {...props}
+      {...(isWeb && isChoice && !props.disabled && pressWithSpace)}
       onHoverIn={(event) => {
         setHovered(true);
         onHoverIn?.(event);

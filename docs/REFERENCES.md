@@ -57,7 +57,7 @@ a note, such as eating out.
 
 **Shopping.** The add line stays at the top and suggests as you type. Items sort themselves by aisle.
 One tap crosses an item off, and it stays visible, struck through, until cleared. Bought food can go
-into the kitchen. Costs are always called estimates.
+into the kitchen. Costs are always called estimates. Done, apart from what recipes and plans will add.
 
 **You.** Plain settings, nothing more.
 
