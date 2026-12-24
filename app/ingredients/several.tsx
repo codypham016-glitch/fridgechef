@@ -6,12 +6,12 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { EmptyState, ErrorNote } from '@/components/common/feedback';
-import { LedgerList, Section } from '@/components/common/ledger';
+import { ListCard, Section } from '@/components/common/list';
 import { Screen } from '@/components/common/screen';
 import { TextField } from '@/components/common/text-field';
 import { useToast } from '@/components/common/toast';
 import { DraftRow } from '@/components/inventory/draft-row';
-import { colors, isWeb, spacing } from '@/constants/theme';
+import { colors, isWeb, radius, spacing } from '@/constants/theme';
 import type { IngredientValues } from '@/features/inventory/ingredient-form';
 import { useAddIngredients } from '@/features/inventory/queries';
 import {
@@ -36,7 +36,7 @@ type Suggested = { drafts: Draft[]; photoUri: string | null };
 
 /** Many ingredients at once, from words or a photo. Nothing is saved until the list is confirmed. */
 export default function AddSeveralScreen() {
-  const close = useClose('/');
+  const close = useClose('/kitchen');
   const [text, setText] = useState('');
   const [suggested, setSuggested] = useState<Suggested | null>(null);
 
@@ -274,12 +274,12 @@ function Confirm(props: {
           title={props.photoUri ? 'In your photo' : 'What you wrote'}
           space={props.photoUri ? 'lg' : 'none'}
         >
-          <LedgerList label="Suggested ingredients">{rows(certain)}</LedgerList>
+          <ListCard label="Suggested ingredients">{rows(certain)}</ListCard>
         </Section>
       )}
       {uncertain.length > 0 && (
         <Section title="Not sure, tick what's right" space={certain.length > 0 ? 'xl' : 'lg'}>
-          <LedgerList label="Uncertain ingredients">{rows(uncertain)}</LedgerList>
+          <ListCard label="Uncertain ingredients">{rows(uncertain)}</ListCard>
         </Section>
       )}
       {props.photoUri && (
@@ -319,6 +319,6 @@ const styles = StyleSheet.create({
     rowGap: spacing.sm,
   },
   photoActions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  photo: { height: 220, marginHorizontal: -spacing.lg, backgroundColor: colors.rule },
+  photo: { height: 220, borderRadius: radius.card, backgroundColor: colors.neutral },
   fine: { marginTop: spacing.md },
 });

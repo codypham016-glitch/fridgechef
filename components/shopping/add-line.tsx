@@ -37,6 +37,7 @@ export function AddLine(props: {
           <TextField
             ref={input}
             hideLabel
+            onDark
             label="Add an item"
             placeholder="2 cartons milk"
             value={text}
@@ -53,7 +54,7 @@ export function AddLine(props: {
             onSubmitEditing={() => add(entry)}
           />
         </View>
-        <Button label="Add" onPress={() => add(entry)} />
+        <Button variant="accent" label="Add" onPress={() => add(entry)} />
       </View>
       {suggestions.length > 0 && (
         <AddChips

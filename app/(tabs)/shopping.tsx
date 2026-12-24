@@ -1,11 +1,13 @@
 import { useState } from 'react';
+import BookMarked from 'lucide-react-native/icons/book-marked';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { EmptyState, ErrorNote, ErrorState } from '@/components/common/feedback';
-import { BlankLines, LedgerList, LedgerRow, Section } from '@/components/common/ledger';
-import { Screen } from '@/components/common/screen';
+import { IconButton } from '@/components/common/icon-button';
+import { LoadingRows, ListCard, ListRow, Section } from '@/components/common/list';
+import { TabScreen } from '@/components/common/tab-screen';
 import { useToast } from '@/components/common/toast';
 import { AddChips } from '@/components/shopping/add-chips';
 import { AddLine } from '@/components/shopping/add-line';
@@ -68,12 +70,14 @@ export default function ShoppingScreen() {
   }
 
   const again = buyAgain(known);
+  const left = list.filter((item) => !item.is_purchased).length;
   return (
-    <Screen>
-      <AppText variant="mono" headingLevel={1} style={styles.heading}>
-        Shopping list
-      </AppText>
-      <AddLine suggest={(typed) => suggestItems(typed, known)} onAdd={add} />
+    <TabScreen
+      title="Shopping list"
+      summary={list.length > 0 && (left > 0 ? `${pluralize(left, 'thing')} to buy` : 'All done')}
+      actions={<IconButton onDark icon={BookMarked} label="Saved lists" href="/shopping/saved" />}
+      tools={<AddLine suggest={(typed) => suggestItems(typed, known)} onAdd={add} />}
+    >
       {error && (
         <View style={styles.error}>
           <ErrorNote>{error}</ErrorNote>
@@ -81,11 +85,11 @@ export default function ShoppingScreen() {
       )}
 
       {query.isPending ? (
-        <View style={styles.lines}>
-          <BlankLines count={6} loading />
+        <View>
+          <LoadingRows count={6} />
         </View>
       ) : query.isError && !query.data ? (
-        <View style={styles.lines}>
+        <View>
           <ErrorState
             message={requestErrorMessage('load your list')()}
             onRetry={() => query.refetch()}
@@ -93,15 +97,14 @@ export default function ShoppingScreen() {
           />
         </View>
       ) : list.length === 0 ? (
-        <View style={styles.lines}>
+        <View>
           <EmptyState message="Write down what you need." />
-          <BlankLines count={4} />
         </View>
       ) : (
         <>
           {groupByAisle(list).map((aisle, index) => (
-            <Section key={aisle.value} title={aisle.label} space={index === 0 ? 'lg' : 'xl'}>
-              <LedgerList label={aisle.label}>
+            <Section key={aisle.value} title={aisle.label} space={index === 0 ? 'none' : 'sm'}>
+              <ListCard label={aisle.label}>
                 {aisle.items.map((item) => (
                   <ItemRow
                     key={item.id}
@@ -110,7 +113,7 @@ export default function ShoppingScreen() {
                     onCrossOff={(bought) => changeBought(item, bought)}
                   />
                 ))}
-              </LedgerList>
+              </ListCard>
             </Section>
           ))}
           <Total list={list} />
@@ -127,8 +130,7 @@ export default function ShoppingScreen() {
           />
         </Section>
       )}
-      <Button variant="text" label="Saved lists" href="/shopping/saved" style={styles.saved} />
-    </Screen>
+    </TabScreen>
   );
 }
 
@@ -146,13 +148,13 @@ function Total({ list }: { list: readonly ShoppingItem[] }) {
   ].filter(Boolean);
   return (
     <View style={styles.total}>
-      <LedgerList label="Estimated cost">
-        <LedgerRow
+      <ListCard label="Estimated cost">
+        <ListRow
           title="Estimated cost"
           detail={notes.length > 0 && <AppText variant="fine">{notes.join(' ')}</AppText>}
-          end={<AppText variant="mono">{cost.total.toFixed(2)}</AppText>}
+          end={<AppText variant="label">{cost.total.toFixed(2)}</AppText>}
         />
-      </LedgerList>
+      </ListCard>
     </View>
   );
 }
@@ -202,9 +204,7 @@ function CrossedOff(props: {
 }
 
 const styles = StyleSheet.create({
-  heading: { marginBottom: spacing.md },
-  error: { marginTop: spacing.md },
-  lines: { marginTop: spacing.lg },
+  error: { marginBottom: spacing.lg },
   total: { marginTop: spacing.xl },
   crossedOff: {
     marginTop: spacing.xl,
@@ -212,5 +212,4 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     columnGap: spacing.lg,
   },
-  saved: { marginTop: spacing.xl },
 });

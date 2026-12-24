@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ErrorState } from '@/components/common/feedback';
-import { BlankLines } from '@/components/common/ledger';
+import { LoadingRows } from '@/components/common/list';
 import { Screen } from '@/components/common/screen';
 import { useToast } from '@/components/common/toast';
 import { IngredientForm } from '@/components/inventory/ingredient-form';
@@ -21,7 +21,7 @@ export default function NewIngredientScreen() {
   const params = useLocalSearchParams<{ barcode?: string }>();
   const barcode = normalizeBarcode(params.barcode ?? '');
   const toast = useToast();
-  const close = useClose('/');
+  const close = useClose('/kitchen');
 
   function handleSaved({ name, location }: IngredientValues) {
     toast(`${name} added to your ${storageLocations[location].label.toLowerCase()}`);
@@ -56,7 +56,7 @@ function ScannedProduct(props: {
   const query = useProduct(props.barcode);
   const [byHand, setByHand] = useState(false);
 
-  if (query.isPending) return <BlankLines count={6} loading />;
+  if (query.isPending) return <LoadingRows count={6} />;
   if (query.isError && !byHand) {
     return (
       <>

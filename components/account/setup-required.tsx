@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
 import { Logo } from '@/components/common/logo';
-import { LedgerList, LedgerRow } from '@/components/common/ledger';
+import { ListCard, ListRow } from '@/components/common/list';
 import { Screen } from '@/components/common/screen';
 import { spacing } from '@/constants/theme';
 
@@ -16,15 +16,15 @@ export function SetupRequired({ missing }: { missing: readonly string[] }) {
 
   return (
     <Screen>
-      <Logo />
+      <Logo width={180} />
       <AppText variant="title" headingLevel={1} style={styles.title}>
         Connect Supabase
       </AppText>
-      <LedgerList label="Missing settings">
+      <ListCard label="Missing settings">
         {missing.map((name) => (
-          <LedgerRow key={name} title={name} />
+          <ListRow key={name} title={name} />
         ))}
-      </LedgerList>
+      </ListCard>
       <AppText style={styles.help}>
         Copy .env.example to .env.local, fill these in, and restart the server. The README explains
         where to find them.

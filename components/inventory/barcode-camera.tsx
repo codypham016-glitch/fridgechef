@@ -4,7 +4,7 @@ import { Linking, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
-import { colors, isWeb, spacing } from '@/constants/theme';
+import { colors, isWeb, radius, spacing } from '@/constants/theme';
 import { normalizeBarcode, PRODUCT_BARCODE_TYPES } from '@/features/inventory/barcode';
 import { prepareBarcodeDecoder } from '@/services/barcode-decoder';
 
@@ -88,7 +88,7 @@ export function BarcodeCamera({ onScan }: { onScan: (barcode: string) => void })
 function Message(props: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
     <View style={[StyleSheet.absoluteFill, styles.center, styles.message]}>
-      <AppText color="paper" role="status" style={styles.text}>
+      <AppText color="raised" role="status" style={styles.text}>
         {props.children}
       </AppText>
       {props.action}
@@ -104,7 +104,8 @@ const styles = StyleSheet.create({
     width: '76%',
     maxWidth: 420,
     height: 160,
-    borderWidth: 2,
-    borderColor: colors.paper,
+    borderWidth: 3,
+    borderRadius: radius.card,
+    borderColor: colors.raised,
   },
 });

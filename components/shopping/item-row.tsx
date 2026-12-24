@@ -1,14 +1,15 @@
 import { useRouter } from 'expo-router';
 import Pencil from 'lucide-react-native/icons/pencil';
-import Square from 'lucide-react-native/icons/square';
-import SquareCheck from 'lucide-react-native/icons/square-check';
+import { CheckMark } from '@/components/common/check-mark';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
 import { IconButton } from '@/components/common/icon-button';
 import { Touchable } from '@/components/common/touchable';
 import { colors, MIN_TOUCH_TARGET, spacing } from '@/constants/theme';
+import { FoodPicture } from '@/components/inventory/food-picture';
 import { formatQuantity } from '@/features/inventory/quantity';
+import { kindOf } from '@/features/shopping/list';
 import type { ShoppingItem } from '@/services/shopping';
 
 /** One tap anywhere on the line crosses it off. */
@@ -23,7 +24,6 @@ export function ItemRow(props: {
   const bought = item.is_purchased;
   const quantity = formatQuantity(item);
   const stock = bought ? null : props.stock;
-  const Box = bought ? SquareCheck : Square;
 
   return (
     <View role="listitem" style={styles.item}>
@@ -36,18 +36,25 @@ export function ItemRow(props: {
         hoverStyle={styles.active}
         pressedStyle={styles.active}
       >
-        <Box size={22} color={bought ? colors.inkSoft : colors.ink} aria-hidden />
+        <View style={bought && styles.faded}>
+          <FoodPicture name={item.ingredient_name} category={kindOf(item).category} size={44} />
+        </View>
         <View style={styles.text}>
-          <AppText color={bought ? 'inkSoft' : 'ink'} style={bought && styles.crossedOff}>
+          <AppText
+            variant="strong"
+            color={bought ? 'inkSoft' : 'ink'}
+            style={bought && styles.crossedOff}
+          >
             {item.ingredient_name}
           </AppText>
+          {quantity && (
+            <AppText variant="label" style={bought && styles.crossedOff}>
+              {quantity}
+            </AppText>
+          )}
           {stock && <AppText variant="fine">{stock}</AppText>}
         </View>
-        {quantity && (
-          <AppText variant="mono" style={[styles.quantity, bought && styles.crossedOff]}>
-            {quantity}
-          </AppText>
-        )}
+        <CheckMark checked={bought} />
       </Touchable>
       <IconButton
         quiet
@@ -78,8 +85,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
   },
-  active: { backgroundColor: colors.raised },
+  faded: { opacity: 0.45 },
+  active: { backgroundColor: colors.neutral },
   text: { flex: 1, minWidth: 0 },
   crossedOff: { textDecorationLine: 'line-through' },
-  quantity: { flexShrink: 1, maxWidth: '45%', textAlign: 'right' },
 });

@@ -5,14 +5,15 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ErrorState } from '@/components/common/feedback';
-import { BlankLines, LedgerList, LedgerRow } from '@/components/common/ledger';
+import { LoadingRows, ListCard, ListRow } from '@/components/common/list';
 import { Screen } from '@/components/common/screen';
 import { useToast } from '@/components/common/toast';
 import { DateMark } from '@/components/inventory/date-mark';
+import { FoodPicture } from '@/components/inventory/food-picture';
 import { IngredientForm } from '@/components/inventory/ingredient-form';
 import { IngredientOutcome } from '@/components/inventory/ingredient-outcome';
 import { IngredientPhoto } from '@/components/inventory/photo-field';
-import { spacing } from '@/constants/theme';
+import { radius, spacing } from '@/constants/theme';
 import { freshnessStatus } from '@/features/inventory/freshness';
 import {
   dateSourceLabel,
@@ -32,12 +33,12 @@ export default function IngredientScreen() {
   const query = useIngredient(id);
   const [editing, setEditing] = useState(false);
   const toast = useToast();
-  const close = useClose('/');
+  const close = useClose('/kitchen');
 
   if (query.isPending) {
     return (
       <Screen>
-        <BlankLines count={6} loading />
+        <LoadingRows count={6} />
       </Screen>
     );
   }
@@ -58,7 +59,7 @@ export default function IngredientScreen() {
         <AppText variant="title" headingLevel={1} style={styles.missing}>
           This isn&apos;t in your kitchen
         </AppText>
-        <Button label="Go to Kitchen" href="/" replace style={styles.start} />
+        <Button label="Go to Kitchen" href="/kitchen" replace style={styles.start} />
       </Screen>
     );
   }
@@ -108,38 +109,49 @@ function IngredientRecord(props: {
         <Button variant="text" label="Back" onPress={props.onDone} />
         <Button variant="text" label="Edit" onPress={props.onEdit} style={styles.edit} />
       </View>
-      {ingredient.image_url && (
+      {ingredient.image_url ? (
         <IngredientPhoto photo={{ savedPath: ingredient.image_url }} subject={ingredient.name} />
+      ) : (
+        <View style={styles.picture}>
+          <FoodPicture name={ingredient.name} category={ingredient.category} />
+        </View>
       )}
-      <AppText variant="mono" style={styles.place}>
-        {storageLocations[ingredient.storage_location].label}
-      </AppText>
-      <AppText variant="title" headingLevel={1} style={styles.name}>
-        {ingredient.name}
-      </AppText>
-      <LedgerList label="Details">
+      <View style={styles.heading}>
+        <View style={styles.name}>
+          <AppText variant="title" headingLevel={1}>
+            {ingredient.name}
+          </AppText>
+          <AppText color="inkSoft">{storageLocations[ingredient.storage_location].label}</AppText>
+        </View>
+        {date && <DateMark date={date} today={today} />}
+      </View>
+      <ListCard label="Details">
         {date && (
-          <LedgerRow
+          <ListRow
             title="Date"
             detail={dateSource && <AppText variant="fine">{dateSourceLabel(dateSource)}</AppText>}
-            end={<DateMark date={date} today={today} />}
+            end={
+              <AppText variant="label" style={styles.value}>
+                {formatDay(date, today)}
+              </AppText>
+            }
           />
         )}
         {facts.map(
           ([label, value]) =>
             value && (
-              <LedgerRow
+              <ListRow
                 key={label}
                 title={label}
                 end={
-                  <AppText variant="mono" style={styles.value}>
+                  <AppText variant="label" style={styles.value}>
                     {value}
                   </AppText>
                 }
               />
             ),
         )}
-      </LedgerList>
+      </ListCard>
       {ingredient.notes && <AppText style={styles.notes}>{ingredient.notes}</AppText>}
       {date && freshnessStatus(date, today) === 'past' && (
         <AppText style={styles.notes}>
@@ -159,8 +171,16 @@ const styles = StyleSheet.create({
   start: { alignSelf: 'flex-start', marginTop: spacing.lg },
   top: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.sm },
   edit: { justifyContent: 'flex-end' },
-  place: { marginTop: spacing.lg },
-  name: { marginTop: spacing.xs, marginBottom: spacing.lg },
+  picture: { borderRadius: radius.card, overflow: 'hidden' },
+  heading: {
+    marginVertical: spacing.lg,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+  },
+  name: { flexShrink: 1 },
   value: { textAlign: 'right' },
   notes: { marginTop: spacing.lg },
   outcome: { marginTop: spacing.xxl },

@@ -13,7 +13,7 @@ import { deleteAccount } from '@/services/auth';
 import { requestErrorMessage } from '@/utils/errors';
 
 export default function DeleteAccountScreen() {
-  const close = useClose('/you');
+  const close = useClose('/profile');
   const { email } = useAccount();
   const [typed, setTyped] = useState('');
   const [deleting, setDeleting] = useState(false);

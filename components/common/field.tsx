@@ -19,14 +19,18 @@ export function Field(props: {
   return (
     <View role={props.group} aria-label={props.group && props.label} style={styles.field}>
       {!props.hideLabel && (
-        <AppText aria-hidden={Boolean(props.group)} color={props.onDark ? 'paper' : 'ink'}>
+        <AppText
+          variant="strong"
+          aria-hidden={Boolean(props.group)}
+          color={props.onDark ? 'raised' : 'ink'}
+        >
           {props.label}
         </AppText>
       )}
       {props.children}
       {props.hint && <AppText variant="fine">{props.hint}</AppText>}
       {props.error && (
-        <AppText color={props.onDark ? 'paper' : 'clay'} role="alert">
+        <AppText color={props.onDark ? 'raised' : 'clay'} role="alert">
           {props.error}
         </AppText>
       )}
@@ -34,4 +38,4 @@ export function Field(props: {
   );
 }
 
-const styles = StyleSheet.create({ field: { gap: spacing.sm - 2 } });
+const styles = StyleSheet.create({ field: { gap: spacing.sm } });

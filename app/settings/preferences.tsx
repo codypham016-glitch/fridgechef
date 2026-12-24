@@ -8,7 +8,7 @@ import {
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ErrorNote } from '@/components/common/feedback';
-import { Section } from '@/components/common/ledger';
+import { Section } from '@/components/common/list';
 import { Screen } from '@/components/common/screen';
 import { useToast } from '@/components/common/toast';
 import { spacing } from '@/constants/theme';
@@ -27,7 +27,7 @@ export default function PreferencesScreen() {
   const account = useAccount();
   const save = useSaveAccount();
 
-  const close = useClose('/you');
+  const close = useClose('/profile');
 
   const form = useForm({
     schema: preferencesSchema,

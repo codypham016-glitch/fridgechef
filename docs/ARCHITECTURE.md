@@ -78,18 +78,14 @@ app validates the answer again, then the person confirms it.
 
 - Tokens are in `constants/theme.ts`, and components never use raw colors. Text pairs are tested for
   WCAG AA contrast.
-- `components/common/ledger.tsx` has the page's structure: `Section`, `LedgerList`, `LedgerRow` and
-  `BlankLines`. `Screen` only sets margins, so each screen keeps its own rhythm.
-- Honey and sage are too light for text (under 3:1 on paper). `DateMark` underlines the date in the
-  status color and writes the words in ink. `inkSoft` is too light on `forestTint`, so text there is
-  ink.
-- Native apps can't set a variable font's axes, so `Fraunces_Display.ttf` is Fraunces fixed at opsz
-  144, SOFT 30, WONK 0 and weight 560, with extended Latin and Vietnamese letters. The other fonts
-  are the stock files.
+- `components/common/tab-screen.tsx` is the frame of the five tabs: green header, light sheet. `Screen`
+  frames forms and details. `list.tsx` has `Section`, `ListCard` and `ListRow`, and `grid.tsx` the tiles.
+- `findDrawing` matches a food's name to one of 485 drawings, listed in `constants/food-drawings.ts`. It
+  returns nothing rather than a near miss, and `FoodPicture` then shows the category's icon.
+- Hovering and pressing change opacity slightly. Going further drops text below AA contrast.
 - In browsers the date field shows words, with the real date input lying transparent on top. Tapping
   it opens the device's own picker.
-- `assets/images/kitchen-print.svg` is original artwork. A photograph can replace it in
-  `KitchenPrint`.
+- App icons, splash and favicon are cut from `assets/brand/logo.webp`.
 
 Use `Touchable` for anything pressable. With `href` it is a real link on web, so opening in a new tab
 and screen readers work.

@@ -6,8 +6,8 @@ import { colors, MIN_TOUCH_TARGET, radius, spacing } from '@/constants/theme';
 import { AppText } from './app-text';
 import { Touchable } from './touchable';
 
-/** Only one primary button per screen. `text` is an underlined link that can also run an action. */
-type Variant = 'primary' | 'secondary' | 'text' | 'danger';
+/** One primary button per screen. `accent` adds things. `text` is a link that can also run an action. */
+type Variant = 'primary' | 'accent' | 'secondary' | 'text' | 'danger';
 
 type ButtonProps = {
   label: string;
@@ -26,7 +26,13 @@ type ButtonProps = {
   | { href: Href; replace?: boolean; onPress?: never }
 );
 
-const textColor = { primary: 'paper', secondary: 'ink', text: 'ink', danger: 'paper' } as const;
+const textColor = {
+  primary: 'raised',
+  accent: 'ink',
+  secondary: 'ink',
+  text: 'forest',
+  danger: 'raised',
+} as const;
 
 export function Button({
   label,
@@ -39,7 +45,7 @@ export function Button({
   style,
   ...action
 }: ButtonProps) {
-  const color = onDark ? 'paper' : textColor[variant];
+  const color = onDark ? 'raised' : textColor[variant];
   const text = loading && loadingLabel ? loadingLabel : label;
   return (
     <Touchable
@@ -59,11 +65,7 @@ export function Button({
       pressedStyle={styles.active}
     >
       {loading && <ActivityIndicator size="small" color={colors[color]} aria-hidden />}
-      <AppText
-        variant="strong"
-        color={color}
-        style={[styles.label, variant === 'text' && styles.link]}
-      >
+      <AppText variant="strong" color={color} style={styles.label}>
         {text}
       </AppText>
     </Touchable>
@@ -84,7 +86,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   primary: { backgroundColor: colors.forest },
-  secondary: { borderColor: colors.ink },
+  accent: { backgroundColor: colors.orange },
+  secondary: { backgroundColor: colors.raised, borderColor: colors.edge },
   text: {
     minWidth: MIN_TOUCH_TARGET,
     paddingHorizontal: 0,
@@ -92,9 +95,8 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
   },
   danger: { backgroundColor: colors.clay },
-  outlinedOnDark: { borderColor: colors.paper },
+  outlinedOnDark: { borderColor: colors.raised },
   disabled: { opacity: 0.45 },
-  active: { opacity: 0.8 },
+  active: { opacity: 0.9 },
   label: { flexShrink: 1, textAlign: 'center' },
-  link: { textDecorationLine: 'underline' },
 });

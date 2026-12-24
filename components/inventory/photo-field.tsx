@@ -5,7 +5,7 @@ import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ErrorNote } from '@/components/common/feedback';
 import { Field } from '@/components/common/field';
-import { colors, isWeb, spacing } from '@/constants/theme';
+import { colors, isWeb, radius, spacing } from '@/constants/theme';
 import { usePhotoUrl } from '@/features/inventory/queries';
 import { usePhotoPicker } from '@/hooks/use-photo-picker';
 import type { PhotoChange } from '@/services/inventory';
@@ -84,6 +84,6 @@ export function PhotoField(props: {
 }
 
 const styles = StyleSheet.create({
-  photo: { width: '100%', height: 220, backgroundColor: colors.rule },
+  photo: { width: '100%', height: 220, borderRadius: radius.card, backgroundColor: colors.neutral },
   actions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg, rowGap: spacing.sm },
 });

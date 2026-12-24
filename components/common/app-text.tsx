@@ -10,7 +10,7 @@ export type AppTextProps = TextProps & {
 };
 
 export function AppText({ variant = 'body', color, headingLevel, style, ...props }: AppTextProps) {
-  const defaultColor = variant === 'mono' || variant === 'fine' ? 'inkSoft' : 'ink';
+  const defaultColor = variant === 'label' || variant === 'fine' ? 'inkSoft' : 'ink';
   return (
     <Text
       {...(headingLevel && { role: 'heading', 'aria-level': headingLevel })}

@@ -1,3 +1,4 @@
+import type { LucideIcon } from 'lucide-react-native';
 import Eye from 'lucide-react-native/icons/eye';
 import EyeOff from 'lucide-react-native/icons/eye-off';
 import { useState, type ComponentRef, type Ref } from 'react';
@@ -10,13 +11,15 @@ import { IconButton } from './icon-button';
 
 export const inputStyle = {
   minHeight: 50,
-  paddingHorizontal: spacing.md,
+  // Not paddingHorizontal: on the web it would win over the room made for an icon.
+  paddingLeft: spacing.md,
+  paddingRight: spacing.md,
   borderRadius: radius.control,
   borderWidth: 1,
-  borderColor: colors.inkSoft,
-  backgroundColor: 'transparent',
+  borderColor: colors.edge,
+  backgroundColor: colors.raised,
   color: colors.ink,
-  fontFamily: fonts.body,
+  fontFamily: fonts.regular,
   /** Smaller, and iOS zooms the page when the input is focused. */
   fontSize: 16,
 } as const;
@@ -28,6 +31,8 @@ type TextFieldProps = Omit<TextInputProps, 'style' | 'secureTextEntry'> & {
   hint?: string;
   error?: string;
   password?: boolean;
+  /** Inside the field, before the text. */
+  icon?: LucideIcon;
   /** On the dark camera screen. */
   onDark?: boolean;
 };
@@ -38,6 +43,7 @@ export function TextField({
   hint,
   error,
   password = false,
+  icon: Icon,
   onDark,
   ...input
 }: TextFieldProps) {
@@ -56,9 +62,15 @@ export function TextField({
             onDark && styles.onDark,
             input.multiline && styles.multiline,
             password && styles.withToggle,
+            Icon && styles.withIcon,
             error && styles.invalid,
           ]}
         />
+        {Icon && (
+          <View pointerEvents="none" style={styles.icon}>
+            <Icon size={20} color={colors.inkSoft} aria-hidden />
+          </View>
+        )}
         {password && (
           <View style={styles.toggle}>
             <IconButton
@@ -75,8 +87,10 @@ export function TextField({
 
 const styles = StyleSheet.create({
   multiline: { minHeight: 104, paddingVertical: spacing.md, textAlignVertical: 'top' },
-  onDark: { color: colors.paper, borderColor: colors.paper },
+  onDark: { borderColor: colors.raised },
   invalid: { borderColor: colors.clay },
+  withIcon: { paddingLeft: 44 },
+  icon: { position: 'absolute', left: 14, top: 15 },
   withToggle: { paddingRight: 52 },
   toggle: { position: 'absolute', right: 3, top: 3 },
 });

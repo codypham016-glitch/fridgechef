@@ -1,4 +1,4 @@
-import { colors } from '@/constants/theme';
+import { colors, foodColors } from '@/constants/theme';
 import { breakpointFor } from '@/hooks/use-breakpoint';
 
 function luminance(hex: string) {
@@ -24,9 +24,16 @@ describe('text contrast meets WCAG AA (4.5:1)', () => {
     ['inkSoft', 'paper'],
     ['inkSoft', 'raised'],
     ['forest', 'paper'],
-    ['paper', 'forest'],
-    ['paper', 'ink'],
-    ['paper', 'clay'],
+    ['forest', 'raised'],
+    ['forest', 'forestTint'],
+    ['raised', 'forest'],
+    ['raised', 'forestLift'],
+    ['forestSoft', 'forest'],
+    ['raised', 'ink'],
+    ['raised', 'clay'],
+    ['ink', 'orange'],
+    ['ink', 'orangeTint'],
+    ['ink', 'clayTint'],
     ['clay', 'paper'],
     ['clay', 'raised'],
   ])('%s on %s', (text, background) => {
@@ -34,8 +41,13 @@ describe('text contrast meets WCAG AA (4.5:1)', () => {
   });
 });
 
-it('input and chip edges are visible on paper (3:1)', () => {
-  expect(contrast(colors.inkSoft, colors.paper)).toBeGreaterThanOrEqual(3);
+it('input and chip edges are visible (3:1)', () => {
+  expect(contrast(colors.edge, colors.paper)).toBeGreaterThanOrEqual(3);
+  expect(contrast(colors.edge, colors.raised)).toBeGreaterThanOrEqual(3);
+});
+
+it.each(Object.entries(foodColors))('drawings show up on the %s tile (3:1)', (_name, color) => {
+  expect(contrast(color.line, color.tile)).toBeGreaterThanOrEqual(3);
 });
 
 it('switches layout exactly at the breakpoints', () => {

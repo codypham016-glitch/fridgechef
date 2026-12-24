@@ -1,19 +1,40 @@
+import type { Href } from 'expo-router';
+import type { LucideIcon } from 'lucide-react-native';
+import Camera from 'lucide-react-native/icons/camera';
+import Package from 'lucide-react-native/icons/package';
+import Plus from 'lucide-react-native/icons/plus';
+import Refrigerator from 'lucide-react-native/icons/refrigerator';
+import ScanBarcode from 'lucide-react-native/icons/scan-barcode';
+import Snowflake from 'lucide-react-native/icons/snowflake';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
-import { Screen } from '@/components/common/screen';
-import { Pantry } from '@/components/inventory/pantry';
-import { UseFirst } from '@/components/inventory/use-first';
-import { colors, spacing } from '@/constants/theme';
+import { ErrorState } from '@/components/common/feedback';
+import { ListCard, ListRow, LoadingRows, Section } from '@/components/common/list';
+import { TabScreen } from '@/components/common/tab-screen';
+import { Touchable } from '@/components/common/touchable';
+import { EmptyKitchen } from '@/components/inventory/empty-kitchen';
+import { PastDate, UseFirst } from '@/components/inventory/use-first';
+import { ShoppingPreview } from '@/components/shopping/shopping-preview';
+import { colors, radius, spacing } from '@/constants/theme';
 import { useAccount } from '@/features/auth/use-account';
 import { splitShelf, summarizeKitchen } from '@/features/inventory/freshness';
+import { storageLocationOptions } from '@/features/inventory/options';
 import { useKitchenOverview, useShelf } from '@/features/inventory/queries';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useNow } from '@/hooks/use-now';
+import type { StorageLocation } from '@/services/inventory';
 import { formatDate } from '@/utils/dates';
+import { requestErrorMessage } from '@/utils/errors';
 
-export default function KitchenScreen() {
+const placeIcons: Record<StorageLocation, LucideIcon> = {
+  refrigerator: Refrigerator,
+  freezer: Snowflake,
+  pantry: Package,
+};
+
+export default function HomeScreen() {
   const { profile } = useAccount();
   const { today, greeting } = useNow();
   const overview = useKitchenOverview(today);
@@ -22,62 +43,134 @@ export default function KitchenScreen() {
   const isEmpty = overview.data?.tracked_ingredients === 0;
   const firstName = profile.full_name.split(' ')[0];
   const { soon, past } = splitShelf(shelf.data ?? [], today);
+  const failed = overview.isError ? overview : shelf.isError ? shelf : null;
 
   return (
-    <Screen spread={desktop}>
-      <View style={desktop && styles.spread}>
-        <View style={desktop && styles.leftPage}>
-          <AppText variant="mono">
-            {formatDate(today, { weekday: 'long', month: 'long', day: 'numeric' })}
-          </AppText>
-          <AppText variant="title" headingLevel={1} style={styles.greeting}>
-            {firstName ? `${greeting}, ${firstName}` : greeting}
-          </AppText>
-          {overview.data && shelf.data && !isEmpty && (
-            <AppText style={styles.summary}>{summarizeKitchen(overview.data, past.length)}</AppText>
-          )}
-          <View style={styles.actions}>
-            <Button label="Add ingredient" href="/ingredients/new" />
-            {!isEmpty && (
-              <>
-                <Button variant="text" label="Add several" href="/ingredients/several" />
-                <Button variant="text" label="Scan barcode" href="/ingredients/scan" />
-              </>
-            )}
-          </View>
-          <UseFirst soon={soon} past={past} today={today} />
+    <TabScreen
+      above={formatDate(today, { weekday: 'long', month: 'long', day: 'numeric' })}
+      title={firstName ? `${greeting}, ${firstName}` : greeting}
+      summary={
+        overview.data && shelf.data && !isEmpty && summarizeKitchen(overview.data, past.length)
+      }
+      tools={
+        <View style={styles.quick}>
+          <QuickAction icon={Plus} label="Add item" href="/ingredients/new" />
+          <QuickAction icon={ScanBarcode} label="Scan" href="/ingredients/scan" />
+          <QuickAction icon={Camera} label="Photo or list" href="/ingredients/several" />
         </View>
-        {!isEmpty && (
-          <View style={desktop ? styles.rightPage : styles.below}>
-            <Pantry today={today} />
-          </View>
-        )}
+      }
+    >
+      <View style={desktop && styles.columns}>
+        <View style={desktop && styles.main}>
+          {failed ? (
+            <ErrorState
+              message={requestErrorMessage('load your kitchen')()}
+              onRetry={() => failed.refetch()}
+              retrying={failed.isFetching}
+            />
+          ) : overview.isPending || shelf.isPending ? (
+            <LoadingRows count={3} />
+          ) : isEmpty ? (
+            <EmptyKitchen />
+          ) : soon.length + past.length === 0 ? (
+            <Section title="Use first" space="none">
+              <ListCard>
+                <ListRow title="Nothing to use up this week." />
+              </ListCard>
+            </Section>
+          ) : (
+            <>
+              <UseFirst items={soon} today={today} />
+              <PastDate items={past} today={today} />
+            </>
+          )}
+        </View>
+        <View style={desktop ? styles.side : styles.below}>
+          <ShoppingPreview />
+          {!isEmpty && (
+            <Section
+              title="Your kitchen"
+              aside={
+                <Button variant="text" label="See all" subject="your kitchen" href="/kitchen" />
+              }
+            >
+              <ListCard label="Your kitchen">
+                {storageLocationOptions.map(({ value, label }) => {
+                  const Icon = placeIcons[value];
+                  return (
+                    <ListRow
+                      key={value}
+                      title={label}
+                      href={{ pathname: '/kitchen', params: { place: value } }}
+                      start={
+                        <View style={styles.place}>
+                          <Icon size={22} color={colors.forest} aria-hidden />
+                        </View>
+                      }
+                    />
+                  );
+                })}
+              </ListCard>
+            </Section>
+          )}
+        </View>
       </View>
-    </Screen>
+    </TabScreen>
+  );
+}
+
+function QuickAction(props: { icon: LucideIcon; label: string; href: Href }) {
+  const Icon = props.icon;
+  return (
+    <Touchable
+      href={props.href}
+      accessibilityLabel={props.label}
+      baseStyle={styles.action}
+      hoverStyle={styles.active}
+      pressedStyle={styles.active}
+    >
+      <View style={styles.actionIcon}>
+        <Icon size={22} color={colors.ink} aria-hidden />
+      </View>
+      <AppText variant="label" color="raised" style={styles.actionLabel}>
+        {props.label}
+      </AppText>
+    </Touchable>
   );
 }
 
 const styles = StyleSheet.create({
-  greeting: { marginTop: spacing.sm },
-  summary: { marginTop: spacing.xs },
-  actions: {
-    marginTop: spacing.lg,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+  quick: { flexDirection: 'row', gap: spacing.sm, maxWidth: 420 },
+  action: {
+    flex: 1,
+    minWidth: 0,
     alignItems: 'center',
-    columnGap: spacing.lg,
-    rowGap: spacing.xs,
+    gap: spacing.sm,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.xs,
+    borderRadius: radius.card,
+    backgroundColor: colors.forestLift,
   },
-  below: { marginTop: spacing.xxl },
-  spread: { flexGrow: 1, flexDirection: 'row' },
-  leftPage: { flex: 2, paddingTop: spacing.xl, paddingRight: spacing.xl },
-  rightPage: {
-    flex: 3,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.xxxl,
-    paddingHorizontal: spacing.lg,
-    marginRight: -spacing.lg,
-    borderLeftWidth: 1,
-    borderLeftColor: colors.rule,
+  actionIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.orange,
+  },
+  actionLabel: { textAlign: 'center' },
+  active: { opacity: 0.9 },
+  columns: { flexDirection: 'row', gap: spacing.xxl },
+  main: { flex: 3, minWidth: 0 },
+  side: { flex: 2, minWidth: 0 },
+  below: { marginTop: spacing.xl },
+  place: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.control,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.forestTint,
   },
 });

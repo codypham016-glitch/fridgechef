@@ -74,12 +74,10 @@ const styles = StyleSheet.create({
     minHeight: MIN_TOUCH_TARGET,
     paddingHorizontal: spacing.md + 2,
     borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.forest,
     backgroundColor: colors.forestTint,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  tagActive: { opacity: 0.7 },
+  tagActive: { opacity: 0.9 },
 });

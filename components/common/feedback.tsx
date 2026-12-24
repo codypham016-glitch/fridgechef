@@ -33,7 +33,7 @@ export function ErrorState(props: { message: string; onRetry: () => void; retryi
   );
 }
 
-/** Red pencil: something failed. Announced to screen readers straight away. */
+/** Something failed. Announced to screen readers straight away. */
 export function ErrorNote({ children }: { children: string }) {
   return (
     <View role="alert" style={styles.note}>

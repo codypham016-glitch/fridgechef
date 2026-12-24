@@ -8,7 +8,7 @@ import { LogoMark } from './logo';
 export function LaunchScreen() {
   return (
     <View role="status" aria-label="Loading FridgeChef" style={styles.screen}>
-      <LogoMark size={88} color={colors.forest} />
+      <LogoMark width={140} />
     </View>
   );
 }

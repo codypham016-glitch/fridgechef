@@ -1,122 +1,98 @@
-import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ErrorNote } from '@/components/common/feedback';
-import { Touchable } from '@/components/common/touchable';
-import { colors, MIN_TOUCH_TARGET, radius, spacing } from '@/constants/theme';
+import { ListCard, ListRow, Section } from '@/components/common/list';
+import { spacing } from '@/constants/theme';
 import type { Ingredient } from '@/services/inventory';
 import type { DateKey } from '@/utils/dates';
 import { pluralize } from '@/utils/text';
 
 import { DateMark } from './date-mark';
+import { FoodPicture } from './food-picture';
+import { IngredientTile } from './ingredient-tile';
 import { useMarkUsed } from './use-mark-used';
 
-const VISIBLE = 5;
+const VISIBLE = 12;
 
-type GroupProps = {
-  title: string;
-  items: readonly Ingredient[];
-  today: DateKey;
-  /** What can be done with each item without opening it. */
-  action?: (item: Ingredient) => ReactNode;
-};
-
-/**
- * The one raised block on the Kitchen page. Food past its date is listed apart, because a date
- * alone does not say whether it is still good to use. It has no shortcut for the same reason: its own
- * page asks whether it was used or thrown away.
- */
-export function UseFirst(props: { soon: Ingredient[]; past: Ingredient[]; today: DateKey }) {
-  const { soon, past, today } = props;
+/** What to use this week, soonest first, in a row that scrolls sideways. */
+export function UseFirst({ items, today }: { items: readonly Ingredient[]; today: DateKey }) {
   const { markUsed, savingId, error } = useMarkUsed();
-  if (soon.length + past.length === 0) return null;
+  if (items.length === 0) return null;
   return (
-    <View style={styles.block}>
-      {soon.length > 0 && (
-        <Group
-          title="Use first"
-          items={soon}
-          today={today}
-          action={(item) => (
-            <Button
-              variant="text"
-              label="Used it up"
-              subject={item.name}
-              loading={savingId === item.id}
-              loadingLabel="Saving"
-              disabled={savingId !== null}
-              onPress={() => markUsed(item)}
-              style={styles.action}
+    <Section
+      title="Use first"
+      space="none"
+      aside={
+        items.length > VISIBLE && (
+          <Button variant="text" label="See all" subject="food to use first" href="/kitchen" />
+        )
+      }
+    >
+      <ScrollView
+        horizontal
+        role="list"
+        aria-label="Use first"
+        showsHorizontalScrollIndicator={false}
+        style={styles.strip}
+        contentContainerStyle={styles.stripContent}
+      >
+        {items.slice(0, VISIBLE).map((item) => (
+          <View key={item.id} role="presentation" style={styles.tile}>
+            <IngredientTile
+              ingredient={item}
+              today={today}
+              action={
+                <Button
+                  variant="text"
+                  label="Used it up"
+                  subject={item.name}
+                  loading={savingId === item.id}
+                  loadingLabel="Saving"
+                  disabled={savingId !== null}
+                  onPress={() => markUsed(item)}
+                  style={styles.action}
+                />
+              }
             />
-          )}
-        />
-      )}
+          </View>
+        ))}
+      </ScrollView>
       {error && <ErrorNote>{error}</ErrorNote>}
-      {past.length > 0 && <Group title="Past the date, check first" items={past} today={today} />}
-    </View>
+    </Section>
   );
 }
 
-function Group({ title, items, today, action }: GroupProps) {
-  const hidden = items.length - VISIBLE;
+/**
+ * Kept apart from "Use first", because a date alone does not say whether food is still good. It has
+ * no shortcut for the same reason: its own page asks whether it was used or thrown away.
+ */
+export function PastDate({ items, today }: { items: readonly Ingredient[]; today: DateKey }) {
+  if (items.length === 0) return null;
+  const visible = items.slice(0, 5);
+  const hidden = items.length - visible.length;
   return (
-    <View role="region" aria-label={title}>
-      <AppText variant="mono" color="ink" headingLevel={2} style={styles.heading}>
-        {title}
-      </AppText>
-      <View role="list">
-        {items.slice(0, VISIBLE).map((item) => (
-          <View role="listitem" key={item.id} style={styles.item}>
-            <Touchable
-              href={{ pathname: '/ingredients/[id]', params: { id: item.id } }}
-              baseStyle={styles.row}
-              hoverStyle={styles.active}
-              pressedStyle={styles.active}
-            >
-              <AppText>{item.name}</AppText>
-              {item.expiration_date && <DateMark date={item.expiration_date} today={today} />}
-            </Touchable>
-            {action?.(item)}
-          </View>
+    <Section title="Past the date, check first">
+      <ListCard label="Past the date, check first">
+        {visible.map((item) => (
+          <ListRow
+            key={item.id}
+            title={item.name}
+            href={{ pathname: '/ingredients/[id]', params: { id: item.id } }}
+            start={<FoodPicture name={item.name} category={item.category} size={44} />}
+            end={item.expiration_date && <DateMark date={item.expiration_date} today={today} />}
+          />
         ))}
-      </View>
-      {hidden > 0 && (
-        <AppText style={styles.more}>{`${pluralize(hidden, 'more', 'more')} below`}</AppText>
-      )}
-    </View>
+        {hidden > 0 && <ListRow title={pluralize(hidden, 'more', 'more')} href="/kitchen" />}
+      </ListCard>
+    </Section>
   );
 }
 
 const styles = StyleSheet.create({
-  block: {
-    marginTop: spacing.xl,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.sm,
-    borderRadius: radius.raised,
-    backgroundColor: colors.forestTint,
-    gap: spacing.lg,
-  },
-  heading: { marginBottom: spacing.sm },
-  item: {
-    borderTopWidth: 1,
-    borderTopColor: colors.tintRule,
-    flexDirection: 'row',
-    alignItems: 'center',
-    columnGap: spacing.md,
-  },
-  action: { alignSelf: 'center', flexShrink: 0 },
-  row: {
-    minHeight: MIN_TOUCH_TARGET + 4,
-    paddingVertical: spacing.md,
-    flexGrow: 1,
-    flexShrink: 1,
-    alignItems: 'flex-start',
-    justifyContent: 'center',
-    gap: spacing.xs,
-  },
-  active: { opacity: 0.7 },
-  more: { paddingVertical: spacing.md },
+  /** Runs to the edges of the page, so a cut-off tile shows there is more. */
+  strip: { marginHorizontal: -spacing.lg },
+  stripContent: { paddingHorizontal: spacing.lg, gap: spacing.md },
+  tile: { width: 148 },
+  action: { paddingHorizontal: spacing.md },
 });

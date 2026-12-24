@@ -21,10 +21,9 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
-    DMMono_400Regular: require('@/assets/fonts/DMMono_400Regular.ttf'),
     Figtree_400Regular: require('@/assets/fonts/Figtree_400Regular.ttf'),
     Figtree_600SemiBold: require('@/assets/fonts/Figtree_600SemiBold.ttf'),
-    Fraunces_Display: require('@/assets/fonts/Fraunces_Display.ttf'),
+    Figtree_700Bold: require('@/assets/fonts/Figtree_700Bold.ttf'),
   });
   // A missing font should not keep anyone out of their kitchen.
   const fontsReady = fontsLoaded || fontError !== null;
@@ -58,7 +57,7 @@ function RootNavigator() {
     if (started) SplashScreen.hideAsync();
   }, [started]);
 
-  // Wait before the first render, or a refresh on /cook would redirect to sign in.
+  // Wait before the first render, or a refresh on /shopping would redirect to sign in.
   if (!started) return <LaunchScreen />;
   if (status === 'unavailable') return <AccountUnavailable />;
 

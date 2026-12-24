@@ -7,7 +7,7 @@ import { ChoiceChips } from '@/components/common/choice-chips';
 import { DateField } from '@/components/common/date-field';
 import { Disclosure } from '@/components/common/disclosure';
 import { ErrorNote, ErrorState } from '@/components/common/feedback';
-import { BlankLines } from '@/components/common/ledger';
+import { LoadingRows } from '@/components/common/list';
 import { Screen } from '@/components/common/screen';
 import { useToast } from '@/components/common/toast';
 import { spacing } from '@/constants/theme';
@@ -59,7 +59,7 @@ export default function PutAwayScreen() {
           <Button label="Go to Shopping" href="/shopping" replace style={styles.start} />
         </>
       ) : (
-        <BlankLines count={5} loading />
+        <LoadingRows count={5} />
       )}
     </Screen>
   );

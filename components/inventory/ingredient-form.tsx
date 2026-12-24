@@ -6,7 +6,7 @@ import { ChoiceChips } from '@/components/common/choice-chips';
 import { DateField } from '@/components/common/date-field';
 import { Disclosure } from '@/components/common/disclosure';
 import { ErrorNote } from '@/components/common/feedback';
-import { Section } from '@/components/common/ledger';
+import { Section } from '@/components/common/list';
 import { TextField } from '@/components/common/text-field';
 import { spacing } from '@/constants/theme';
 import {

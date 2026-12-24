@@ -115,6 +115,14 @@ export function describeStock(name: string, stock: readonly StockItem[]): string
   return `In your kitchen: ${[...totals.values()].map(formatQuantity).join(', ')}`;
 }
 
+/** What kind of thing an item is. Someone who moved it to another aisle knows better than the guess. */
+export function kindOf(
+  item: Pick<ShoppingItem, 'ingredient_name' | 'unit' | 'category'>,
+): FoodKind {
+  const guess = classifyFood(item.ingredient_name, item.unit);
+  return guess?.aisle === item.category ? guess : kindForAisle(item.category);
+}
+
 /** Where something bought will probably be kept: where it was last time, or where most people do. */
 export function suggestPlace(
   item: Pick<ShoppingItem, 'ingredient_name' | 'unit' | 'category'>,
@@ -123,9 +131,7 @@ export function suggestPlace(
   const key = foodKey(item.ingredient_name);
   const before = stock.find((owned) => foodKey(owned.name) === key);
   if (before) return { place: before.storage_location, category: before.category };
-  const guess: FoodKind | null = classifyFood(item.ingredient_name, item.unit);
-  // Someone who moved it to another aisle knows better than the guess.
-  return guess?.aisle === item.category ? guess : kindForAisle(item.category);
+  return kindOf(item);
 }
 
 /** Adds up the estimates people entered. Null when there are none, because prices are never invented. */

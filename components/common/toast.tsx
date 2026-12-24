@@ -4,7 +4,7 @@ import { createContext, use, useCallback, useEffect, useState, type ReactNode } 
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, isWeb, MIN_TOUCH_TARGET, radius, spacing, toastShadow } from '@/constants/theme';
+import { colors, floatShadow, isWeb, MIN_TOUCH_TARGET, radius, spacing } from '@/constants/theme';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 
 import { AppText } from './app-text';
@@ -60,8 +60,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       >
         {toast && (
           <View key={toast.id} style={styles.toast}>
-            <Icon size={20} color={colors.paper} aria-hidden />
-            <AppText variant="strong" color="paper" style={styles.message}>
+            <Icon size={20} color={colors.raised} aria-hidden />
+            <AppText variant="strong" color="raised" style={styles.message}>
               {toast.message}
             </AppText>
             {action && (
@@ -76,7 +76,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 hoverStyle={styles.actionHover}
                 pressedStyle={styles.actionHover}
               >
-                <AppText variant="strong" color="paper" style={styles.actionText}>
+                <AppText variant="strong" color="raised" style={styles.actionText}>
                   {action.label}
                 </AppText>
               </Touchable>
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     borderRadius: radius.control,
     backgroundColor: colors.ink,
-    ...toastShadow,
+    ...floatShadow,
   },
   message: { flexShrink: 1 },
   action: {
@@ -115,6 +115,6 @@ const styles = StyleSheet.create({
     marginVertical: -spacing.sm,
     marginRight: -spacing.sm,
   },
-  actionHover: { opacity: 0.7 },
+  actionHover: { opacity: 0.85 },
   actionText: { textDecorationLine: 'underline' },
 });

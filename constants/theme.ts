@@ -2,66 +2,74 @@ import { Platform, type TextStyle } from 'react-native';
 
 /** The palette in docs/DESIGN.md. Text pairs are checked for contrast in __tests__/theme.test.ts. */
 export const colors = {
-  paper: '#F7F2E8',
-  raised: '#FFFDF9',
-  ink: '#1F1B16',
-  /** Reads on paper and raised, but not on forestTint: use ink there. */
-  inkSoft: '#6E6559',
+  /** The page. */
+  paper: '#F5F5F1',
+  /** Cards, tiles and inputs. */
+  raised: '#FFFFFF',
+  /** Quiet fills on white: a pressed row, a tile without a photo. */
+  neutral: '#ECEDE8',
+  ink: '#20251F',
+  inkSoft: '#5F665E',
   /** Hairlines. Too faint to be the only edge of an input. */
-  rule: '#DFD6C5',
+  rule: '#E3E4DD',
+  /** Edges of inputs and chips. */
+  edge: '#848B83',
 
-  forest: '#1B3A2F',
-  forestTint: '#D8E3D6',
-  /** Hairlines on forestTint: forest at 20%. */
-  tintRule: 'rgba(27, 58, 47, 0.2)',
+  forest: '#1E4A2F',
+  forestTint: '#DFEBDA',
+  /** Small print on the forest header. */
+  forestSoft: '#C9DDC8',
+  /** Controls on the forest header. */
+  forestLift: '#2F6041',
+
+  /** Warm orange, for adding things and for food to use soon. Ink goes on it, not white. */
+  orange: '#F5962F',
+  orangeTint: '#FBD5AB',
+  clay: '#A8392A',
+  clayTint: '#F9DDD7',
 
   /** Ink at 72%, behind controls that lie over the camera. */
-  scrim: 'rgba(31, 27, 22, 0.72)',
-
-  /** Status marks. Honey and sage are too light for text, so ink always carries the words. */
-  honey: '#C2860F',
-  clay: '#A6442E',
-  sage: '#7D9471',
+  scrim: 'rgba(32, 37, 31, 0.72)',
 } as const;
 
-/** Uneven on purpose. The two largest go between sections. */
-export const spacing = { xs: 4, sm: 8, md: 12, lg: 20, xl: 32, xxl: 52, xxxl: 80 } as const;
+/** Pictures of food: a pale tile and a darker line, one pair per kind. They carry no other meaning. */
+export const foodColors = {
+  green: { tile: '#DCEBCF', line: '#2F6B2B' },
+  peach: { tile: '#FFE0C7', line: '#B04A12' },
+  rose: { tile: '#F9D8D1', line: '#A33A35' },
+  butter: { tile: '#FBE7B2', line: '#855C00' },
+  blue: { tile: '#D7E8F1', line: '#285E7E' },
+  gray: { tile: '#E7E8E2', line: '#5F665E' },
+} as const;
 
-/** Nothing else is rounded. */
-export const radius = { control: 3, raised: 10, pill: 999 } as const;
+export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
+
+export const radius = { control: 12, card: 16, sheet: 24, pill: 999 } as const;
 
 export const breakpoints = { tablet: 768, desktop: 1100 } as const;
 
-export const layout = { page: 560, spread: 1040, sidebar: 208, rail: 96 } as const;
+export const layout = { form: 560, page: 1040, sidebar: 224, rail: 96 } as const;
 
 export const MIN_TOUCH_TARGET = 44;
 
 export const fonts = {
-  display: 'Fraunces_Display',
-  body: 'Figtree_400Regular',
-  bodyStrong: 'Figtree_600SemiBold',
-  label: 'DMMono_400Regular',
+  regular: 'Figtree_400Regular',
+  semibold: 'Figtree_600SemiBold',
+  bold: 'Figtree_700Bold',
 } as const;
 
 export const typography = {
-  /** Fraunces: at most a title and one numeral on a screen. */
-  title: { fontFamily: fonts.display, fontSize: 30, lineHeight: 36, letterSpacing: -0.4 },
-  numeral: { fontFamily: fonts.display, fontSize: 128, lineHeight: 132, letterSpacing: -4 },
-  body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23.25 },
-  strong: { fontFamily: fonts.bodyStrong, fontSize: 15, lineHeight: 23.25 },
-  fine: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18 },
-  tab: { fontFamily: fonts.bodyStrong, fontSize: 12, lineHeight: 16 },
-  /** Quantities, dates and section headers. */
-  mono: {
-    fontFamily: fonts.label,
-    fontSize: 11,
-    lineHeight: 17,
-    letterSpacing: 0.88,
-    textTransform: 'uppercase',
-  },
+  title: { fontFamily: fonts.bold, fontSize: 28, lineHeight: 34, letterSpacing: -0.6 },
+  heading: { fontFamily: fonts.bold, fontSize: 19, lineHeight: 26, letterSpacing: -0.2 },
+  body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 24 },
+  strong: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 24 },
+  /** Amounts, dates and counts. */
+  label: { fontFamily: fonts.semibold, fontSize: 13, lineHeight: 18 },
+  fine: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 },
+  tab: { fontFamily: fonts.semibold, fontSize: 12, lineHeight: 16 },
 } as const satisfies Record<string, TextStyle>;
 
-/** The only shadow in the app. */
-export const toastShadow = { boxShadow: '0px 2px 12px rgba(31, 27, 22, 0.10)' } as const;
+/** For things that float over the page: the add button and messages. */
+export const floatShadow = { boxShadow: '0px 4px 16px rgba(32, 37, 31, 0.18)' } as const;
 
 export const isWeb = Platform.OS === 'web';

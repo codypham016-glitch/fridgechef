@@ -1,39 +1,32 @@
-import { StyleSheet, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import { Image } from 'expo-image';
 
-import { colors, spacing } from '@/constants/theme';
+// Both are cut from assets/brand/logo.webp, and need a light background: the lettering is dark green.
+const logo = require('@/assets/images/logo.webp') as number;
+const mark = require('@/assets/images/logo-mark.webp') as number;
+const LOGO_RATIO = 1209 / 828;
+const MARK_RATIO = 618 / 549;
 
-import { AppText } from './app-text';
-
-/**
- * A refrigerator whose freezer door is a chef's hat. Same artwork as
- * assets/brand/logo-mark.svg, which the app icons are made from.
- */
-export function LogoMark({ size = 24, color = colors.ink }: { size?: number; color?: string }) {
+/** The whole logo, name included. */
+export function Logo({ width }: { width: number }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 64 64" aria-hidden>
-      <Path
-        fill={color}
-        d="M16 28.5V25a9.5 9.5 0 0 1 2.2-18.7A20 20 0 0 1 45.8 6.3 9.5 9.5 0 0 1 48 25v3.5a1.5 1.5 0 0 1-1.5 1.5h-29a1.5 1.5 0 0 1-1.5-1.5Z"
-      />
-      <Path
-        fill={color}
-        fillRule="evenodd"
-        d="M17.5 34h29a1.5 1.5 0 0 1 1.5 1.5V56a6 6 0 0 1-6 6H22a6 6 0 0 1-6-6V35.5a1.5 1.5 0 0 1 1.5-1.5Zm5.5 5.5a2 2 0 0 0-2 2v7a2 2 0 0 0 4 0v-7a2 2 0 0 0-2-2Z"
-      />
-    </Svg>
+    <Image
+      source={logo}
+      accessible
+      accessibilityLabel="FridgeChef"
+      contentFit="contain"
+      style={{ width, height: width / LOGO_RATIO }}
+    />
   );
 }
 
-export function Logo() {
+/** The picture alone, for places too small to read the name. Decorative. */
+export function LogoMark({ width }: { width: number }) {
   return (
-    <View style={styles.row}>
-      <LogoMark />
-      <AppText variant="strong">FridgeChef</AppText>
-    </View>
+    <Image
+      source={mark}
+      aria-hidden
+      contentFit="contain"
+      style={{ width, height: width / MARK_RATIO }}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-});

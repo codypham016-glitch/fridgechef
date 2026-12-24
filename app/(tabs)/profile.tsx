@@ -1,0 +1,103 @@
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { AppText } from '@/components/common/app-text';
+import { Button } from '@/components/common/button';
+import { ErrorNote } from '@/components/common/feedback';
+import { ListCard, ListRow, Section } from '@/components/common/list';
+import { TabScreen } from '@/components/common/tab-screen';
+import { spacing } from '@/constants/theme';
+import { authErrorMessage } from '@/features/auth/errors';
+import { useAccount } from '@/features/auth/use-account';
+import { experienceOptions } from '@/features/preferences/options';
+import { signOut } from '@/services/auth';
+import { pluralize } from '@/utils/text';
+
+export default function ProfileScreen() {
+  const { profile, preferences, email } = useAccount();
+  const [signingOut, setSigningOut] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    setError(null);
+    try {
+      await signOut();
+    } catch (cause) {
+      setError(authErrorMessage(cause));
+      setSigningOut(false);
+    }
+  }
+
+  const minutes = preferences.preferred_cooking_minutes;
+  const rows = [
+    ['Cooking for', pluralize(profile.household_size, 'person', 'people')],
+    ['Allergies', preferences.allergies.join(', ')],
+    ['Diet', preferences.dietary_preferences.join(', ')],
+    ['Dislikes', preferences.disliked_ingredients.join(', ')],
+    ['Favorite cuisines', preferences.favorite_cuisines.join(', ')],
+    [
+      'Experience',
+      experienceOptions.find((option) => option.value === profile.cooking_experience)?.label,
+    ],
+    ['Time to cook', minutes && `${minutes} min`],
+    ['Weekly budget', profile.weekly_budget?.toString()],
+  ] as const;
+
+  return (
+    <TabScreen title={profile.full_name || 'Profile'} summary={email}>
+      <Section
+        title="Preferences"
+        space="none"
+        aside={
+          <Button variant="text" label="Edit" subject="preferences" href="/settings/preferences" />
+        }
+      >
+        <ListCard label="Your preferences">
+          {rows.map(([label, value]) => (
+            <ListRow
+              key={label}
+              title={label}
+              end={
+                <AppText color="inkSoft" style={styles.value}>
+                  {value || 'Not set'}
+                </AppText>
+              }
+            />
+          ))}
+        </ListCard>
+      </Section>
+
+      <Section title="Account">
+        {error && <ErrorNote>{error}</ErrorNote>}
+        <View style={styles.actions}>
+          <Button
+            variant="secondary"
+            label="Sign out"
+            loading={signingOut}
+            loadingLabel="Signing out"
+            onPress={handleSignOut}
+          />
+          <Button variant="text" label="Delete account" href="/settings/delete-account" />
+        </View>
+      </Section>
+
+      {/* The license of the drawings asks for this where they are used. */}
+      <AppText variant="fine" style={styles.credit}>
+        Food drawings by Michael Bollin, Food Icon Pack (foodiconpack.com), recolored. License: CC
+        BY 4.0.
+      </AppText>
+    </TabScreen>
+  );
+}
+
+const styles = StyleSheet.create({
+  value: { textAlign: 'right' },
+  credit: { marginTop: spacing.xxl },
+  actions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: spacing.lg,
+    rowGap: spacing.sm,
+  },
+});

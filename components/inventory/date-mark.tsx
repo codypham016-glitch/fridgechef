@@ -1,31 +1,57 @@
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
-import { colors } from '@/constants/theme';
+import { colors, radius, spacing } from '@/constants/theme';
 import {
   describeDate,
+  describeDateBriefly,
   freshnessStatus,
   type FreshnessStatus,
 } from '@/features/inventory/freshness';
 import type { DateKey } from '@/utils/dates';
 
-const pencil: Record<FreshnessStatus, string> = {
-  past: colors.clay,
-  approaching: colors.clay,
-  use_soon: colors.honey,
-  fresh: colors.sage,
+const looks: Record<FreshnessStatus, { background: string; text: 'ink' | 'raised' }> = {
+  past: { background: colors.clay, text: 'raised' },
+  approaching: { background: colors.orange, text: 'ink' },
+  use_soon: { background: colors.orangeTint, text: 'ink' },
+  fresh: { background: colors.forestTint, text: 'ink' },
 };
 
-/** A date underlined in pencil: clay when it is urgent, honey soon, sage when there is time. */
-export function DateMark({ date, today }: { date: DateKey; today: DateKey }) {
+/** A recorded date as a badge: stronger orange as it gets closer, clay once it has passed. */
+export function DateMark(props: {
+  date: DateKey;
+  today: DateKey;
+  /** Shorter, and white when there is time: for the corner of a picture. */
+  brief?: boolean;
+}) {
+  const { date, today, brief } = props;
   const status = freshnessStatus(date, today);
+  const { background, text } = looks[status];
   return (
-    <View style={[styles.mark, { borderBottomColor: pencil[status] }]}>
-      <AppText variant="mono" color="ink">
-        {describeDate(date, today)}
+    <View
+      style={[
+        styles.mark,
+        { backgroundColor: brief && status === 'fresh' ? colors.raised : background },
+      ]}
+    >
+      <AppText
+        variant="label"
+        color={text}
+        maxFontSizeMultiplier={brief ? 1.4 : undefined}
+        numberOfLines={brief ? 1 : undefined}
+      >
+        {brief ? describeDateBriefly(date, today) : describeDate(date, today)}
       </AppText>
     </View>
   );
 }
 
-const styles = StyleSheet.create({ mark: { alignSelf: 'flex-start', borderBottomWidth: 2 } });
+const styles = StyleSheet.create({
+  mark: {
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 3,
+  },
+});

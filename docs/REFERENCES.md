@@ -1,10 +1,21 @@
 # Design references
 
 Seven apps the product owner chose as references, and what each screen should learn from them.
-[DESIGN.md](DESIGN.md) decides how things look. This file is about how they work.
+SuperCook, Samsung Food and KitchenPal lead, for looks as well as behavior. [DESIGN.md](DESIGN.md) is
+what we made of them.
 
-Studied on December 24, 2026, from each app's own site, except Samsung Food. Its site checks for
-automated visitors, so those notes come from Samsung's support pages and store listings.
+Studied on December 24, 2026, from each app's own site and App Store pictures. Samsung Food's site
+checks for automated visitors, so those notes come from its store pictures and Samsung's support pages.
+
+## What we took from how they look
+
+| From         | What                                                                                           |
+| ------------ | ---------------------------------------------------------------------------------------------- |
+| KitchenPal   | Colored header with place tabs, picture tiles with a days badge in the corner, orange + button |
+| SuperCook    | Bold header holding a white search field, with a white sheet rounded over it, sideways rows    |
+| Samsung Food | Light gray page, white groups, heavy sans headings, a picture beside each shopping item        |
+
+Patterns only. The logo, colors, drawings and words are FridgeChef's own.
 
 ## What to learn from each
 
@@ -36,22 +47,25 @@ whole week goes to the list at once.
 
 ## By screen
 
+**Home.** What to do with your food today: quick ways to add, what to use first, what is past its date,
+and the shopping list. Suggested recipes and coming meals join it once they exist. Done so far.
+
 **Kitchen.** Food grouped by place, with search, filters and order. Dated food can be acted on where it
 is listed. Writing, scanning and photos all add food. Done.
 
-**Cook: finding a recipe.** Ingredients are the way in. Each recipe leads with its picture, name, time
+**Recipes: finding one.** Ingredients are the way in. Each recipe leads with its picture, name, time
 and what you have, such as "6 of 7, missing cream", in words and not color alone. Filter by "Missing
 one". Offer "Do you have?" for the few ingredients that unlock the most. Say what is assumed, and why
 a recipe is suggested. Allergies and diets are limits, never ranking.
 
-**Recipe.** Large picture, times, difficulty, servings that rescale amounts, ingredients as a ledger
-that says what is in your kitchen, missing ones that go to the list in one tap, then steps. One forest
+**Recipe.** Large picture, times, difficulty, servings that rescale amounts, ingredients as a list
+that says what is in your kitchen, missing ones that go to the list in one tap, then steps. One main
 button: Start cooking.
 
 **Cooking.** One step at a time with "3 of 6", the rest dimmed, and the screen kept on. Ingredients
 cross off with a tap.
 
-**Cook: the week.** Seven ruled days with breakfast, lunch and dinner. Meals move between days by
+**Recipes: the week.** Seven days with breakfast, lunch and dinner. Meals move between days by
 dragging, and by a menu for keyboards and screen readers. Show where an ingredient is used twice. A day can hold
 a note, such as eating out.
 
@@ -59,22 +73,13 @@ a note, such as eating out.
 One tap crosses an item off, and it stays visible, struck through, until cleared. Bought food can go
 into the kitchen. Costs are always called estimates. Done, apart from what recipes and plans will add.
 
-**You.** Plain settings, nothing more.
+**Profile.** Plain settings, nothing more.
 
 Leave room for store integrations by keeping "bought" as its own step between list and kitchen. Don't
 build them in the MVP.
 
-## Where the brief and DESIGN.md disagree
+## Still open
 
-The reference brief came after DESIGN.md, which says to follow DESIGN.md and to say so.
-
-| The brief asks for                          | What we do                                             |
-| ------------------------------------------- | ------------------------------------------------------ |
-| Home dashboard with overview and previews   | Home stays folded into Kitchen. No figures panel.      |
-| Separate Discover, Meal Planner and Profile | Four tabs. Discover and the planner live in Cook.      |
-| White cards, ingredient cards               | Ruled lists, and one raised block per screen at most.  |
-| Sans-serif headings, orange accent          | Fraunces headings. Honey and clay only show time left. |
-| Category icons                              | Category names in words.                               |
-
-Both ask for real food photography. Recipes need a licensed source or an image-generation service
-before milestone 3 can show it.
+The brief asks for real food photography. Foods have drawings for now, because we found no set of
+licensed photos that covers everyday groceries in one consistent style. Recipes need a licensed photo
+source or an image-generation service before milestone 3 can show pictures.

@@ -1,0 +1,32 @@
+import { Children, type ReactNode } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+
+import { breakpointFor } from '@/hooks/use-breakpoint';
+
+const GAP = 10;
+
+/** Fewer columns on narrow phones and with large text, so names are never squeezed. */
+function columnsFor(width: number, fontScale: number) {
+  const columns = { mobile: width < 350 ? 2 : 3, tablet: 4, desktop: 6 }[breakpointFor(width)];
+  return fontScale > 1.3 ? Math.ceil(columns / 2) : columns;
+}
+
+/** Tiles of equal width, as many to a line as fit well. */
+export function Grid({ label, children }: { label: string; children: ReactNode }) {
+  const { width, fontScale } = useWindowDimensions();
+  const columnWidth = `${100 / columnsFor(width, fontScale)}%` as const;
+  return (
+    <View role="list" aria-label={label} style={styles.grid}>
+      {Children.map(children, (child) => (
+        <View role="presentation" style={[styles.cell, { width: columnWidth }]}>
+          {child}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  grid: { flexDirection: 'row', flexWrap: 'wrap', margin: -GAP / 2 },
+  cell: { padding: GAP / 2 },
+});

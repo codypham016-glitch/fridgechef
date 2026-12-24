@@ -1,11 +1,10 @@
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronUp from 'lucide-react-native/icons/chevron-up';
-import Square from 'lucide-react-native/icons/square';
-import SquareCheck from 'lucide-react-native/icons/square-check';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
 import { ChoiceChips } from '@/components/common/choice-chips';
+import { CheckMark } from '@/components/common/check-mark';
 import { DateField } from '@/components/common/date-field';
 import { IconButton } from '@/components/common/icon-button';
 import { TextField } from '@/components/common/text-field';
@@ -19,6 +18,8 @@ import {
 } from '@/features/inventory/options';
 import { formatQuantity } from '@/features/inventory/quantity';
 import type { Draft, DraftErrors } from '@/features/inventory/suggestions';
+
+import { FoodPicture } from './food-picture';
 
 /** A suggested ingredient. Tick it to add it, or open it to correct it. */
 export function DraftRow(props: {
@@ -37,7 +38,6 @@ export function DraftRow(props: {
     quantity: Number(values.quantity) || null,
     unit: values.unit.trim() || null,
   });
-  const Box = keep ? SquareCheck : Square;
 
   return (
     <View role="listitem" style={styles.item}>
@@ -51,13 +51,14 @@ export function DraftRow(props: {
           hoverStyle={styles.active}
           pressedStyle={styles.active}
         >
-          <Box size={22} color={keep ? colors.forest : colors.ink} aria-hidden />
+          <CheckMark checked={keep} />
+          <FoodPicture name={name} category={values.category} size={44} />
           <View style={styles.text}>
-            <AppText>{name}</AppText>
+            <AppText variant="strong">{name}</AppText>
             <AppText variant="fine">{place}</AppText>
           </View>
           {quantity && (
-            <AppText variant="mono" style={styles.quantity}>
+            <AppText variant="label" style={styles.quantity}>
               {quantity}
             </AppText>
           )}
@@ -135,7 +136,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
   },
-  active: { backgroundColor: colors.raised },
+  active: { backgroundColor: colors.neutral },
   text: { flex: 1, minWidth: 0 },
   quantity: { flexShrink: 1, maxWidth: '45%', textAlign: 'right' },
   details: {

@@ -4,11 +4,11 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ErrorNote, ErrorState } from '@/components/common/feedback';
-import { BlankLines, Section } from '@/components/common/ledger';
+import { LoadingRows, Section } from '@/components/common/list';
 import { Screen } from '@/components/common/screen';
 import { TextField } from '@/components/common/text-field';
 import { useToast } from '@/components/common/toast';
-import { colors, spacing } from '@/constants/theme';
+import { colors, radius, spacing } from '@/constants/theme';
 import { savedListSchema } from '@/features/shopping/item-form';
 import {
   useAddSavedList,
@@ -36,7 +36,7 @@ export default function SavedListsScreen() {
         Saved lists
       </AppText>
       {saved.isPending ? (
-        <BlankLines count={4} loading />
+        <LoadingRows count={4} />
       ) : saved.isError ? (
         <ErrorState
           message={requestErrorMessage('load your saved lists')()}
@@ -178,12 +178,13 @@ function SaveCurrent({ count }: { count: number }) {
 
 const styles = StyleSheet.create({
   title: { marginTop: spacing.sm, marginBottom: spacing.lg },
-  list: { marginHorizontal: -spacing.lg, borderTopWidth: 1, borderTopColor: colors.rule },
+  list: { gap: spacing.md },
   row: {
     paddingTop: spacing.md,
     paddingHorizontal: spacing.lg,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.rule,
+    paddingBottom: spacing.xs,
+    borderRadius: radius.card,
+    backgroundColor: colors.raised,
   },
   actions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg },
   save: { gap: spacing.lg },

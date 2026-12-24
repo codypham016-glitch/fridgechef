@@ -51,8 +51,8 @@ export function ChoiceChips<V extends string>(props: ChoiceChipsProps<V>) {
               baseStyle={[styles.chip, selected && styles.selected]}
               hoverStyle={styles.hover}
             >
-              {selected && <Check size={16} color={colors.forest} aria-hidden />}
-              <AppText>{option.label}</AppText>
+              {selected && <Check size={16} color={colors.raised} aria-hidden />}
+              <AppText color={selected ? 'raised' : 'ink'}>{option.label}</AppText>
             </Touchable>
           );
         })}
@@ -68,11 +68,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md + 2,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: colors.inkSoft,
+    borderColor: colors.edge,
+    backgroundColor: colors.raised,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs + 2,
   },
   hover: { borderColor: colors.ink },
-  selected: { backgroundColor: colors.forestTint, borderColor: colors.forest },
+  selected: { backgroundColor: colors.forest, borderColor: colors.forest },
 });

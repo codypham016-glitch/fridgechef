@@ -3,12 +3,12 @@ import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { colors, MIN_TOUCH_TARGET, spacing } from '@/constants/theme';
+import { colors, MIN_TOUCH_TARGET, radius, spacing } from '@/constants/theme';
 
 import { AppText } from './app-text';
 import { Touchable } from './touchable';
 
-/** A ruled line that opens to show more. The current value stays readable while it is closed. */
+/** A white card that opens to show more. The current value stays readable while it is closed. */
 export function Disclosure(props: {
   label: string;
   value?: string;
@@ -27,9 +27,11 @@ export function Disclosure(props: {
         hoverStyle={styles.active}
         pressedStyle={styles.active}
       >
-        <AppText style={styles.label}>{props.label}</AppText>
+        <AppText variant="strong" style={styles.label}>
+          {props.label}
+        </AppText>
         {props.value && (
-          <AppText variant="mono" style={styles.value}>
+          <AppText variant="label" style={styles.value}>
             {props.value}
           </AppText>
         )}
@@ -42,11 +44,10 @@ export function Disclosure(props: {
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: -1,
-    marginHorizontal: -spacing.lg,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: colors.rule,
+    marginBottom: spacing.sm,
+    borderRadius: radius.card,
+    backgroundColor: colors.raised,
+    overflow: 'hidden',
   },
   line: {
     minHeight: MIN_TOUCH_TARGET + 8,
@@ -56,7 +57,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
   },
-  active: { backgroundColor: colors.raised },
+  active: { backgroundColor: colors.neutral },
   label: { flex: 1 },
   value: { flexShrink: 1, textAlign: 'right' },
   content: {

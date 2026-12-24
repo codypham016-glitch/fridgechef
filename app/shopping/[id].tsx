@@ -6,7 +6,7 @@ import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ChoiceChips } from '@/components/common/choice-chips';
 import { ErrorNote, ErrorState } from '@/components/common/feedback';
-import { BlankLines, Section } from '@/components/common/ledger';
+import { LoadingRows, Section } from '@/components/common/list';
 import { Screen } from '@/components/common/screen';
 import { TextField } from '@/components/common/text-field';
 import { useToast } from '@/components/common/toast';
@@ -39,7 +39,7 @@ export default function ShoppingItemScreen() {
       {item ? (
         <ItemForm item={item} onDone={close} />
       ) : query.isPending ? (
-        <BlankLines count={5} loading />
+        <LoadingRows count={5} />
       ) : query.isError ? (
         <ErrorState
           message={requestErrorMessage('load this item')()}

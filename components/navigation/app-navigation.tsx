@@ -5,14 +5,12 @@ import { AppText } from '@/components/common/app-text';
 import { Logo, LogoMark } from '@/components/common/logo';
 import { Touchable } from '@/components/common/touchable';
 import { navigationItems, type NavigationItem } from '@/constants/navigation';
-import { colors, layout, spacing } from '@/constants/theme';
+import { colors, layout, radius, spacing } from '@/constants/theme';
 import type { Breakpoint } from '@/hooks/use-breakpoint';
-
-import { TabIcon } from './tab-icon';
 
 type AppNavigationProps = { breakpoint: Breakpoint; activeRoute: string | undefined };
 
-/** Bottom tabs on phones, a narrow margin of tabs on tablets, a contents column on desktop. */
+/** Bottom tabs on phones, a narrow rail on tablets, a sidebar on desktop. */
 export function AppNavigation({ breakpoint, activeRoute }: AppNavigationProps) {
   const insets = useSafeAreaInsets();
   const mobile = breakpoint === 'mobile';
@@ -27,17 +25,21 @@ export function AppNavigation({ breakpoint, activeRoute }: AppNavigationProps) {
           : [
               styles.side,
               { width: desktop ? layout.sidebar : layout.rail },
-              { paddingTop: insets.top + spacing.lg },
+              { paddingTop: insets.top + spacing.xl },
             ]
       }
     >
-      {!mobile && <View style={styles.logo}>{desktop ? <Logo /> : <LogoMark size={32} />}</View>}
+      {!mobile && (
+        <View style={desktop ? styles.logo : styles.railLogo}>
+          {desktop ? <Logo width={148} /> : <LogoMark width={56} />}
+        </View>
+      )}
       {navigationItems.map((item) => (
         <NavigationLink
           key={item.name}
           item={item}
           active={item.name === activeRoute}
-          style={mobile ? styles.tab : desktop ? styles.sidebarItem : styles.railItem}
+          layout={mobile ? 'tab' : desktop ? 'sidebarItem' : 'railItem'}
         />
       ))}
     </View>
@@ -47,24 +49,31 @@ export function AppNavigation({ breakpoint, activeRoute }: AppNavigationProps) {
 function NavigationLink(props: {
   item: NavigationItem;
   active: boolean;
-  style: (typeof styles)['tab' | 'sidebarItem' | 'railItem'];
+  layout: 'tab' | 'sidebarItem' | 'railItem';
 }) {
   const { item, active } = props;
+  const Icon = item.icon;
+  const color = active ? 'forest' : 'inkSoft';
+  const inSidebar = props.layout === 'sidebarItem';
+  const icon = (
+    <Icon size={22} strokeWidth={active ? 2.4 : 1.8} color={colors[color]} aria-hidden />
+  );
   return (
     <Touchable
       href={item.href}
       accessibilityLabel={item.label}
       aria-current={active ? 'page' : undefined}
-      baseStyle={props.style}
-      hoverStyle={styles.active}
-      pressedStyle={styles.active}
+      baseStyle={[styles[props.layout], inSidebar && active && styles.current]}
+      hoverStyle={styles.hover}
+      pressedStyle={styles.hover}
     >
-      <TabIcon name={item.icon} active={active} />
+      {/* A filled pill, so the current section never depends on color alone. */}
+      {inSidebar ? icon : <View style={[styles.pill, active && styles.current]}>{icon}</View>}
       <AppText
-        variant="tab"
-        color={active ? 'forest' : 'inkSoft'}
+        variant={inSidebar ? 'strong' : 'tab'}
+        color={color}
         numberOfLines={1}
-        maxFontSizeMultiplier={1.3}
+        maxFontSizeMultiplier={1.2}
       >
         {item.label}
       </AppText>
@@ -75,20 +84,43 @@ function NavigationLink(props: {
 const styles = StyleSheet.create({
   tabBar: {
     flexDirection: 'row',
-    backgroundColor: colors.paper,
+    backgroundColor: colors.raised,
     borderTopWidth: 1,
     borderTopColor: colors.rule,
   },
-  tab: { flex: 1, minHeight: 60, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  side: { backgroundColor: colors.paper, borderRightWidth: 1, borderRightColor: colors.rule },
-  logo: { marginBottom: spacing.xl, paddingHorizontal: spacing.lg, alignSelf: 'flex-start' },
+  tab: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 62,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+  },
+  side: {
+    backgroundColor: colors.raised,
+    borderRightWidth: 1,
+    borderRightColor: colors.rule,
+    gap: spacing.xs,
+  },
+  logo: { marginBottom: spacing.xl, paddingHorizontal: spacing.xl },
+  railLogo: { marginBottom: spacing.lg, alignSelf: 'center' },
   sidebarItem: {
-    minHeight: 52,
-    paddingHorizontal: spacing.lg,
+    minHeight: 48,
+    marginHorizontal: spacing.md,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.control,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
   },
-  railItem: { minHeight: 72, alignItems: 'center', justifyContent: 'center', gap: spacing.xs },
-  active: { opacity: 0.7 },
+  railItem: { minHeight: 68, alignItems: 'center', justifyContent: 'center', gap: spacing.xs },
+  pill: {
+    width: 52,
+    height: 30,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  current: { backgroundColor: colors.forestTint },
+  hover: { backgroundColor: colors.paper },
 });

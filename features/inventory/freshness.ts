@@ -31,6 +31,16 @@ export function describeDate(expirationDate: DateKey, today: DateKey): string {
   return `use by ${formatDay(expirationDate, today)}`;
 }
 
+/** The same in a word or two, for a badge: "today", "4 days left", "by Mar 3". */
+export function describeDateBriefly(expirationDate: DateKey, today: DateKey): string {
+  const days = daysBetween(today, expirationDate);
+  if (days < 0) return 'past date';
+  if (days === 0) return 'today';
+  if (days === 1) return 'tomorrow';
+  if (days <= 30) return `${days} days left`;
+  return `by ${formatDay(expirationDate, today)}`;
+}
+
 /** Last date that counts as this week. */
 export const shelfEnd = (today: DateKey) => addDays(today, ATTENTION_DAYS);
 

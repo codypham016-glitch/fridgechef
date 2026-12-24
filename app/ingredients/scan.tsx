@@ -14,7 +14,7 @@ import { useClose } from '@/hooks/use-close';
 
 export default function ScanScreen() {
   const router = useRouter();
-  const close = useClose('/');
+  const close = useClose('/kitchen');
   const insets = useSafeAreaInsets();
   const [typing, setTyping] = useState(false);
   const [typed, setTyped] = useState('');
@@ -37,7 +37,7 @@ export default function ScanScreen() {
     >
       <StatusBar style="light" />
       <View style={[styles.bar, styles.top, { paddingTop: insets.top + spacing.xs }]}>
-        <AppText variant="strong" color="paper" headingLevel={1} style={styles.title}>
+        <AppText variant="strong" color="raised" headingLevel={1} style={styles.title}>
           Scan barcode
         </AppText>
         <Button variant="text" onDark label="Cancel" onPress={close} />
@@ -80,7 +80,7 @@ export default function ScanScreen() {
               onPress={() => setTyping(true)}
             />
           )}
-          <AppText variant="fine" color="paper">
+          <AppText variant="fine" color="raised">
             The number is sent to Open Food Facts, a public product database.
           </AppText>
         </View>
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
   title: { flex: 1 },
   controls: {
     width: '100%',
-    maxWidth: layout.page,
+    maxWidth: layout.form,
     marginHorizontal: 'auto',
     paddingTop: spacing.md,
   },
