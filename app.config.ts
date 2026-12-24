@@ -5,26 +5,39 @@ const CAMERA_PERMISSION = 'Scan barcodes, and take photos of your food.';
 // Set by `eas init`; needed for EAS Update. Builds and local development work without it.
 const easProjectId = process.env.EAS_PROJECT_ID;
 
+/**
+ * Development and preview builds install next to the store version, with their own name and data.
+ * EAS sets APP_VARIANT for each build profile in eas.json. Without it this is the store version.
+ */
+const variants = {
+  development: { name: 'FridgeChef Dev', suffix: '.dev' },
+  preview: { name: 'FridgeChef Preview', suffix: '.preview' },
+  production: { name: 'FridgeChef', suffix: '' },
+} as const;
+const variantName = process.env.APP_VARIANT || 'production';
+if (!(variantName in variants)) throw new Error(`Unknown APP_VARIANT "${variantName}"`);
+const variant = variants[variantName as keyof typeof variants];
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: 'FridgeChef',
+  name: variant.name,
   slug: 'fridgechef',
   scheme: 'fridgechef',
-  version: '0.1.0',
+  version: '1.0.0',
   description: 'Everything in your kitchen, working together.',
   orientation: 'default',
-  userInterfaceStyle: 'light',
+  userInterfaceStyle: 'automatic',
   icon: './assets/images/icon.png',
   backgroundColor: '#F5F5F1',
   ios: {
     // Permanent once the app is on the App Store. Change before the first release if needed.
-    bundleIdentifier: 'com.fridgechef.app',
+    bundleIdentifier: `com.fridgechef.app${variant.suffix}`,
     supportsTablet: true,
     config: { usesNonExemptEncryption: false },
   },
   android: {
     // Permanent once the app is on Google Play. Change before the first release if needed.
-    package: 'com.fridgechef.app',
+    package: `com.fridgechef.app${variant.suffix}`,
     // Lets cooking timers ring on time. People can take it away in the phone's settings.
     permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
     blockedPermissions: [

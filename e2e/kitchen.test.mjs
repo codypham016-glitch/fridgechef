@@ -1,0 +1,125 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { APP, signedIn, useBrowser } from './browser.mjs';
+import { admin, createPerson, fillKitchen } from './support.mjs';
+
+useBrowser();
+
+const rows = async (table, userId) => {
+  const { data, error } = await admin.from(table).select('*').eq('user_id', userId);
+  if (error) throw new Error(error.message);
+  return data;
+};
+
+test('food is added, corrected and used up', async () => {
+  const person = await createPerson();
+  const { page, faults } = await signedIn(person);
+  await page.goto(`${APP}/ingredients/new`);
+  await page.getByLabel('Name').fill('Carrots');
+  await page.getByLabel('Amount').fill('lots');
+  const add = page.getByRole('button', { name: 'Add ingredient' });
+  await add.click();
+  await page.getByText('Enter a number like 2 or 0.5').waitFor();
+  await page.getByLabel('Amount').fill('6');
+  await add.dblclick();
+  await page.getByText('Carrots').first().waitFor();
+  assert.equal((await rows('ingredients', person.id)).length, 1, 'a double tap adds one');
+
+  const [{ id }] = await rows('ingredients', person.id);
+  await page.goto(`${APP}/ingredients/${id}`);
+  await page.getByRole('button', { name: 'Edit' }).click();
+  await page.getByLabel('Amount').fill('4');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await page.getByText('Carrots updated').waitFor();
+  assert.equal((await rows('ingredients', person.id))[0].quantity, 4);
+
+  await page.goto(`${APP}/ingredients/${id}`);
+  await page.getByRole('button', { name: 'Used it up' }).click();
+  await page.waitForURL(/kitchen|\/$/);
+  assert.notEqual((await rows('ingredients', person.id))[0].consumed_at, null);
+  assert.deepEqual(faults, []);
+});
+
+test('trying again after a lost answer saves food once', async () => {
+  const person = await createPerson();
+  const { page, context } = await signedIn(person);
+  let lose = true;
+  await context.route('**/rest/v1/ingredients*', async (route) => {
+    if (route.request().method() !== 'POST' || !lose) return route.fallback();
+    lose = false;
+    await route.fetch();
+    await route.abort();
+  });
+  await page.goto(`${APP}/ingredients/new`);
+  await page.getByLabel('Name').fill('Leeks');
+  const add = page.getByRole('button', { name: 'Add ingredient' });
+  await add.click();
+  await page.getByRole('alert').first().waitFor();
+  assert.equal((await rows('ingredients', person.id)).length, 1, 'the first try did arrive');
+  await add.click();
+  await page.waitForURL((url) => url.pathname !== '/ingredients/new');
+  assert.equal((await rows('ingredients', person.id)).length, 1);
+});
+
+test('AI asks for permission, respects an allergy, and its recipes can be bought for', async () => {
+  const person = await createPerson({ allergies: ['Peanuts'] });
+  await fillKitchen(person.id);
+  const before = (await rows('recipes', person.id)).length;
+  const { page, faults } = await signedIn(person);
+  await page.goto(`${APP}/recipes/find`);
+  await page.getByRole('heading', { name: 'Use AI features?' }).waitFor();
+  assert.equal(await page.getByRole('button', { name: 'Find recipes' }).count(), 0);
+  await page.getByRole('button', { name: /^Allow/ }).click();
+  await page.getByRole('button', { name: 'Find recipes' }).click();
+  await page.waitForURL(/\/recipes$/, { timeout: 30_000 });
+
+  const recipes = await rows('recipes', person.id);
+  assert.equal(recipes.length, before + 1, 'the peanut recipe is dropped');
+  const found = recipes.find(({ title }) => title === 'Test rice with tomatoes');
+  await page.goto(`${APP}/recipes/${found.id}`);
+  await page.getByText('Written by AI').first().waitFor();
+  await page.getByRole('button', { name: /^Add 1 item to shopping list/ }).click();
+  await page.getByText('1 item added to your list').waitFor();
+  assert.ok(
+    (await rows('shopping_items', person.id)).some(
+      ({ ingredient_name }) => ingredient_name === 'Basil',
+    ),
+  );
+
+  await page.getByRole('button', { name: 'Report this recipe' }).click();
+  await page.getByRole('radio', { name: "Doesn't make sense" }).click();
+  await page.getByRole('button', { name: 'Send report' }).click();
+  await page.getByText("We'll look at it.").waitFor();
+  assert.equal((await rows('content_reports', person.id)).length, 1);
+  assert.deepEqual(faults, []);
+});
+
+test('the shopping list is written, crossed off and cleared', async () => {
+  const person = await createPerson();
+  const { page } = await signedIn(person);
+  await page.goto(`${APP}/shopping`);
+  const entry = page.getByLabel('Add an item');
+  await entry.fill('2 lemons');
+  await entry.press('Enter');
+  const lemons = page.getByRole('checkbox', { name: /lemons/i });
+  await lemons.waitFor();
+  await lemons.click();
+  await page.getByRole('button', { name: 'Clear crossed off' }).click();
+  await page.getByText('1 item cleared').waitFor();
+  const [item] = await rows('shopping_items', person.id);
+  assert.equal(item.quantity, 2);
+  assert.notEqual(item.cleared_at, null);
+});
+
+test('a meal is put on a day and shows in the week', async () => {
+  const person = await createPerson();
+  const { recipeIds } = await fillKitchen(person.id);
+  await admin.from('planned_meals').delete().eq('user_id', person.id);
+  const { page } = await signedIn(person);
+  await page.goto(`${APP}/recipes/${recipeIds[1]}`);
+  await page.getByRole('link', { name: 'Add to my week' }).click();
+  await page.getByRole('button', { name: 'Add to my week' }).click();
+  await page.waitForURL((url) => !url.pathname.startsWith('/plan/add'));
+  assert.equal((await rows('planned_meals', person.id)).length, 1);
+});

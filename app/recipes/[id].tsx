@@ -274,6 +274,8 @@ const joinDiets = (diets: readonly string[]) =>
 const styles = StyleSheet.create({
   top: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: spacing.md,

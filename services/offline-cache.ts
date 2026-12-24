@@ -26,6 +26,8 @@ export async function openCache(userId: string): Promise<() => void> {
   };
   try {
     await persistQueryClientRestore({ ...options, maxAge: CACHE_MS });
+    // Shown at once, but another device may have changed things since. Each screen checks when it opens.
+    await queryClient.invalidateQueries({ refetchType: 'none' });
   } catch {
     // Storage is blocked or damaged. Everything still loads from the server.
   }

@@ -1,12 +1,11 @@
 // Pictures of the main screens with sample data.
 // Usage: node e2e/shots.mjs <folder> [width] [height] [scale] [light|dark]
 import { mkdirSync } from 'node:fs';
-import { createRequire } from 'node:module';
+import { chromium } from 'playwright';
 import { createPerson, fillKitchen, PASSWORD } from './support.mjs';
 
-const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT ?? 'playwright');
 const [folder, width = 390, height = 844, scale = 2, scheme = 'light'] = process.argv.slice(2);
-const base = process.env.APP_URL ?? 'http://localhost:8099';
+const base = process.env.APP_URL ?? 'http://localhost:8081';
 mkdirSync(folder, { recursive: true });
 
 const person = await createPerson({ allergies: ['Peanuts'] });

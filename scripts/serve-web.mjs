@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = join(root, 'dist');
 const { headers } = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'));
-const port = Number(process.argv[2] ?? 8099);
+const port = Number(process.argv[2] ?? 8081);
 // The security policy names hosted Supabase. A local one has another address.
 const localBackend = process.env.EXPO_PUBLIC_SUPABASE_URL ?? 'http://127.0.0.1:54321';
 

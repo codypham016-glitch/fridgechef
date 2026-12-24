@@ -8,6 +8,9 @@ import { getSupabase, readStoredSession } from '@/services/supabase/client';
 type AuthState =
   { status: 'loading' } | { status: 'signedOut' } | { status: 'signedIn'; session: Session };
 
+/** supabase-js tries for half a minute to renew a session before it says anything. */
+const PATIENCE_MS = 1500;
+
 const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -18,6 +21,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let latest: Session | null = null;
     let ready = false;
     let closeCache: (() => void) | null = null;
+    let answered = false;
 
     function show(session: Session | null) {
       const nextUserId = session?.user.id ?? null;
@@ -49,13 +53,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // Fires once with the stored session, then on every change, including from other tabs.
     const { data } = getSupabase().auth.onAuthStateChange((event, session) => {
+      answered = true;
       if (event !== 'INITIAL_SESSION' || session) return show(session);
       // Opened without a connection, perhaps: then the last session still counts.
       readStoredSession().then((stored) => {
         if (!userId) show(stored);
       });
     });
+    const impatient = setTimeout(async () => {
+      const stored = await readStoredSession();
+      if (stored && !answered && !userId) show(stored);
+    }, PATIENCE_MS);
     return () => {
+      clearTimeout(impatient);
       data.subscription.unsubscribe();
       closeCache?.();
     };

@@ -61,7 +61,7 @@ export function RecipeCard({ card, stock }: { card: Card; stock: readonly StockI
         <View style={styles.badges}>
           {soon ? (
             <View style={styles.soon}>
-              <AppText variant="label" color="ink" numberOfLines={1}>
+              <AppText variant="label" color="night" numberOfLines={1}>
                 Use soon: {soon}
               </AppText>
             </View>
