@@ -22,6 +22,10 @@ renders them as bottom tabs, an icon rail or a sidebar.
 `app/_layout.tsx` maps it to the part of the app that is open: sign-in, onboarding, or the main
 tabs. `auth/callback` and `reset-password` are always reachable because emails link to them.
 
+**Public pages** (`/privacy`, `/terms`, `/support`, `/delete-account`) are outside the guards, because the
+stores link to them. On the web, a signed-out visitor at `/` sees `/welcome`. The legal texts in
+`features/legal/pages.ts` describe what the code does, so change them with it.
+
 **Email links carry a token hash,** so confirming on a phone works even if sign-up happened on a
 laptop. Supabase's default `?code=` links are handled too, but only in the same browser.
 
@@ -44,6 +48,23 @@ Never add wording that suggests food is safe or unsafe because of a date.
 
 **React Query owns retries,** so retries in the Supabase client are off. Everything derived from
 inventory is cached under `kitchenKey`; invalidating it refreshes the list, "Use first" and the counts.
+
+**Offline, people see what was there last time.** `services/offline-cache.ts` keeps the query cache on the
+device, one copy per account, and marks it stale so every screen checks for news. Signing out removes it.
+Crossing off the shopping list waits for a connection, even through a restart. Every other change fails at
+once and says so. If renewing the session gets no answer, the last session counts after 1.5 seconds.
+
+**A lost reply must not make a double.** The form picks the id of a new row, or a request id, and sends the
+same one when someone tries again. The database keeps the first.
+
+**Unfinished input** in the ingredient form and "Add several" is kept with `useDraft` until it is saved or
+cancelled.
+
+**Errors are reported to our own database,** without a third party. `error-reports.ts` leaves out expected
+ones, such as a lost connection, and removes names, numbers and addresses before sending.
+
+**AI needs permission.** `AiGate` asks before the first use and `askForData` refuses without
+`ai_allowed_at`. What it says has to match what the functions send, and the privacy policy.
 
 **Secrets live only in Edge Functions.** Each function verifies its caller with `requireUser` before
 using the service role.
@@ -127,6 +148,9 @@ Use `Touchable` for anything pressable. With `href` it is a real link on web, so
 and screen readers work.
 
 ## Conventions
+
+- `vercel.json` sets a Content Security Policy. A new outside service has to be added there, and the
+  browser tests fail when something is blocked.
 
 - Files uploaded to Storage go directly in `<user id>/<file>`, with no subfolders. Account deletion
   relies on it.

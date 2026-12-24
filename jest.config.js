@@ -6,5 +6,5 @@ module.exports = {
     '^lucide-react-native/icons/(.*)$':
       '<rootDir>/node_modules/lucide-react-native/dist/cjs/icons/$1.js',
   },
-  testPathIgnorePatterns: ['/node_modules/', '/supabase/', '/dist/'],
+  testPathIgnorePatterns: ['/node_modules/', '/supabase/', '/dist/', '/e2e/'],
 };

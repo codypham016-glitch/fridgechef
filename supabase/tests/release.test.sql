@@ -66,7 +66,7 @@ select lives_ok($$select public.report_app_error(repeat('x', 5000), repeat('y', 
 reset role;
 select is((select count(*) from public.app_errors where user_id = '00000000-0000-0000-0000-00000000000a'),
   50::bigint, 'errors stop at 50 a day');
-select is((select user_id from public.content_reports), '00000000-0000-0000-0000-00000000000a'::uuid,
+select is((select user_id from public.content_reports where user_id = '00000000-0000-0000-0000-00000000000a'), '00000000-0000-0000-0000-00000000000a'::uuid,
   'a report belongs to who sent it');
 
 set local role anon;

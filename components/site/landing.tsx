@@ -36,7 +36,7 @@ const jobs = [
 ] as const;
 
 const facts = [
-  ['Free', 'No purchases, no ads, no trackers.'],
+  ['Free', 'No purchases and no ads.'],
   [
     'Allergies come first',
     'Every AI recipe is checked against the allergies and diet you enter. The check goes by ingredient names, so always read labels too.',

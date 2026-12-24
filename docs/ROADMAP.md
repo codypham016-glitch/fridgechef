@@ -75,14 +75,21 @@ Done:
 - Reminders on phones, planned by the phone itself: one a morning at most, and Sunday evening for planning
 - Cooking timers that ring while the app is in the background
 - Changing the email address, confirmed from both addresses
-- "Your data", a plain page about what is kept and where it goes. Not a legal privacy policy
+- "Your data", a plain page about what is kept and where it goes
 - Types, lint, tests, database tests and a web build on GitHub after every push to `main`
 
-Still to do:
+- Release work: offline use, safe retries, drafts, dark mode, AI permission and reporting, error reports
+- Website: landing page, privacy policy, terms, support and account deletion
+- Security headers, separate development, staging and store builds, and a check of the release settings
+- Browser tests of 15 everyday tasks, on GitHub for every pull request
 
-- Product analytics, once a service is chosen. Dark mode review
-- Automated browser tests in CI, security review, performance pass
-- iOS and Android device testing, store listings, privacy policy
+What is left before the stores is in [RELEASE.md](RELEASE.md).
+
+## 8. Nutrition: next
+
+- General food preferences, such as plant-forward or more fiber. No medical conditions, no weight goals
+- Nutrition per serving from a public food database, never from the AI. Gaps are shown as gaps
+- What a planned week looks like, and why a recipe was suggested
 
 ## Known gaps
 

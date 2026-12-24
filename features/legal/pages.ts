@@ -16,7 +16,7 @@ export const privacySections: readonly LegalSection[] = [
     title: 'In short',
     lines: [
       `${us} runs FridgeChef, an app for keeping track of food, planning meals and shopping.`,
-      'We keep what you put in, so the app works on all your devices. We show no ads, sell no data, and use no advertising or analytics trackers.',
+      'We keep what you put in, so the app works on all your devices. We show no ads and sell no data.',
       'AI features send some of your data to Anthropic, only after you allow it.',
     ],
   },
@@ -37,6 +37,7 @@ export const privacySections: readonly LegalSection[] = [
       'Supabase stores the database, photos and sign-in details for us, and its servers keep short-lived technical logs that can hold your IP address. Vercel does the same for this website.',
       'Anthropic runs Claude, the AI service. When you use an AI feature it receives what it needs to answer: the food in your kitchen, your recipes, allergies, diet, tastes and cooking experience, what you typed, or the photo you chose. It never receives your name or email from us. Anthropic may keep requests for a limited time under its own terms.',
       'Open Food Facts, a public product database, receives the number of a barcode you scan and, like any website, your IP address. Nothing else about you.',
+      "On Android, Google's barcode scanner works on the phone itself. It can send Google technical data, such as the kind of device, a number for this installation and how well scanning went, but not your pictures.",
       "If you dictate a list in a browser, the browser's maker turns your voice into text. We receive only the text.",
       'We share data in other cases only when the law requires it.',
     ],
