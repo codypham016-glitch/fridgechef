@@ -64,3 +64,5 @@ Next, once recipes exist:
 - Photos show on the ingredient's own screen, not in the lists. Lists need small versions first, so
   they don't download full-size photos.
 - Guest access waits for milestone 3, when there will be something for guests to try.
+- "Add several" has only been tested against a stand-in for the AI provider. Before release, try real
+  photos and sentences with an API key, and adjust the instructions in `suggest-ingredients`.
