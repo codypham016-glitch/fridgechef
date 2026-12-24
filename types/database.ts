@@ -197,32 +197,72 @@ export type Database = {
         };
         Relationships: [];
       };
+      meal_plan_meals: {
+        Row: {
+          day: number;
+          id: string;
+          meal_plan_id: string;
+          meal_type: Database['public']['Enums']['meal_type'];
+          recipe_id: string;
+          servings: number;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          day: number;
+          id?: string;
+          meal_plan_id: string;
+          meal_type: Database['public']['Enums']['meal_type'];
+          recipe_id: string;
+          servings: number;
+          user_id?: string;
+        };
+        Update: {
+          day?: number;
+          id?: string;
+          meal_plan_id?: string;
+          meal_type?: Database['public']['Enums']['meal_type'];
+          recipe_id?: string;
+          servings?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'meal_plan_meals_meal_plan_id_user_id_fkey';
+            columns: ['meal_plan_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'meal_plans';
+            referencedColumns: ['id', 'user_id'];
+          },
+          {
+            foreignKeyName: 'meal_plan_meals_recipe_id_user_id_fkey';
+            columns: ['recipe_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'recipes';
+            referencedColumns: ['id', 'user_id'];
+          },
+        ];
+      };
       meal_plans: {
         Row: {
           created_at: string;
-          end_date: string;
           id: string;
           name: string;
-          start_date: string;
           updated_at: string;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
           created_at?: string;
-          end_date: string;
           id?: string;
           name: string;
-          start_date: string;
           updated_at?: string;
           user_id?: string;
         };
         Update: {
           created_at?: string;
-          end_date?: string;
           id?: string;
           name?: string;
-          start_date?: string;
           updated_at?: string;
           user_id?: string;
         };
@@ -232,7 +272,6 @@ export type Database = {
         Row: {
           created_at: string;
           id: string;
-          meal_plan_id: string;
           meal_type: Database['public']['Enums']['meal_type'];
           recipe_id: string;
           scheduled_date: string;
@@ -243,7 +282,6 @@ export type Database = {
         Insert: {
           created_at?: string;
           id?: string;
-          meal_plan_id: string;
           meal_type: Database['public']['Enums']['meal_type'];
           recipe_id: string;
           scheduled_date: string;
@@ -253,7 +291,6 @@ export type Database = {
         Update: {
           created_at?: string;
           id?: string;
-          meal_plan_id?: string;
           meal_type?: Database['public']['Enums']['meal_type'];
           recipe_id?: string;
           scheduled_date?: string;
@@ -261,13 +298,6 @@ export type Database = {
           user_id?: string;
         };
         Relationships: [
-          {
-            foreignKeyName: 'planned_meals_meal_plan_id_user_id_fkey';
-            columns: ['meal_plan_id', 'user_id'];
-            isOneToOne: false;
-            referencedRelation: 'meal_plans';
-            referencedColumns: ['id', 'user_id'];
-          },
           {
             foreignKeyName: 'planned_meals_recipe_id_user_id_fkey';
             columns: ['recipe_id', 'user_id'];
@@ -609,7 +639,12 @@ export type Database = {
         }[];
       };
       normalize_food_name: { Args: { name: string }; Returns: string };
+      plan_meals: {
+        Args: { p_meals: Json; p_servings: number; p_user_id: string };
+        Returns: string[];
+      };
       put_away_shopping_items: { Args: { p_bought_on: string; p_items: Json }; Returns: undefined };
+      save_meal_plan: { Args: { p_name: string; p_start: string }; Returns: string };
       save_shopping_list: { Args: { p_name: string }; Returns: string };
       start_ai_request: {
         Args: {
@@ -622,10 +657,18 @@ export type Database = {
         };
         Returns: Record<string, unknown>;
       };
+      store_meal_plan: {
+        Args: { p_meals: Json; p_recipes: Json; p_servings: number; p_user_id: string };
+        Returns: string[];
+      };
       store_recipe_suggestions: { Args: { p_recipes: Json; p_user_id: string }; Returns: string[] };
+      use_meal_plan: {
+        Args: { p_plan_id: string; p_start: string; p_today: string };
+        Returns: string[];
+      };
     };
     Enums: {
-      ai_feature: 'ingredients_from_text' | 'ingredients_from_photo' | 'recipes';
+      ai_feature: 'ingredients_from_text' | 'ingredients_from_photo' | 'recipes' | 'meal_plan';
       ai_request_status: 'started' | 'succeeded' | 'refused' | 'unusable' | 'failed';
       cooking_experience: 'beginner' | 'intermediate' | 'advanced';
       cooking_feedback: 'loved' | 'liked' | 'disliked';
@@ -768,7 +811,7 @@ export const Constants = {
   },
   public: {
     Enums: {
-      ai_feature: ['ingredients_from_text', 'ingredients_from_photo', 'recipes'],
+      ai_feature: ['ingredients_from_text', 'ingredients_from_photo', 'recipes', 'meal_plan'],
       ai_request_status: ['started', 'succeeded', 'refused', 'unusable', 'failed'],
       cooking_experience: ['beginner', 'intermediate', 'advanced'],
       cooking_feedback: ['loved', 'liked', 'disliked'],

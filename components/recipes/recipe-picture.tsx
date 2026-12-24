@@ -4,13 +4,27 @@ import { StyleSheet, View } from 'react-native';
 
 import { foodLooks } from '@/components/inventory/food-picture';
 import { foodDrawings } from '@/constants/food-drawings';
-import { colors, foodColors, spacing } from '@/constants/theme';
+import { colors, foodColors, radius, spacing } from '@/constants/theme';
 import { findDrawing } from '@/features/inventory/food-picture';
 import { categoryOf } from '@/features/recipes/match';
 import type { Recipe } from '@/services/recipes';
 import type { StockItem } from '@/services/shopping';
 
 const VISIBLE = 3;
+const THUMB = 48;
+
+function pickFoods(recipe: Recipe, stock: readonly StockItem[]) {
+  const foods = recipe.ingredients.flatMap((item) => {
+    const drawing = item.is_essential ? findDrawing(item.ingredient_name) : null;
+    return drawing ? [{ drawing, category: categoryOf(item.ingredient_name, stock) }] : [];
+  });
+  const seasoning = (food: (typeof foods)[number]) =>
+    food.category === 'condiments' || food.category === 'spices';
+  const shown = [...foods.filter((food) => !seasoning(food)), ...foods.filter(seasoning)]
+    .filter((food, index, all) => all.findIndex((one) => one.drawing === food.drawing) === index)
+    .slice(0, VISIBLE);
+  return { main: shown[0], shown };
+}
 
 /**
  * What goes into a recipe, drawn together: its first few main ingredients. It never pretends to show
@@ -21,16 +35,7 @@ export function RecipePicture(props: {
   stock: readonly StockItem[];
   height: number;
 }) {
-  const foods = props.recipe.ingredients.flatMap((item) => {
-    const drawing = item.is_essential ? findDrawing(item.ingredient_name) : null;
-    return drawing ? [{ drawing, category: categoryOf(item.ingredient_name, props.stock) }] : [];
-  });
-  const seasoning = (food: (typeof foods)[number]) =>
-    food.category === 'condiments' || food.category === 'spices';
-  const shown = [...foods.filter((food) => !seasoning(food)), ...foods.filter(seasoning)]
-    .filter((food, index, all) => all.findIndex((one) => one.drawing === food.drawing) === index)
-    .slice(0, VISIBLE);
-  const main = shown[0];
+  const { main, shown } = pickFoods(props.recipe, props.stock);
   const size = props.height * 0.52;
   return (
     <View
@@ -59,7 +64,35 @@ export function RecipePicture(props: {
   );
 }
 
+/** The same at the size of a list row: only the main ingredient. */
+export function RecipeThumb(props: { recipe: Recipe; stock: readonly StockItem[] }) {
+  const { main } = pickFoods(props.recipe, props.stock);
+  const size = THUMB * 0.6;
+  return (
+    <View
+      aria-hidden
+      style={[
+        styles.tile,
+        styles.thumb,
+        { backgroundColor: main ? foodLooks[main.category].color.tile : foodColors.gray.tile },
+      ]}
+    >
+      {main ? (
+        <Image
+          source={foodDrawings[main.drawing]}
+          tintColor={foodLooks[main.category].color.line}
+          contentFit="contain"
+          style={{ width: size, height: size }}
+        />
+      ) : (
+        <Utensils size={size * 0.8} color={colors.inkSoft} strokeWidth={1.5} />
+      )}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  thumb: { width: THUMB, height: THUMB, flexShrink: 0, borderRadius: radius.control },
   tile: {
     flexDirection: 'row',
     alignItems: 'center',

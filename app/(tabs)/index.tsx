@@ -16,6 +16,7 @@ import { TabScreen } from '@/components/common/tab-screen';
 import { Touchable } from '@/components/common/touchable';
 import { EmptyKitchen } from '@/components/inventory/empty-kitchen';
 import { PastDate, UseFirst } from '@/components/inventory/use-first';
+import { ComingMeals } from '@/components/planner/coming-meals';
 import { TodayRecipes } from '@/components/recipes/today-recipes';
 import { ShoppingPreview } from '@/components/shopping/shopping-preview';
 import { colors, radius, spacing } from '@/constants/theme';
@@ -82,6 +83,7 @@ export default function HomeScreen() {
           )}
         </View>
         <View style={desktop ? styles.side : styles.below}>
+          {!isEmpty && <ComingMeals today={today} />}
           <ShoppingPreview />
           {!isEmpty && (
             <Section
@@ -159,8 +161,8 @@ const styles = StyleSheet.create({
   active: { opacity: 0.9 },
   columns: { flexDirection: 'row', gap: spacing.xxl },
   main: { flex: 3, minWidth: 0 },
-  side: { flex: 2, minWidth: 0 },
-  below: { marginTop: spacing.xl },
+  side: { flex: 2, minWidth: 0, gap: spacing.xl },
+  below: { marginTop: spacing.xl, gap: spacing.xl },
   place: {
     width: 40,
     height: 40,

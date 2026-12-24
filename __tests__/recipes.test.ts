@@ -24,7 +24,7 @@ import {
   cleanRecipes,
   type Limits,
   type RawRecipe,
-} from '../supabase/functions/suggest-recipes/clean';
+} from '../supabase/functions/_shared/clean-recipes';
 
 const TODAY = '2026-12-24';
 

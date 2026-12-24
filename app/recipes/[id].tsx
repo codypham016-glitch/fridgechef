@@ -9,6 +9,7 @@ import { ListCard, LoadingRows, Section } from '@/components/common/list';
 import { Screen } from '@/components/common/screen';
 import { Stepper } from '@/components/common/stepper';
 import { useToast } from '@/components/common/toast';
+import { BuyMissing } from '@/components/recipes/buy-missing';
 import { IngredientLine } from '@/components/recipes/ingredient-line';
 import { RecipePicture } from '@/components/recipes/recipe-picture';
 import { colors, radius, spacing } from '@/constants/theme';
@@ -21,9 +22,9 @@ import {
   fitsDiet,
   formatMinutes,
 } from '@/features/recipes/browse';
-import { matchRecipe, toShopping } from '@/features/recipes/match';
-import { useAddMissing, useRecipe, useSaveRecipe } from '@/features/recipes/queries';
-import { usePurchases, useShoppingList, useStock } from '@/features/shopping/queries';
+import { matchRecipe } from '@/features/recipes/match';
+import { useRecipe, useSaveRecipe } from '@/features/recipes/queries';
+import { useStock } from '@/features/shopping/queries';
 import { useBusy } from '@/hooks/use-busy';
 import { useClose } from '@/hooks/use-close';
 import { useNow } from '@/hooks/use-now';
@@ -33,7 +34,7 @@ import { requestErrorMessage } from '@/utils/errors';
 import { pluralize } from '@/utils/text';
 
 export default function RecipeScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, servings } = useLocalSearchParams<{ id: string; servings?: string }>();
   const recipe = useRecipe(id);
   const stock = useStock();
   const close = useClose('/recipes');
@@ -57,7 +58,7 @@ export default function RecipeScreen() {
         {recipe.data && <SaveButton recipe={recipe.data} />}
       </View>
       {recipe.data && stock.data ? (
-        <RecipeDetails recipe={recipe.data} stock={stock.data} />
+        <RecipeDetails recipe={recipe.data} stock={stock.data} planned={Number(servings) || null} />
       ) : failed.length > 0 ? (
         <ErrorState
           message={requestErrorMessage('load this recipe')()}
@@ -99,10 +100,18 @@ function SaveButton({ recipe }: { recipe: Recipe }) {
   );
 }
 
-function RecipeDetails({ recipe, stock }: { recipe: Recipe; stock: readonly StockItem[] }) {
+function RecipeDetails(props: {
+  recipe: Recipe;
+  stock: readonly StockItem[];
+  /** Servings, when it was opened from the week. */
+  planned: number | null;
+}) {
+  const { recipe, stock, planned } = props;
   const { today } = useNow();
   const { preferences } = useAccount();
-  const [servings, setServings] = useState(recipe.servings);
+  const [servings, setServings] = useState(
+    planned && planned >= 1 && planned <= 20 ? Math.round(planned) : recipe.servings,
+  );
   const match = matchRecipe(recipe, stock, today, servings);
   const conflicts = conflictsWith(recipe, preferences);
   const diets = checkedDiets.filter((diet) => fitsDiet(recipe, diet));
@@ -138,6 +147,12 @@ function RecipeDetails({ recipe, stock }: { recipe: Recipe; stock: readonly Stoc
           </View>
         ))}
       </View>
+      <Button
+        variant="secondary"
+        label="Add to my week"
+        href={{ pathname: '/plan/add', params: { recipe: recipe.id } }}
+        style={styles.start}
+      />
 
       <Section
         title="Ingredients"
@@ -208,53 +223,6 @@ const joinDiets = (diets: readonly string[]) =>
     .join(', ')
     .replace(/, ([^,]*)$/, ' and $1');
 
-function BuyMissing(props: {
-  missing: ReturnType<typeof matchRecipe>['missing'];
-  stock: readonly StockItem[];
-}) {
-  const toast = useToast();
-  const list = useShoppingList();
-  const purchases = usePurchases();
-  const add = useAddMissing();
-  const { busy, run } = useBusy();
-  if (props.missing.length === 0) return null;
-  const items = toShopping(props.missing, {
-    list: list.data ?? [],
-    purchases: purchases.data ?? [],
-    stock: props.stock,
-  });
-
-  async function addAll() {
-    let count: number;
-    try {
-      count = await add.mutateAsync(items);
-    } catch {
-      return;
-    }
-    toast(count > 0 ? `${pluralize(count, 'item')} added to your list` : 'Already on your list');
-  }
-
-  if (items.length === 0) {
-    return (
-      <View style={styles.buy}>
-        <AppText>What you need is on your shopping list.</AppText>
-        <Button variant="text" label="Open shopping list" href="/shopping" />
-      </View>
-    );
-  }
-  return (
-    <View style={styles.buy}>
-      <Button
-        label={`Add ${pluralize(items.length, 'item')} to shopping list`}
-        loading={busy}
-        loadingLabel="Adding"
-        onPress={() => run(addAll)}
-      />
-      {add.isError && <ErrorNote>{requestErrorMessage('add these')()}</ErrorNote>}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   top: {
     flexDirection: 'row',
@@ -281,7 +249,6 @@ const styles = StyleSheet.create({
   },
   fact: { gap: 2 },
   servings: { marginBottom: spacing.lg },
-  buy: { marginTop: spacing.lg, gap: spacing.sm, alignItems: 'flex-start' },
   steps: { gap: spacing.lg },
   step: { flexDirection: 'row', gap: spacing.md },
   number: {

@@ -8,7 +8,13 @@ import { ATTENTION_DAYS } from '@/features/inventory/freshness';
 import { fromBase, roundAmount, toBase } from './units';
 
 /** Always assumed to be at home. The recipe page says so. */
-const STAPLES = new Set(['salt', 'pepper', 'black pepper', 'salt and pepper', 'water']);
+export const STAPLES: ReadonlySet<string> = new Set([
+  'salt',
+  'pepper',
+  'black pepper',
+  'salt and pepper',
+  'water',
+]);
 
 /** Words that don't change what a food is: "baby spinach" will do for "spinach". */
 const DESCRIBING = new Set(

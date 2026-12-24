@@ -48,7 +48,7 @@ whole week goes to the list at once.
 ## By screen
 
 **Home.** What to do with your food today: quick ways to add, what to use first, what is past its date,
-and the shopping list. One or two recipes that fit today come first. Coming meals join with the planner. Done so far.
+and the shopping list. One or two recipes that fit today come first. Coming meals follow. Done so far.
 
 **Kitchen.** Food grouped by place, with search, filters and order. Dated food can be acted on where it
 is listed. Writing, scanning and photos all add food. Done.
@@ -65,12 +65,12 @@ that says what is in your kitchen, missing ones that go to the list in one tap, 
 cross off with a tap.
 
 **Recipes: the week.** Seven days with breakfast, lunch and dinner. Meals move between days by
-dragging, and by a menu for keyboards and screen readers. Show where an ingredient is used twice. A day can hold
-a note, such as eating out.
+dragging on a computer, and from the meal's own page everywhere else, which also suits keyboards and
+screen readers. Show which fresh food goes into more than one meal. Done, apart from AnyList's day notes.
 
 **Shopping.** The add line stays at the top and suggests as you type. Items sort themselves by aisle.
 One tap crosses an item off, and it stays visible, struck through, until cleared. Bought food can go
-into the kitchen. Costs are always called estimates. Done, apart from what plans will add.
+into the kitchen. Costs are always called estimates. Done.
 
 **Profile.** Plain settings, nothing more.
 

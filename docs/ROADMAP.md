@@ -36,23 +36,25 @@ Still to do:
 - Recipe photographs, once a licensed library or an image service is chosen
 - High-protein and budget filters, and nutrition. They need reliable data, not the AI's guess
 
-## 4. Grocery management: in progress
-
-Done:
+## 4. Grocery management: done
 
 - One current list: add with suggestions and amounts in words, sorted by aisle, crossed off with a tap
 - Editing, removing, clearing, buying again, and saved lists to reuse
 - What the kitchen already holds, shown next to each item
 - Putting bought food into the kitchen, with a place and a date
 - Estimated cost from people's own guesses, against their weekly budget
-- Missing ingredients from a recipe
+- Missing ingredients from a recipe, or from a whole week
 
-Next, with meal plans: a list for a whole week.
+## 5. Meal planning: done
 
-## 5. Meal planning
+- My week, inside Recipes: seven days from today with breakfast, lunch and dinner, and later weeks
+- Add, move, replace and remove meals, change servings, undo. Dragging with a mouse on wide screens
+- The kitchen shared out over the week, so food used on Monday is gone on Tuesday
+- One tap puts everything the week lacks on the shopping list
+- Plan for me: AI fills the empty meals, with the same allergy and diet checks as recipes
+- Saved weeks to use again, and Coming up on Home
 
-- Weekly calendar inside Recipes, moving and replacing meals, AI plans that reuse ingredients
-- Shopping list from a plan
+Left out on purpose: snacks, notes on a day, and planning to a budget, which needs real prices.
 
 ## 6. Cooking Mode
 
@@ -66,6 +68,9 @@ Next, with meal plans: a list for a whole week.
 
 ## Known gaps
 
+- AI plans have only been tested against a stand-in for the provider. A plan is one long answer and the
+  server stops it after 125 seconds. Before release, time a plan of 14 meals with the chosen model, and
+  lower `MAX_NEW` in `suggest-plan` if it comes close.
 - Photos show on the ingredient's own screen, not in the lists. Lists need small versions first, so
   they don't download full-size photos.
 - Recipes have only been tested against a stand-in for the AI provider. Before release, read and cook

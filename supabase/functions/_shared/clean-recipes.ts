@@ -1,5 +1,5 @@
 // Pure rules with no npm imports, so the app's unit tests can cover them.
-import { findConflicts, findDisliked, type CheckedRecipe } from '../_shared/food-rules.ts';
+import { findConflicts, findDisliked, type CheckedRecipe } from './food-rules.ts';
 
 export type RawRecipe = {
   title: string;

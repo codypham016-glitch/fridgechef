@@ -13,13 +13,13 @@ import { Stepper } from '@/components/common/stepper';
 import { TagInput } from '@/components/common/tag-input';
 import { TextField } from '@/components/common/text-field';
 import { useToast } from '@/components/common/toast';
+import { AiNote, Limits } from '@/components/recipes/ai-limits';
 import { FoodChooser } from '@/components/recipes/food-chooser';
 import { spacing } from '@/constants/theme';
 import { useAccount } from '@/features/auth/use-account';
 import { mealOptions } from '@/features/recipes/browse';
 import { useSuggestRecipes } from '@/features/recipes/queries';
 import {
-  describeUnchecked,
   equipmentOptions,
   minuteOptions,
   recipeErrorMessage,
@@ -201,41 +201,7 @@ function WishForm(props: { foods: readonly StockItem[]; today: DateKey; onCancel
         <Button variant="text" label="Cancel" onPress={props.onCancel} />
       </View>
       {busy && <AppText role="status">This can take a minute or two. Keep this page open.</AppText>}
-      <AppText variant="fine">
-        The food in your kitchen, your allergies, diet and tastes are sent to Claude, an AI service
-        from Anthropic. Your name isn&apos;t.
-      </AppText>
-    </View>
-  );
-}
-
-/** What every recipe is checked against, where someone can see that it is right. */
-function Limits() {
-  const { preferences } = useAccount();
-  const { allergies, dietary_preferences: diets, disliked_ingredients: dislikes } = preferences;
-  const lines = [
-    ['Allergies', allergies],
-    ['Diet', diets],
-    ['Dislikes', dislikes],
-  ] as const;
-  const unchecked = describeUnchecked([...allergies, ...diets]);
-  return (
-    <View role="region" aria-label="Your allergies and diet" style={styles.limits}>
-      <View style={styles.limitsHeading}>
-        <AppText variant="strong">Your allergies and diet</AppText>
-        <Button
-          variant="text"
-          label="Change"
-          subject="allergies and diet"
-          href="/settings/preferences"
-        />
-      </View>
-      {lines.map(([label, foods]) => (
-        <AppText key={label}>
-          {label}: {foods.length > 0 ? foods.join(', ') : 'none'}
-        </AppText>
-      ))}
-      {unchecked && <AppText variant="fine">{unchecked}</AppText>}
+      <AiNote />
     </View>
   );
 }
@@ -243,8 +209,6 @@ function Limits() {
 const styles = StyleSheet.create({
   title: { marginBottom: spacing.lg },
   form: { gap: spacing.xl },
-  limits: { gap: spacing.xs },
-  limitsHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   actions: {
     flexDirection: 'row',
     flexWrap: 'wrap',

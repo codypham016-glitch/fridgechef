@@ -53,7 +53,8 @@ export type RecipeWishes = {
   leftover_amount: string | null;
 };
 
-const COLUMNS = `id, title, description, meals, prep_minutes, cook_minutes, difficulty, servings,
+export const RECIPE_COLUMNS =
+  `id, title, description, meals, prep_minutes, cook_minutes, difficulty, servings,
   equipment, source, is_favorite, created_at, steps:instructions,
   ingredients:recipe_ingredients(id, ingredient_name, quantity, unit, is_essential, swap)` as const;
 const LIMIT = 200;
@@ -64,7 +65,7 @@ const stepsSchema = z.array(
   z.object({ text: z.string(), timer_seconds: z.number().positive().nullable().default(null) }),
 );
 
-const toRecipe = <T extends { steps: unknown }>(row: T) => ({
+export const toRecipe = <T extends { steps: unknown }>(row: T) => ({
   ...row,
   steps: stepsSchema.parse(row.steps),
 });
@@ -73,7 +74,7 @@ const toRecipe = <T extends { steps: unknown }>(row: T) => ({
 export async function fetchRecipes(): Promise<Recipe[]> {
   const { data, error } = await getSupabase()
     .from('recipes')
-    .select(COLUMNS)
+    .select(RECIPE_COLUMNS)
     .order('created_at', { ascending: false })
     .order('id')
     .order('position', { referencedTable: 'recipe_ingredients' })
@@ -86,7 +87,7 @@ export async function fetchRecipes(): Promise<Recipe[]> {
 export async function fetchRecipe(id: string): Promise<Recipe | null> {
   const { data, error } = await getSupabase()
     .from('recipes')
-    .select(COLUMNS)
+    .select(RECIPE_COLUMNS)
     .eq('id', id)
     .order('position', { referencedTable: 'recipe_ingredients' })
     .maybeSingle();

@@ -66,11 +66,23 @@ so the app never promises that a recipe is safe.
 
 **What is missing is worked out, never stored.** `features/recipes/match.ts` compares a recipe with the
 kitchen each time it is shown. Amounts it can't compare say "check it's enough", and food past its date
-doesn't count as something to cook with. Suggestions make room for newer ones, unless saved, planned or
-cooked.
+doesn't count as something to cook with. Suggestions make room for newer ones, unless saved, planned,
+in a saved week or cooked.
+
+**The week shares one kitchen.** `features/planner/week.ts` goes through the planned meals in the order
+they are cooked and takes food away as it is used, soonest date first. Food whose date passes before a
+meal doesn't count for it. What is left over at the end is one list of what to buy.
+
+**Plans: the AI fills empty slots.** `suggest-plan` sends the empty meals and the recipes that pass today's
+limits, and gets back which dish goes where, with new recipes where it needs them. New recipes go
+through the same checks as in `suggest-recipes`. A slot whose dish was thrown out stays empty, and the
+app says so. `store_meal_plan` saves everything or nothing and never replaces a meal.
 
 ## Differences from the PRD's suggested schema
 
+- `planned_meals` is the calendar itself, without a plan around it: one row is one meal on one date.
+  `meal_plans` holds saved weeks, with their meals in `meal_plan_meals` as days 0 to 6. The PRD's start
+  and end dates went away, because a saved week can start on any day.
 - `ingredients.consumed_at` supports "mark as consumed" without losing history.
 - `planned_meals`, `recipe_ingredients` and `shopping_items` carry `user_id` for the isolation above.
 - Each person has one current shopping list, created by the first item and kept unique by an index.

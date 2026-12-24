@@ -95,6 +95,13 @@ function RootNavigator() {
             options={{ presentation: 'modal', title: 'Find recipes' }}
           />
           <Stack.Screen name="recipes/[id]" options={{ title: 'Recipe' }} />
+          <Stack.Screen name="plan/add" options={{ presentation: 'modal', title: 'Add a meal' }} />
+          <Stack.Screen
+            name="plan/generate"
+            options={{ presentation: 'modal', title: 'Plan for me' }}
+          />
+          <Stack.Screen name="plan/[id]" options={{ title: 'Planned meal' }} />
+          <Stack.Screen name="plan/saved" options={{ title: 'Saved weeks' }} />
           <Stack.Screen
             name="shopping/[id]"
             options={{ presentation: 'modal', title: 'Edit item' }}

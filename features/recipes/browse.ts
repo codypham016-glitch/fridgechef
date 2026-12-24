@@ -123,6 +123,23 @@ export function pickForToday(cards: readonly RecipeCard[], limits: Limits, count
     .slice(0, count);
 }
 
+/** Everything that can be planned: what suits the meal first, then the least to buy. */
+export function cardsForMeal(
+  cards: readonly RecipeCard[],
+  limits: Limits,
+  meal: RecipeMeal | null,
+): RecipeCard[] {
+  const suits = ({ recipe }: RecipeCard) => (meal && recipe.meals.includes(meal) ? 0 : 1);
+  return cards
+    .filter(({ recipe }) => conflictsWith(recipe, limits).length === 0)
+    .sort(
+      (a, b) =>
+        suits(a) - suits(b) ||
+        a.match.missing.length - b.match.missing.length ||
+        b.match.usesSoon.length - a.match.usesSoon.length,
+    );
+}
+
 /** "You have all 4 ingredients", "You have 3 of 5". */
 export function describeMatch({ have, total }: Pick<RecipeMatch, 'have' | 'total'>): string {
   if (total === 0) return 'Only needs the basics';

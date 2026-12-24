@@ -1,0 +1,58 @@
+import { AppText } from '@/components/common/app-text';
+import { Button } from '@/components/common/button';
+import { ListCard, ListRow, Section } from '@/components/common/list';
+import { RecipeThumb } from '@/components/recipes/recipe-picture';
+import { usePlan } from '@/features/planner/queries';
+import { dayLabel, matchWeek, mealLabel } from '@/features/planner/week';
+import { useStock } from '@/features/shopping/queries';
+import type { DateKey } from '@/utils/dates';
+
+import { MealStatus } from './meal-status';
+
+const VISIBLE = 3;
+
+/** The next few planned meals. Says nothing while loading or offline: the week itself does. */
+export function ComingMeals({ today }: { today: DateKey }) {
+  const plan = usePlan(today);
+  const stock = useStock();
+  if (!plan.data || !stock.data) return null;
+  const { meals } = matchWeek(plan.data, stock.data, today);
+  return (
+    <Section
+      title="Coming up"
+      space="none"
+      aside={
+        <Button
+          variant="text"
+          label="My week"
+          href={{ pathname: '/recipes', params: { section: 'week' } }}
+        />
+      }
+    >
+      <ListCard label="Coming up">
+        {plan.data.length === 0 && (
+          <ListRow
+            title="Plan your first meal"
+            href={{ pathname: '/recipes', params: { section: 'week' } }}
+          />
+        )}
+        {plan.data.slice(0, VISIBLE).map((meal) => (
+          <ListRow
+            key={meal.id}
+            title={meal.recipe.title}
+            href={{ pathname: '/plan/[id]', params: { id: meal.id } }}
+            start={<RecipeThumb recipe={meal.recipe} stock={stock.data} />}
+            detail={
+              <>
+                <AppText variant="fine">
+                  {dayLabel(meal.scheduled_date, today)}, {mealLabel(meal.meal_type).toLowerCase()}
+                </AppText>
+                <MealStatus meal={meal} match={meals.get(meal.id)} />
+              </>
+            }
+          />
+        ))}
+      </ListCard>
+    </Section>
+  );
+}

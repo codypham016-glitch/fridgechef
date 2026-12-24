@@ -97,7 +97,7 @@ export function describeUnchecked(limits: readonly string[]): string | null {
 }
 
 /** What went wrong and what to do about it. */
-export function recipeErrorMessage(error: unknown): string {
+export function recipeErrorMessage(error: unknown, attempt = 'find recipes'): string {
   switch (error instanceof AiError ? error.code : null) {
     case 'ai_daily_limit':
       return "You've reached today's limit for new recipes. Try again tomorrow.";
@@ -105,12 +105,12 @@ export function recipeErrorMessage(error: unknown): string {
       return 'Too many tries at once. Wait a minute and try again.';
     case 'no_recipes':
     case 'ai_no_answer':
-      return 'No recipe fit those choices. Try more time, more shopping or other food.';
+      return 'Nothing fit those choices. Try more time, more shopping or other food.';
     case 'food_changed':
       return 'That food is no longer in your kitchen. Choose something else.';
     case 'ai_unavailable':
       return "New recipes aren't working right now. Your saved recipes still are.";
     default:
-      return requestErrorMessage('find recipes')();
+      return requestErrorMessage(attempt)();
   }
 }

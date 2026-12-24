@@ -5,13 +5,15 @@ import { colors, MIN_TOUCH_TARGET, radius, spacing } from '@/constants/theme';
 import { AppText } from './app-text';
 import { Touchable } from './touchable';
 
-/** One choice out of a few, on the forest header. Scrolls sideways when the words are long. */
+/** One choice out of a few, on the forest header or, with `onSheet`, on the page under it. Scrolls sideways when the words are long. */
 export function PillTabs<V extends string>(props: {
   label: string;
   options: readonly { value: V; label: string }[];
   value: V;
   onChange: (value: V) => void;
+  onSheet?: boolean;
 }) {
+  const { onSheet = false } = props;
   return (
     <ScrollView
       horizontal
@@ -23,6 +25,7 @@ export function PillTabs<V extends string>(props: {
     >
       {props.options.map((option) => {
         const selected = option.value === props.value;
+        const textColor = onSheet ? (selected ? 'raised' : 'ink') : selected ? 'forest' : 'raised';
         return (
           <Touchable
             key={option.value}
@@ -30,10 +33,15 @@ export function PillTabs<V extends string>(props: {
             aria-checked={selected}
             accessibilityLabel={option.label}
             onPress={() => props.onChange(option.value)}
-            baseStyle={[styles.pill, selected && styles.selected]}
+            baseStyle={[
+              styles.pill,
+              selected && styles.selected,
+              onSheet && styles.pillOnSheet,
+              onSheet && selected && styles.selectedOnSheet,
+            ]}
             hoverStyle={styles.hover}
           >
-            <AppText variant="strong" color={selected ? 'forest' : 'raised'}>
+            <AppText variant="strong" color={textColor}>
               {option.label}
             </AppText>
           </Touchable>
@@ -55,5 +63,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.forestLift,
   },
   selected: { backgroundColor: colors.raised },
+  pillOnSheet: { backgroundColor: colors.raised, borderWidth: 1, borderColor: colors.edge },
+  selectedOnSheet: { backgroundColor: colors.forest, borderColor: colors.forest },
   hover: { opacity: 0.85 },
 });

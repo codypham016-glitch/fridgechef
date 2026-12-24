@@ -14,7 +14,7 @@ import type { DateKey } from '@/utils/dates';
 
 import { toCards } from './browse';
 
-const recipesKey = ['recipes'] as const;
+export const recipesKey = ['recipes'] as const;
 const listKey = [...recipesKey, 'list'] as const;
 const recipeKey = (id: string) => [...recipesKey, 'one', id] as const;
 

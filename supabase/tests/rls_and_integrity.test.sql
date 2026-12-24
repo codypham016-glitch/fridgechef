@@ -42,11 +42,9 @@ insert into public.recipe_ingredients (recipe_id, ingredient_name, quantity, uni
   ('20000000-0000-0000-0000-000000000001', 'parsley', 1, 'sprig', false),
   ('20000000-0000-0000-0000-000000000002', 'chicken breast', 900, 'g', true),
   ('20000000-0000-0000-0000-000000000003', 'rice', 150, 'g', true);
-insert into public.meal_plans (id, name, start_date, end_date)
-  values ('30000000-0000-0000-0000-000000000001', 'Week', '2030-01-01', '2030-01-07');
-insert into public.planned_meals (meal_plan_id, recipe_id, scheduled_date, meal_type, servings) values
-  ('30000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', '2030-01-01', 'dinner', 2),
-  ('30000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', '2030-01-08', 'dinner', 2);
+insert into public.planned_meals (recipe_id, scheduled_date, meal_type, servings) values
+  ('20000000-0000-0000-0000-000000000001', '2030-01-01', 'dinner', 2),
+  ('20000000-0000-0000-0000-000000000001', '2030-01-08', 'dinner', 2);
 
 select is((select normalized_name from public.ingredients where id = '10000000-0000-0000-0000-000000000001'),
   'chicken breast', 'names are normalized for matching');
@@ -67,8 +65,9 @@ select throws_ok($$insert into public.ingredients (name, storage_location, quant
   '23514', null, 'quantity must be positive');
 select throws_ok($$insert into public.ingredients (name, storage_location, expiration_date) values ('Milk', 'refrigerator', '2030-01-01')$$,
   '23514', null, 'a date must say where it came from');
-select throws_ok($$insert into public.meal_plans (name, start_date, end_date) values ('Bad', '2030-01-02', '2030-01-01')$$,
-  '23514', null, 'a plan cannot end before it starts');
+select throws_ok($$insert into public.planned_meals (recipe_id, scheduled_date, meal_type, servings)
+  values ('20000000-0000-0000-0000-000000000001', '2030-01-01', 'dinner', 2)$$,
+  '23505', null, 'the same dish is not planned twice for one meal');
 select throws_ok($$insert into public.profiles (id) values (gen_random_uuid())$$,
   '42501', null, 'clients cannot create profiles');
 
