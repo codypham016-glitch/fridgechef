@@ -1,1 +1,151 @@
-# fridgechef
+# FridgeChef
+
+Everything in your kitchen, working together. One React Native + Expo codebase for web, iOS and
+Android, with Supabase behind it.
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the code is organized, and why
+- [docs/ROADMAP.md](docs/ROADMAP.md): what works today and what comes next
+
+## Run it locally
+
+You need Node 22 or newer. Docker is needed only for a local Supabase.
+
+```bash
+npm install
+cp .env.example .env.local
+```
+
+### Option A: local Supabase (no account needed)
+
+```bash
+npx supabase start
+npx supabase status -o env
+```
+
+Put `API_URL` into `EXPO_PUBLIC_SUPABASE_URL` and `ANON_KEY` into `EXPO_PUBLIC_SUPABASE_ANON_KEY` in
+`.env.local`. Migrations run automatically. Emails are caught at <http://127.0.0.1:54324>, so open
+your sign-up link there.
+
+A phone cannot reach `127.0.0.1` on your computer. To test on one, use your computer's network
+address in `EXPO_PUBLIC_SUPABASE_URL`, or use a hosted project.
+
+### Option B: hosted Supabase
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. Copy the project URL and the anon (or publishable) key into `.env.local`.
+3. Apply the database and deploy the account-deletion function:
+
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref YOUR_PROJECT_REF
+   npx supabase db push
+   npx supabase functions deploy delete-account
+   ```
+
+4. In **Authentication > URL configuration**, set the site URL to your web address and add these
+   redirect URLs: `http://localhost:8081/**`, `https://YOUR_DOMAIN/**`, `fridgechef://**`.
+5. In **Authentication > Emails**, paste `supabase/templates/confirmation.html` and
+   `recovery.html` into the matching templates. The default templates work only in the browser that
+   asked for the email; these work on any device.
+6. In **Authentication > Sign in / Providers > Email**, keep email confirmation on, set the minimum
+   password length to 8 and require letters and digits.
+7. Before launch, add your own SMTP provider. Supabase's built-in email is for testing only.
+
+### Start the app
+
+```bash
+npx expo start
+```
+
+Press `w` for web, `i` for the iOS simulator, `a` for an Android emulator, or scan the code with a
+phone. For web only: `npx expo start --web`.
+
+## Check your work
+
+| Command             | What it does                                                            |
+| ------------------- | ----------------------------------------------------------------------- |
+| `npm run check`     | Types, lint, formatting and unit tests                                  |
+| `npm run test:db`   | Database constraints and RLS isolation. Needs `npx supabase start`      |
+| `npm run build:web` | Production web build in `dist/`                                         |
+| `npm run types:db`  | Regenerates `types/database.ts` from the local database after migration |
+
+Change the database by adding a migration, never by editing one that has been deployed:
+
+```bash
+npx supabase migration new describe_the_change
+npx supabase db reset
+npm run types:db
+```
+
+`db reset` erases your **local** data.
+
+## AI provider
+
+No AI feature exists yet; the first, photo recognition, arrives in milestone 2. The key will live only in Supabase, never in
+the app, Vercel or EAS:
+
+```bash
+npx supabase secrets set AI_PROVIDER_API_KEY=your-key
+```
+
+## Deploy the web app to Vercel
+
+1. Import the GitHub repository in Vercel. `vercel.json` already sets the build command, output
+   folder, nested-route support and headers.
+2. Add `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` and `EXPO_PUBLIC_SITE_URL`. These
+   are built into the app, so redeploy after changing them.
+3. Add your domain under **Settings > Domains**, then update `EXPO_PUBLIC_SITE_URL` and the Supabase
+   redirect URLs to match.
+
+## Build the mobile apps with EAS
+
+One-time setup:
+
+```bash
+npx eas-cli login
+npx eas-cli init
+```
+
+`init` prints a project ID. Set it as `EAS_PROJECT_ID` in your shell and in each EAS environment
+(`app.config.ts` reads it). Then add the three `EXPO_PUBLIC_*` values to the `development`,
+`preview` and `production` environments on [expo.dev](https://expo.dev).
+
+Before the first store release, confirm `com.fridgechef.app` in `app.config.ts`. It can never change
+after publishing.
+
+| Goal                              | Command                                                     |
+| --------------------------------- | ----------------------------------------------------------- |
+| Development build                 | `npx eas-cli build --profile development`                   |
+| Internal test build               | `npx eas-cli build --profile preview`                       |
+| iOS production build              | `npx eas-cli build --platform ios --profile production`     |
+| Android production build          | `npx eas-cli build --platform android --profile production` |
+| Send to App Store and Google Play | `npx eas-cli submit --profile production`                   |
+| Update JavaScript and assets only | `npx eas-cli update --channel production`                   |
+
+For development builds, install the dev client first: `npx expo install expo-dev-client`.
+
+Updates reach only builds with the same native code. After adding a native package or changing
+`app.config.ts`, make a new build.
+
+## Release checklist
+
+1. `npm run check` and `npm run test:db` pass.
+2. `npx supabase db push`, then deploy any changed functions.
+3. Deploy web, then sign up, add an ingredient and reset a password on the live site.
+4. Build with the `production` profile and test on real devices through TestFlight and Google Play
+   internal testing.
+5. Complete the store listing, privacy policy and data-safety forms. Account deletion, which both
+   stores require, is in **Profile > Delete account**.
+6. Submit. The app is published only once store review is complete.
+
+## Accounts you need
+
+| Service             | For                             | Needed             |
+| ------------------- | ------------------------------- | ------------------ |
+| Supabase            | Database, sign-in, files        | Now                |
+| GitHub, Vercel      | Hosting the code and web app    | To deploy web      |
+| Expo                | Mobile builds and updates       | To build mobile    |
+| AI provider         | Recipes, photo recognition      | Milestones 2 and 3 |
+| SMTP provider       | Real email delivery             | Before launch      |
+| Apple Developer     | iOS device builds and App Store | Before iOS beta    |
+| Google Play Console | Android store release           | Before release     |

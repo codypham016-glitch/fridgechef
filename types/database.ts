@@ -1,0 +1,693 @@
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+export type Database = {
+  graphql_public: {
+    Tables: {
+      [_ in never]: never;
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      graphql: {
+        Args: { extensions?: Json; operationName?: string; query?: string; variables?: Json };
+        Returns: Json;
+      };
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+  public: {
+    Tables: {
+      cooking_history: {
+        Row: {
+          cooked_at: string;
+          feedback: Database['public']['Enums']['cooking_feedback'] | null;
+          id: string;
+          recipe_id: string | null;
+          recipe_title: string;
+          servings: number;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cooked_at?: string;
+          feedback?: Database['public']['Enums']['cooking_feedback'] | null;
+          id?: string;
+          recipe_id?: string | null;
+          recipe_title: string;
+          servings: number;
+          user_id?: string;
+        };
+        Update: {
+          cooked_at?: string;
+          feedback?: Database['public']['Enums']['cooking_feedback'] | null;
+          id?: string;
+          recipe_id?: string | null;
+          recipe_title?: string;
+          servings?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'cooking_history_recipe_id_user_id_fkey';
+            columns: ['recipe_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'recipes';
+            referencedColumns: ['id', 'user_id'];
+          },
+        ];
+      };
+      food_waste_logs: {
+        Row: {
+          estimated_value: number | null;
+          id: string;
+          ingredient_name: string;
+          logged_at: string;
+          quantity: number | null;
+          reason: Database['public']['Enums']['waste_reason'];
+          unit: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          estimated_value?: number | null;
+          id?: string;
+          ingredient_name: string;
+          logged_at?: string;
+          quantity?: number | null;
+          reason: Database['public']['Enums']['waste_reason'];
+          unit?: string | null;
+          user_id?: string;
+        };
+        Update: {
+          estimated_value?: number | null;
+          id?: string;
+          ingredient_name?: string;
+          logged_at?: string;
+          quantity?: number | null;
+          reason?: Database['public']['Enums']['waste_reason'];
+          unit?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      ingredients: {
+        Row: {
+          category: Database['public']['Enums']['ingredient_category'];
+          consumed_at: string | null;
+          created_at: string;
+          expiration_date: string | null;
+          expiration_date_type: Database['public']['Enums']['expiration_date_type'] | null;
+          id: string;
+          image_url: string | null;
+          name: string;
+          normalized_name: string;
+          notes: string | null;
+          purchase_date: string | null;
+          quantity: number | null;
+          storage_location: Database['public']['Enums']['storage_location'];
+          unit: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category?: Database['public']['Enums']['ingredient_category'];
+          consumed_at?: string | null;
+          created_at?: string;
+          expiration_date?: string | null;
+          expiration_date_type?: Database['public']['Enums']['expiration_date_type'] | null;
+          id?: string;
+          image_url?: string | null;
+          name: string;
+          normalized_name?: never;
+          notes?: string | null;
+          purchase_date?: string | null;
+          quantity?: number | null;
+          storage_location: Database['public']['Enums']['storage_location'];
+          unit?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          category?: Database['public']['Enums']['ingredient_category'];
+          consumed_at?: string | null;
+          created_at?: string;
+          expiration_date?: string | null;
+          expiration_date_type?: Database['public']['Enums']['expiration_date_type'] | null;
+          id?: string;
+          image_url?: string | null;
+          name?: string;
+          normalized_name?: never;
+          notes?: string | null;
+          purchase_date?: string | null;
+          quantity?: number | null;
+          storage_location?: Database['public']['Enums']['storage_location'];
+          unit?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      meal_plans: {
+        Row: {
+          created_at: string;
+          end_date: string;
+          id: string;
+          name: string;
+          start_date: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          end_date: string;
+          id?: string;
+          name: string;
+          start_date: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          end_date?: string;
+          id?: string;
+          name?: string;
+          start_date?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      planned_meals: {
+        Row: {
+          created_at: string;
+          id: string;
+          meal_plan_id: string;
+          meal_type: Database['public']['Enums']['meal_type'];
+          recipe_id: string;
+          scheduled_date: string;
+          servings: number;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          meal_plan_id: string;
+          meal_type: Database['public']['Enums']['meal_type'];
+          recipe_id: string;
+          scheduled_date: string;
+          servings: number;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          meal_plan_id?: string;
+          meal_type?: Database['public']['Enums']['meal_type'];
+          recipe_id?: string;
+          scheduled_date?: string;
+          servings?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'planned_meals_meal_plan_id_user_id_fkey';
+            columns: ['meal_plan_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'meal_plans';
+            referencedColumns: ['id', 'user_id'];
+          },
+          {
+            foreignKeyName: 'planned_meals_recipe_id_user_id_fkey';
+            columns: ['recipe_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'recipes';
+            referencedColumns: ['id', 'user_id'];
+          },
+        ];
+      };
+      profiles: {
+        Row: {
+          avatar_url: string | null;
+          cooking_experience: Database['public']['Enums']['cooking_experience'];
+          created_at: string;
+          full_name: string;
+          household_size: number;
+          id: string;
+          onboarded_at: string | null;
+          updated_at: string;
+          weekly_budget: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          avatar_url?: string | null;
+          cooking_experience?: Database['public']['Enums']['cooking_experience'];
+          created_at?: string;
+          full_name?: string;
+          household_size?: number;
+          id: string;
+          onboarded_at?: string | null;
+          updated_at?: string;
+          weekly_budget?: number | null;
+        };
+        Update: {
+          avatar_url?: string | null;
+          cooking_experience?: Database['public']['Enums']['cooking_experience'];
+          created_at?: string;
+          full_name?: string;
+          household_size?: number;
+          id?: string;
+          onboarded_at?: string | null;
+          updated_at?: string;
+          weekly_budget?: number | null;
+        };
+        Relationships: [];
+      };
+      recipe_ingredients: {
+        Row: {
+          id: string;
+          ingredient_name: string;
+          is_essential: boolean;
+          normalized_name: string;
+          position: number;
+          quantity: number | null;
+          recipe_id: string;
+          unit: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          ingredient_name: string;
+          is_essential?: boolean;
+          normalized_name?: never;
+          position?: number;
+          quantity?: number | null;
+          recipe_id: string;
+          unit?: string | null;
+          user_id?: string;
+        };
+        Update: {
+          id?: string;
+          ingredient_name?: string;
+          is_essential?: boolean;
+          normalized_name?: never;
+          position?: number;
+          quantity?: number | null;
+          recipe_id?: string;
+          unit?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'recipe_ingredients_recipe_id_user_id_fkey';
+            columns: ['recipe_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'recipes';
+            referencedColumns: ['id', 'user_id'];
+          },
+        ];
+      };
+      recipes: {
+        Row: {
+          cook_minutes: number;
+          created_at: string;
+          description: string;
+          dietary_tags: string[];
+          difficulty: Database['public']['Enums']['recipe_difficulty'];
+          equipment: string[];
+          id: string;
+          image_url: string | null;
+          instructions: NonNullable<Json>;
+          is_favorite: boolean;
+          nutritional_information: Json | null;
+          prep_minutes: number;
+          servings: number;
+          source: Database['public']['Enums']['recipe_source'];
+          title: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cook_minutes?: number;
+          created_at?: string;
+          description?: string;
+          dietary_tags?: string[];
+          difficulty: Database['public']['Enums']['recipe_difficulty'];
+          equipment?: string[];
+          id?: string;
+          image_url?: string | null;
+          instructions: NonNullable<Json>;
+          is_favorite?: boolean;
+          nutritional_information?: Json | null;
+          prep_minutes?: number;
+          servings: number;
+          source?: Database['public']['Enums']['recipe_source'];
+          title: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          cook_minutes?: number;
+          created_at?: string;
+          description?: string;
+          dietary_tags?: string[];
+          difficulty?: Database['public']['Enums']['recipe_difficulty'];
+          equipment?: string[];
+          id?: string;
+          image_url?: string | null;
+          instructions?: NonNullable<Json>;
+          is_favorite?: boolean;
+          nutritional_information?: Json | null;
+          prep_minutes?: number;
+          servings?: number;
+          source?: Database['public']['Enums']['recipe_source'];
+          title?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      shopping_items: {
+        Row: {
+          category: Database['public']['Enums']['grocery_category'];
+          created_at: string;
+          estimated_price: number | null;
+          id: string;
+          ingredient_name: string;
+          is_purchased: boolean;
+          normalized_name: string;
+          quantity: number | null;
+          shopping_list_id: string;
+          unit: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category?: Database['public']['Enums']['grocery_category'];
+          created_at?: string;
+          estimated_price?: number | null;
+          id?: string;
+          ingredient_name: string;
+          is_purchased?: boolean;
+          normalized_name?: never;
+          quantity?: number | null;
+          shopping_list_id: string;
+          unit?: string | null;
+          user_id?: string;
+        };
+        Update: {
+          category?: Database['public']['Enums']['grocery_category'];
+          created_at?: string;
+          estimated_price?: number | null;
+          id?: string;
+          ingredient_name?: string;
+          is_purchased?: boolean;
+          normalized_name?: never;
+          quantity?: number | null;
+          shopping_list_id?: string;
+          unit?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'shopping_items_shopping_list_id_user_id_fkey';
+            columns: ['shopping_list_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'shopping_lists';
+            referencedColumns: ['id', 'user_id'];
+          },
+        ];
+      };
+      shopping_lists: {
+        Row: {
+          budget: number | null;
+          created_at: string;
+          id: string;
+          name: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          budget?: number | null;
+          created_at?: string;
+          id?: string;
+          name: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          budget?: number | null;
+          created_at?: string;
+          id?: string;
+          name?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      user_preferences: {
+        Row: {
+          allergies: string[];
+          created_at: string;
+          dietary_preferences: string[];
+          disliked_ingredients: string[];
+          favorite_cuisines: string[];
+          favorite_foods: string[];
+          notify_expiring: boolean;
+          notify_planned_meals: boolean;
+          notify_shopping: boolean;
+          notify_weekly_planning: boolean;
+          preferred_cooking_minutes: number | null;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          allergies?: string[];
+          created_at?: string;
+          dietary_preferences?: string[];
+          disliked_ingredients?: string[];
+          favorite_cuisines?: string[];
+          favorite_foods?: string[];
+          notify_expiring?: boolean;
+          notify_planned_meals?: boolean;
+          notify_shopping?: boolean;
+          notify_weekly_planning?: boolean;
+          preferred_cooking_minutes?: number | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          allergies?: string[];
+          created_at?: string;
+          dietary_preferences?: string[];
+          disliked_ingredients?: string[];
+          favorite_cuisines?: string[];
+          favorite_foods?: string[];
+          notify_expiring?: boolean;
+          notify_planned_meals?: boolean;
+          notify_shopping?: boolean;
+          notify_weekly_planning?: boolean;
+          preferred_cooking_minutes?: number | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      get_kitchen_overview: {
+        Args: { p_attention_days: number; p_today: string };
+        Returns: {
+          needs_attention: number;
+          ready_recipes: number;
+          tracked_ingredients: number;
+          upcoming_meals: number;
+        }[];
+      };
+      normalize_food_name: { Args: { name: string }; Returns: string };
+    };
+    Enums: {
+      cooking_experience: 'beginner' | 'intermediate' | 'advanced';
+      cooking_feedback: 'loved' | 'liked' | 'disliked';
+      expiration_date_type: 'manufacturer_label' | 'user_entered' | 'ai_estimated';
+      grocery_category:
+        'produce' | 'meat_seafood' | 'dairy' | 'bakery' | 'frozen' | 'pantry' | 'other';
+      ingredient_category:
+        | 'fruits'
+        | 'vegetables'
+        | 'meat'
+        | 'seafood'
+        | 'dairy'
+        | 'eggs'
+        | 'grains'
+        | 'pasta'
+        | 'bread'
+        | 'frozen_foods'
+        | 'condiments'
+        | 'spices'
+        | 'beverages'
+        | 'snacks'
+        | 'other';
+      meal_type: 'breakfast' | 'lunch' | 'dinner' | 'snack';
+      recipe_difficulty: 'easy' | 'medium' | 'hard';
+      recipe_source: 'ai' | 'manual';
+      storage_location: 'refrigerator' | 'freezer' | 'pantry';
+      waste_reason: 'expired' | 'spoiled' | 'leftover' | 'disliked' | 'other';
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+};
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>;
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>];
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
+      Row: infer R;
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+    ? (DefaultSchema['Tables'] & DefaultSchema['Views'])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
+      }
+      ? R
+      : never
+    : never;
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+      Insert: infer I;
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I;
+      }
+      ? I
+      : never
+    : never;
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+      Update: infer U;
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U;
+      }
+      ? U
+      : never
+    : never;
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    keyof DefaultSchema['Enums'] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
+    ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
+    : never;
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    keyof DefaultSchema['CompositeTypes'] | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
+    ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
+    : never;
+
+export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
+  public: {
+    Enums: {
+      cooking_experience: ['beginner', 'intermediate', 'advanced'],
+      cooking_feedback: ['loved', 'liked', 'disliked'],
+      expiration_date_type: ['manufacturer_label', 'user_entered', 'ai_estimated'],
+      grocery_category: ['produce', 'meat_seafood', 'dairy', 'bakery', 'frozen', 'pantry', 'other'],
+      ingredient_category: [
+        'fruits',
+        'vegetables',
+        'meat',
+        'seafood',
+        'dairy',
+        'eggs',
+        'grains',
+        'pasta',
+        'bread',
+        'frozen_foods',
+        'condiments',
+        'spices',
+        'beverages',
+        'snacks',
+        'other',
+      ],
+      meal_type: ['breakfast', 'lunch', 'dinner', 'snack'],
+      recipe_difficulty: ['easy', 'medium', 'hard'],
+      recipe_source: ['ai', 'manual'],
+      storage_location: ['refrigerator', 'freezer', 'pantry'],
+      waste_reason: ['expired', 'spoiled', 'leftover', 'disliked', 'other'],
+    },
+  },
+} as const;

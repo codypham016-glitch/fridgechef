@@ -1,0 +1,56 @@
+import { z } from 'zod';
+
+import type { Account } from '@/services/account';
+import { uniqueTags } from '@/utils/text';
+
+export const preferencesSchema = z.object({
+  fullName: z.string().trim().min(1, 'Enter your name.').max(120, 'Use 120 characters or fewer.'),
+  householdSize: z.number().int().min(1).max(20),
+  experience: z.enum(['beginner', 'intermediate', 'advanced']),
+  foods: z.array(z.string()),
+  cuisines: z.array(z.string()),
+  dislikes: z.array(z.string()),
+  diets: z.array(z.string()),
+  allergies: z.array(z.string()),
+  cookingMinutes: z.string().nullable(),
+  weeklyBudget: z
+    .string()
+    .trim()
+    .regex(/^(\d{1,6}(\.\d{1,2})?)?$/, 'Enter an amount like 80 or 80.50, or leave it blank.'),
+});
+
+export type PreferencesValues = z.infer<typeof preferencesSchema>;
+
+export function toPreferencesValues({ profile, preferences }: Account): PreferencesValues {
+  return {
+    fullName: profile.full_name,
+    householdSize: profile.household_size,
+    experience: profile.cooking_experience,
+    foods: preferences.favorite_foods,
+    cuisines: preferences.favorite_cuisines,
+    dislikes: preferences.disliked_ingredients,
+    diets: preferences.dietary_preferences,
+    allergies: preferences.allergies,
+    cookingMinutes: preferences.preferred_cooking_minutes?.toString() ?? null,
+    weeklyBudget: profile.weekly_budget?.toString() ?? '',
+  };
+}
+
+export function toAccountChanges(values: PreferencesValues) {
+  return {
+    profile: {
+      full_name: values.fullName,
+      household_size: values.householdSize,
+      cooking_experience: values.experience,
+      weekly_budget: values.weeklyBudget === '' ? null : Number(values.weeklyBudget),
+    },
+    preferences: {
+      favorite_foods: uniqueTags(values.foods),
+      favorite_cuisines: uniqueTags(values.cuisines),
+      disliked_ingredients: uniqueTags(values.dislikes),
+      dietary_preferences: uniqueTags(values.diets),
+      allergies: uniqueTags(values.allergies),
+      preferred_cooking_minutes: values.cookingMinutes ? Number(values.cookingMinutes) : null,
+    },
+  };
+}

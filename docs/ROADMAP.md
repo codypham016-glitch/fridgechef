@@ -1,0 +1,55 @@
+# Roadmap
+
+Each milestone ends with passing checks, a tested flow and updated docs.
+
+## 1. Foundation: done
+
+- Expo SDK 58, Expo Router, React Native Web, strict TypeScript
+- Design system, responsive navigation, Home dashboard with live data
+- Sign-up, email confirmation, sign-in, password reset, onboarding, preferences, account deletion
+- All core tables with RLS, private photo storage, database tests
+- Vercel, EAS Build, Submit and Update configuration
+- A first slice of the kitchen: add an ingredient, view and filter by location
+
+## 2. Kitchen management: next
+
+- Edit, remove, change amounts, move and mark as used; log waste with a reason
+- Search, category filter, purchase date, notes and photos
+- Photo recognition and typed or spoken entry, always confirmed by the user before saving
+- Barcode lookup
+- Shared AI plumbing: provider call, response validation, per-user limits and usage log
+
+## 3. AI recipe discovery
+
+- Generation from inventory, with allergies and diets enforced outside the prompt as well
+- Make Now, Almost There, Shopping Required and Use It Up
+- Recipe details, saving, favorites, filters, leftovers
+- Guest access to Discover without an account
+- "Cook today" on Home, and recipe photographs
+
+## 4. Grocery management
+
+- Lists, categories, purchase tracking, budget
+- Missing ingredients from recipes, compared with what is at home, including unit conversion
+
+## 5. Meal planning
+
+- Weekly calendar, moving and replacing meals, AI plans that reuse ingredients
+- Shopping list from a plan
+
+## 6. Cooking Mode
+
+- Steps, timers, serving changes, substitutions and cooking questions
+
+## 7. Production
+
+- Notifications, product analytics, changing email address, dark mode review
+- Automated browser tests in CI, security review, performance pass
+- iOS and Android device testing, store listings, privacy policy
+
+## Known gaps in milestone 1
+
+- Quick actions on Home are limited to "Add ingredient". Scan, generate, plan and shopping list appear
+  with the features behind them.
+- An ingredient cannot be edited or removed yet.
+- Guest access waits for milestone 3, when there will be something for guests to try.

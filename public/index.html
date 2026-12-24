@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="See what's in your kitchen, use food before it goes off, and plan meals around what you already own."
+    />
+    <meta name="theme-color" content="#1F4A3A" />
+    <title>%WEB_TITLE%</title>
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+        background: #faf7f0;
+      }
+      body {
+        overflow: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+      :focus-visible {
+        outline: 3px solid #b45f06 !important;
+        outline-offset: 2px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <noscript>FridgeChef needs JavaScript to run. Turn it on in your browser and reload.</noscript>
+    <div id="root"></div>
+  </body>
+</html>

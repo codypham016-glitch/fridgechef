@@ -1,0 +1,91 @@
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { AuthLayout } from '@/components/account/auth-layout';
+import { ResendConfirmation } from '@/components/account/resend-confirmation';
+import { AppText } from '@/components/common/app-text';
+import { Button } from '@/components/common/button';
+import { Notice } from '@/components/common/feedback';
+import { TextLink } from '@/components/common/panel';
+import { TextField } from '@/components/common/text-field';
+import { spacing } from '@/constants/theme';
+import { authErrorMessage } from '@/features/auth/errors';
+import { signUpSchema } from '@/features/auth/schemas';
+import { useForm } from '@/hooks/use-form';
+import { signUp } from '@/services/auth';
+
+export default function SignUpScreen() {
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const form = useForm({
+    schema: signUpSchema,
+    initial: { fullName: '', email: '', password: '' },
+    describeError: authErrorMessage,
+    onSubmit: async (values) => {
+      await signUp(values);
+      setSentTo(values.email);
+    },
+  });
+
+  if (sentTo) {
+    return (
+      <AuthLayout
+        title="Check your email"
+        subtitle={`We sent a link to ${sentTo}. Open it to finish creating your account.`}
+      >
+        <ResendConfirmation email={sentTo} />
+        <Button variant="quiet" label="Back to sign in" href="/login" replace />
+      </AuthLayout>
+    );
+  }
+
+  return (
+    <AuthLayout title="Create your account" subtitle="Start using what you already have.">
+      <View style={styles.fields}>
+        <TextField
+          label="Your name"
+          autoComplete="name"
+          value={form.values.fullName}
+          onChangeText={(value) => form.set('fullName', value)}
+          error={form.errors.fullName}
+          onSubmitEditing={form.submit}
+        />
+        <TextField
+          label="Email"
+          inputMode="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          value={form.values.email}
+          onChangeText={(value) => form.set('email', value)}
+          error={form.errors.email}
+          onSubmitEditing={form.submit}
+        />
+        <TextField
+          label="Password"
+          hint="At least 8 characters, with a letter and a number."
+          password
+          autoComplete="new-password"
+          value={form.values.password}
+          onChangeText={(value) => form.set('password', value)}
+          error={form.errors.password}
+          onSubmitEditing={form.submit}
+        />
+        {form.formError && <Notice tone="error">{form.formError}</Notice>}
+        <Button
+          label="Create account"
+          loading={form.submitting}
+          loadingLabel="Creating account"
+          onPress={form.submit}
+        />
+      </View>
+      <View style={styles.switch}>
+        <AppText color="inkMuted">Already have an account?</AppText>
+        <TextLink label="Sign in" href="/login" replace />
+      </View>
+    </AuthLayout>
+  );
+}
+
+const styles = StyleSheet.create({
+  fields: { gap: spacing.lg },
+  switch: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.md },
+});

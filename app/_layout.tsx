@@ -1,0 +1,105 @@
+import { QueryClientProvider } from '@tanstack/react-query';
+import { useFonts } from 'expo-font';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { AccountUnavailable } from '@/components/account/account-unavailable';
+import { SetupRequired } from '@/components/account/setup-required';
+import { LaunchScreen } from '@/components/common/launch-screen';
+import { ToastProvider } from '@/components/common/toast';
+import { colors } from '@/constants/theme';
+import { AuthProvider } from '@/features/auth/auth-provider';
+import { useAccountStatus } from '@/features/auth/use-account';
+import { queryClient } from '@/services/query-client';
+import { missingEnv } from '@/services/supabase/env';
+
+SplashScreen.preventAutoHideAsync();
+
+export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    BricolageGrotesque_600SemiBold: require('@/assets/fonts/BricolageGrotesque_600SemiBold.ttf'),
+    BricolageGrotesque_700Bold: require('@/assets/fonts/BricolageGrotesque_700Bold.ttf'),
+    Figtree_400Regular: require('@/assets/fonts/Figtree_400Regular.ttf'),
+    Figtree_600SemiBold: require('@/assets/fonts/Figtree_600SemiBold.ttf'),
+  });
+  // A missing font should not keep anyone out of their kitchen.
+  const fontsReady = fontsLoaded || fontError !== null;
+
+  return (
+    <SafeAreaProvider>
+      <StatusBar style="dark" />
+      {!fontsReady ? (
+        <LaunchScreen />
+      ) : missingEnv.length > 0 ? (
+        <SetupRequired missing={missingEnv} />
+      ) : (
+        <QueryClientProvider client={queryClient}>
+          <AuthProvider>
+            <ToastProvider>
+              <RootNavigator />
+            </ToastProvider>
+          </AuthProvider>
+        </QueryClientProvider>
+      )}
+    </SafeAreaProvider>
+  );
+}
+
+function RootNavigator() {
+  const status = useAccountStatus();
+  const [started, setStarted] = useState(false);
+  if (!started && status !== 'loading') setStarted(true);
+
+  useEffect(() => {
+    if (started) SplashScreen.hideAsync();
+  }, [started]);
+
+  // Wait before the first render, or a refresh on /kitchen would redirect to sign in.
+  if (!started) return <LaunchScreen />;
+  if (status === 'unavailable') return <AccountUnavailable />;
+
+  const home = {
+    ready: '(tabs)',
+    onboarding: 'onboarding',
+    signedOut: '(auth)',
+    loading: '(auth)',
+  }[status];
+  return (
+    <>
+      <Stack
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
+      >
+        <Stack.Protected guard={home === '(tabs)'} redirectTo={home}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen
+            name="ingredients/new"
+            options={{ presentation: 'modal', title: 'Add ingredient' }}
+          />
+          <Stack.Screen name="settings/preferences" options={{ title: 'Preferences' }} />
+          <Stack.Screen name="settings/delete-account" options={{ title: 'Delete account' }} />
+        </Stack.Protected>
+        <Stack.Protected guard={home === 'onboarding'} redirectTo={home}>
+          <Stack.Screen name="onboarding" options={{ title: 'Set up your kitchen' }} />
+        </Stack.Protected>
+        <Stack.Protected guard={home === '(auth)'} redirectTo={home}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+        {/* Reached from emails, whatever the sign-in state. */}
+        <Stack.Screen name="auth/callback" options={{ title: 'Signing in' }} />
+        <Stack.Screen name="reset-password" options={{ title: 'Choose a new password' }} />
+        <Stack.Screen name="+not-found" options={{ title: 'Page not found' }} />
+      </Stack>
+      {/* Covers the screens while an account loads after sign-in. They stay mounted, so a
+          one-time email link is never opened twice. */}
+      {status === 'loading' && (
+        <View style={StyleSheet.absoluteFill}>
+          <LaunchScreen />
+        </View>
+      )}
+    </>
+  );
+}

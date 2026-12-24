@@ -1,0 +1,60 @@
+import type { ConfigContext, ExpoConfig } from 'expo/config';
+
+// Set by `eas init`; needed for EAS Update. Builds and local development work without it.
+const easProjectId = process.env.EAS_PROJECT_ID;
+
+export default ({ config }: ConfigContext): ExpoConfig => ({
+  ...config,
+  name: 'FridgeChef',
+  slug: 'fridgechef',
+  scheme: 'fridgechef',
+  version: '0.1.0',
+  description: 'Everything in your kitchen, working together.',
+  orientation: 'default',
+  userInterfaceStyle: 'light',
+  icon: './assets/images/icon.png',
+  backgroundColor: '#FAF7F0',
+  ios: {
+    // Permanent once the app is on the App Store. Change before the first release if needed.
+    bundleIdentifier: 'com.fridgechef.app',
+    supportsTablet: true,
+    config: { usesNonExemptEncryption: false },
+  },
+  android: {
+    // Permanent once the app is on Google Play. Change before the first release if needed.
+    package: 'com.fridgechef.app',
+    blockedPermissions: [
+      'android.permission.READ_EXTERNAL_STORAGE',
+      'android.permission.WRITE_EXTERNAL_STORAGE',
+    ],
+    adaptiveIcon: {
+      backgroundColor: '#1F4A3A',
+      foregroundImage: './assets/images/android-icon-foreground.png',
+      monochromeImage: './assets/images/android-icon-monochrome.png',
+    },
+  },
+  web: {
+    bundler: 'metro',
+    output: 'single',
+    favicon: './assets/images/favicon.png',
+  },
+  plugins: [
+    'expo-router',
+    'expo-font',
+    // Sessions are stored without a biometric prompt, so no Face ID permission is needed.
+    ['expo-secure-store', { faceIDPermission: false }],
+    'expo-status-bar',
+    '@react-native-community/datetimepicker',
+    [
+      'expo-splash-screen',
+      { backgroundColor: '#1F4A3A', image: './assets/images/splash-icon.png', imageWidth: 120 },
+    ],
+  ],
+  experiments: { typedRoutes: true, reactCompiler: true },
+  ...(easProjectId && {
+    extra: { eas: { projectId: easProjectId } },
+    updates: { url: `https://u.expo.dev/${easProjectId}` },
+    // A build only receives updates made for the same native code.
+    runtimeVersion: { policy: 'fingerprint' },
+  }),
+});

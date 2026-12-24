@@ -1,0 +1,6 @@
+node_modules
+dist
+.expo
+package-lock.json
+supabase/config.jsonc
+supabase/.temp
