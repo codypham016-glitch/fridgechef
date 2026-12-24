@@ -37,8 +37,8 @@ export function ErrorState(props: { message: string; onRetry: () => void; retryi
 export function ErrorNote({ children }: { children: string }) {
   return (
     <View role="alert" style={styles.note}>
-      <CircleAlert size={18} color={colors.clay} style={styles.icon} aria-hidden />
-      <AppText color="clay" style={styles.text}>
+      <CircleAlert size={18} color={colors.rust} style={styles.icon} aria-hidden />
+      <AppText color="rust" style={styles.text}>
         {children}
       </AppText>
     </View>

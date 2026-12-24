@@ -13,13 +13,14 @@ const parts: { title: string; lines: string[] }[] = [
     title: 'What we keep',
     lines: [
       'Your name, email, preferences, allergies, and the food, recipes, meals and lists you save.',
+      'When something in the app breaks, a technical description of it, for about 90 days.',
       'Only your account can open them, photos included. The place where a photo was taken is removed before it is saved.',
     ],
   },
   {
     title: 'When you use AI',
     lines: [
-      'Finding recipes, planning meals, asking questions and reading photos or lists go to Claude, an AI service from Anthropic. It gets what it needs to answer: your words or photo, or your food, recipes, allergies and tastes. It never gets your name or email.',
+      'Only if you allow it in Profile. Finding recipes, planning meals, asking questions and reading photos or lists go to Claude, an AI service from Anthropic. It gets what it needs to answer: your words or photo, or your food, recipes, allergies and tastes. It never gets your name or email.',
       "We count how often you use it. We don't keep your questions or the photos you had it read. Anthropic may keep requests for a while under its own terms.",
     ],
   },
@@ -32,7 +33,7 @@ const parts: { title: string; lines: string[] }[] = [
   {
     title: 'On this device',
     lines: [
-      'We keep you signed in, and remember the recipe you are cooking. If you speak a list in a browser, the browser turns your voice into text, and its maker may do that on its own servers.',
+      'We keep you signed in, keep a copy of your food, recipes and lists for when you are offline, and remember the recipe you are cooking. Signing out removes them. If you speak a list in a browser, the browser turns your voice into text, and its maker may do that on its own servers.',
     ],
   },
   {
@@ -58,6 +59,12 @@ export default function YourDataScreen() {
           </View>
         </Section>
       ))}
+      <Button
+        variant="text"
+        label="Read the privacy policy"
+        href="/privacy"
+        style={styles.delete}
+      />
       <Button
         variant="text"
         label="Delete account"

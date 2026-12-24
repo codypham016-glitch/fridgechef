@@ -7,7 +7,7 @@ import { colors } from '@/constants/theme';
 export function CheckMark({ checked }: { checked: boolean }) {
   return (
     <View aria-hidden style={[styles.box, checked && styles.checked]}>
-      {checked && <Check size={18} color={colors.raised} strokeWidth={3} />}
+      {checked && <Check size={18} color={colors.white} strokeWidth={3} />}
     </View>
   );
 }

@@ -60,6 +60,65 @@ export type Database = {
         };
         Relationships: [];
       };
+      app_errors: {
+        Row: {
+          app_version: string;
+          created_at: string;
+          id: number;
+          message: string;
+          platform: string;
+          screen: string | null;
+          stack: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          app_version: string;
+          created_at?: string;
+          id?: never;
+          message: string;
+          platform: string;
+          screen?: string | null;
+          stack?: string | null;
+          user_id: string;
+        };
+        Update: {
+          app_version?: string;
+          created_at?: string;
+          id?: never;
+          message?: string;
+          platform?: string;
+          screen?: string | null;
+          stack?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      content_reports: {
+        Row: {
+          content: string;
+          created_at: string;
+          id: string;
+          reason: Database['public']['Enums']['report_reason'];
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          content: string;
+          created_at?: string;
+          id: string;
+          reason: Database['public']['Enums']['report_reason'];
+          user_id: string;
+        };
+        Update: {
+          content?: string;
+          created_at?: string;
+          id?: string;
+          reason?: Database['public']['Enums']['report_reason'];
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       cooking_history: {
         Row: {
           cooked_at: string;
@@ -103,6 +162,7 @@ export type Database = {
         Row: {
           estimated_value: number | null;
           id: string;
+          ingredient_id: string | null;
           ingredient_name: string;
           logged_at: string;
           quantity: number | null;
@@ -114,6 +174,7 @@ export type Database = {
         Insert: {
           estimated_value?: number | null;
           id?: string;
+          ingredient_id?: string | null;
           ingredient_name: string;
           logged_at?: string;
           quantity?: number | null;
@@ -124,6 +185,7 @@ export type Database = {
         Update: {
           estimated_value?: number | null;
           id?: string;
+          ingredient_id?: string | null;
           ingredient_name?: string;
           logged_at?: string;
           quantity?: number | null;
@@ -468,6 +530,7 @@ export type Database = {
           id: string;
           ingredient_name: string;
           is_purchased: boolean;
+          last_request: string | null;
           normalized_name: string;
           quantity: number | null;
           shopping_list_id: string;
@@ -483,6 +546,7 @@ export type Database = {
           id?: string;
           ingredient_name: string;
           is_purchased?: boolean;
+          last_request?: string | null;
           normalized_name?: never;
           quantity?: number | null;
           shopping_list_id: string;
@@ -497,6 +561,7 @@ export type Database = {
           id?: string;
           ingredient_name?: string;
           is_purchased?: boolean;
+          last_request?: string | null;
           normalized_name?: never;
           quantity?: number | null;
           shopping_list_id?: string;
@@ -546,6 +611,7 @@ export type Database = {
       };
       user_preferences: {
         Row: {
+          ai_allowed_at: string | null;
           allergies: string[];
           created_at: string;
           dietary_preferences: string[];
@@ -562,6 +628,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          ai_allowed_at?: string | null;
           allergies?: string[];
           created_at?: string;
           dietary_preferences?: string[];
@@ -577,6 +644,7 @@ export type Database = {
           user_id: string;
         };
         Update: {
+          ai_allowed_at?: string | null;
           allergies?: string[];
           created_at?: string;
           dietary_preferences?: string[];
@@ -605,6 +673,7 @@ export type Database = {
           p_category: Database['public']['Enums']['grocery_category'];
           p_name: string;
           p_quantity?: number;
+          p_request?: string;
           p_unit?: string;
         };
         Returns: {
@@ -615,6 +684,7 @@ export type Database = {
           id: string;
           ingredient_name: string;
           is_purchased: boolean;
+          last_request: string | null;
           normalized_name: string;
           quantity: number | null;
           shopping_list_id: string;
@@ -660,8 +730,26 @@ export type Database = {
         Returns: string[];
       };
       put_away_shopping_items: { Args: { p_bought_on: string; p_items: Json }; Returns: undefined };
-      save_meal_plan: { Args: { p_name: string; p_start: string }; Returns: string };
-      save_shopping_list: { Args: { p_name: string }; Returns: string };
+      report_app_error: {
+        Args: {
+          p_app_version: string;
+          p_message: string;
+          p_platform: string;
+          p_screen: string;
+          p_stack: string;
+        };
+        Returns: undefined;
+      };
+      report_content: {
+        Args: {
+          p_content: string;
+          p_id: string;
+          p_reason: Database['public']['Enums']['report_reason'];
+        };
+        Returns: undefined;
+      };
+      save_meal_plan: { Args: { p_id?: string; p_name: string; p_start: string }; Returns: string };
+      save_shopping_list: { Args: { p_id?: string; p_name: string }; Returns: string };
       start_ai_request: {
         Args: {
           p_feature: Database['public']['Enums']['ai_feature'];
@@ -716,6 +804,7 @@ export type Database = {
       recipe_difficulty: 'easy' | 'medium' | 'hard';
       recipe_meal: 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'dessert';
       recipe_source: 'ai' | 'manual';
+      report_reason: 'unsafe' | 'allergy' | 'offensive' | 'wrong' | 'other';
       storage_location: 'refrigerator' | 'freezer' | 'pantry';
       waste_reason: 'expired' | 'spoiled' | 'leftover' | 'disliked' | 'other';
     };
@@ -865,6 +954,7 @@ export const Constants = {
       recipe_difficulty: ['easy', 'medium', 'hard'],
       recipe_meal: ['breakfast', 'lunch', 'dinner', 'snack', 'dessert'],
       recipe_source: ['ai', 'manual'],
+      report_reason: ['unsafe', 'allergy', 'offensive', 'wrong', 'other'],
       storage_location: ['refrigerator', 'freezer', 'pantry'],
       waste_reason: ['expired', 'spoiled', 'leftover', 'disliked', 'other'],
     },

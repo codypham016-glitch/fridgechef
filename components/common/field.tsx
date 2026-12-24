@@ -22,7 +22,7 @@ export function Field(props: {
         <AppText
           variant="strong"
           aria-hidden={Boolean(props.group)}
-          color={props.onDark ? 'raised' : 'ink'}
+          color={props.onDark ? 'white' : 'ink'}
         >
           {props.label}
         </AppText>
@@ -30,7 +30,7 @@ export function Field(props: {
       {props.children}
       {props.hint && <AppText variant="fine">{props.hint}</AppText>}
       {props.error && (
-        <AppText color={props.onDark ? 'raised' : 'clay'} role="alert">
+        <AppText color={props.onDark ? 'white' : 'rust'} role="alert">
           {props.error}
         </AppText>
       )}

@@ -5,11 +5,12 @@ import { AppText } from '@/components/common/app-text';
 import { Logo } from '@/components/common/logo';
 import { Screen } from '@/components/common/screen';
 import { FoodPicture } from '@/components/inventory/food-picture';
+import { SiteLinks } from '@/components/site/site-page';
 import { colors, spacing } from '@/constants/theme';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import type { IngredientCategory } from '@/services/inventory';
 
-const foods: readonly [string, IngredientCategory][] = [
+export const foods: readonly [string, IngredientCategory][] = [
   ['Tomato', 'vegetables'],
   ['Lemon', 'fruits'],
   ['Egg', 'eggs'],
@@ -36,7 +37,7 @@ export function AuthLayout(props: { title: string; children: ReactNode }) {
               <FoodPicture key={name} name={name} category={category} size={112} />
             ))}
           </View>
-          <AppText variant="title" color="raised" style={styles.promise}>
+          <AppText variant="title" color="white" style={styles.promise}>
             Everything in your kitchen, working together.
           </AppText>
         </View>
@@ -50,6 +51,7 @@ export function AuthLayout(props: { title: string; children: ReactNode }) {
             {props.title}
           </AppText>
           <View style={styles.fields}>{props.children}</View>
+          <SiteLinks />
         </Screen>
       </View>
     </View>

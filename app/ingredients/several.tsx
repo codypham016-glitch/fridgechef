@@ -3,6 +3,7 @@ import { Image } from 'expo-image';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { AiPermission, useAiAllowed } from '@/components/ai/ai-permission';
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { EmptyState, ErrorNote } from '@/components/common/feedback';
@@ -26,6 +27,7 @@ import {
 import { useBusy } from '@/hooks/use-busy';
 import { useClose } from '@/hooks/use-close';
 import { useDictation } from '@/hooks/use-dictation';
+import { useDraft } from '@/hooks/use-draft';
 import { usePhotoPicker } from '@/hooks/use-photo-picker';
 import { suggestIngredients, type IngredientSuggestion } from '@/services/ai';
 import { encodePhoto } from '@/services/photos';
@@ -39,6 +41,17 @@ export default function AddSeveralScreen() {
   const close = useClose('/kitchen');
   const [text, setText] = useState('');
   const [suggested, setSuggested] = useState<Suggested | null>(null);
+  const draft = useDraft('several', text, {
+    isEmpty: (value) => value.trim() === '',
+    restore: (kept) => {
+      if (typeof kept === 'string') setText(kept.slice(0, MAX_ENTRY));
+      return typeof kept === 'string';
+    },
+  });
+  const finish = () => {
+    draft.forget();
+    close();
+  };
 
   return (
     <Screen>
@@ -50,7 +63,7 @@ export default function AddSeveralScreen() {
           initial={suggested.drafts}
           photoUri={suggested.photoUri}
           onBack={() => setSuggested(null)}
-          onDone={close}
+          onDone={finish}
         />
       ) : (
         <Describe
@@ -59,7 +72,7 @@ export default function AddSeveralScreen() {
           onSuggested={(items, photoUri) =>
             setSuggested({ drafts: toDrafts(items, Crypto.randomUUID), photoUri })
           }
-          onCancel={close}
+          onCancel={finish}
         />
       )}
     </Screen>
@@ -77,6 +90,8 @@ function Describe(props: {
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [canSplit, setCanSplit] = useState(false);
   const text = props.text.trim();
+  const aiAllowed = useAiAllowed();
+  const [asking, setAsking] = useState(false);
 
   const dictation = useDictation((words) =>
     props.onChangeText((current) =>
@@ -96,7 +111,13 @@ function Describe(props: {
     setTextError(null);
     setPhotoError(null);
     setCanSplit(false);
+    setAsking(false);
     photo.clearError();
+  }
+
+  function askFirst() {
+    setAsking(true);
+    setCanSplit(text !== '');
   }
 
   async function readText() {
@@ -106,6 +127,7 @@ function Describe(props: {
       setTextError('Write what you have first.');
       return;
     }
+    if (!aiAllowed) return askFirst();
     try {
       props.onSuggested(await suggestIngredients({ text }), null);
     } catch (error) {
@@ -116,6 +138,7 @@ function Describe(props: {
 
   function readPhoto(source: 'camera' | 'library') {
     clearErrors();
+    if (!aiAllowed) return askFirst();
     photo.choose(source);
   }
 
@@ -131,9 +154,14 @@ function Describe(props: {
         onChangeText={(value) => props.onChangeText(() => value)}
       />
       {dictation?.error && <ErrorNote>{dictation.error}</ErrorNote>}
-      {textError && (
+      {asking && !aiAllowed && (
         <View style={styles.error}>
-          <ErrorNote>{textError}</ErrorNote>
+          <AiPermission onDecline={() => setAsking(false)} />
+        </View>
+      )}
+      {(textError || canSplit) && (
+        <View style={styles.error}>
+          {textError && <ErrorNote>{textError}</ErrorNote>}
           {canSplit && (
             <Button
               variant="secondary"

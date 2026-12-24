@@ -23,6 +23,7 @@ if (!globalThis.crypto?.subtle) {
 
 /** Keychain on iOS, Keystore on Android. */
 export const sessionStorage = createChunkedStorage(SecureStore);
+export const readSessionStorage = (key: string) => sessionStorage.getItem(key);
 
 /** Mobile systems pause timers in the background, so refresh tokens only while active. */
 export function bindAutoRefresh(client: SupabaseClient<any>) {

@@ -69,12 +69,12 @@ export function IngredientLine(props: {
               <Icon
                 size={15}
                 strokeWidth={2.4}
-                color={item.status === 'have' ? colors.forest : colors.inkSoft}
+                color={item.status === 'have' ? colors.leaf : colors.inkSoft}
                 aria-hidden
               />
               <AppText
                 variant="label"
-                color={item.status === 'have' ? 'forest' : 'inkSoft'}
+                color={item.status === 'have' ? 'leaf' : 'inkSoft'}
                 style={styles.fill}
               >
                 {status}

@@ -34,7 +34,7 @@ export function IconButton(props: {
     >
       <Icon
         size={props.quiet ? 18 : 22}
-        color={props.onDark ? colors.raised : props.quiet ? colors.inkSoft : colors.ink}
+        color={props.onDark ? colors.white : props.quiet ? colors.inkSoft : colors.ink}
         aria-hidden
       />
     </Touchable>

@@ -56,11 +56,15 @@ export function StepTimer({ session }: { session: CookingSession }) {
     <View role="group" aria-label="Timer" style={[styles.timer, timer.ringing && styles.ringing]}>
       <View style={styles.clock}>
         {timer.ringing ? (
-          <BellRing size={28} color={colors.ink} aria-hidden />
+          <BellRing size={28} color={colors.night} aria-hidden />
         ) : (
-          <TimerIcon size={28} color={colors.forest} aria-hidden />
+          <TimerIcon size={28} color={colors.leaf} aria-hidden />
         )}
-        <AppText role={timer.ringing ? 'alert' : 'timer'} style={styles.time}>
+        <AppText
+          role={timer.ringing ? 'alert' : 'timer'}
+          color={timer.ringing ? 'night' : 'ink'}
+          style={styles.time}
+        >
           {timer.ringing ? "Time's up" : formatClock(timeLeft(timer, now))}
         </AppText>
       </View>
@@ -117,10 +121,14 @@ export function OtherTimers({ session }: { session: CookingSession }) {
             hoverStyle={styles.active}
             pressedStyle={styles.active}
           >
-            <AppText variant="label" color="ink">
+            <AppText variant="label" color={timer.ringing ? 'night' : 'ink'}>
               Step {timer.step + 1}
             </AppText>
-            <AppText variant="strong" style={styles.tabular}>
+            <AppText
+              variant="strong"
+              color={timer.ringing ? 'night' : 'ink'}
+              style={styles.tabular}
+            >
               {text}
             </AppText>
           </Touchable>

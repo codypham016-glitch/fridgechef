@@ -50,5 +50,6 @@ export function useAccountStatus(): AccountStatus {
   const account = useAccountQuery();
   if (auth.status !== 'signedIn') return auth.status;
   if (account.data) return account.data.profile.onboarded_at ? 'ready' : 'onboarding';
-  return account.isError ? 'unavailable' : 'loading';
+  // Paused means there is no connection, so waiting would never end.
+  return account.isError || account.isPaused ? 'unavailable' : 'loading';
 }

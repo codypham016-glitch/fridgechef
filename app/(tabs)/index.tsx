@@ -46,7 +46,7 @@ export default function HomeScreen() {
   const isEmpty = overview.data?.tracked_ingredients === 0;
   const firstName = profile.full_name.split(' ')[0];
   const { soon, past } = splitShelf(shelf.data ?? [], today);
-  const failed = overview.isError ? overview : shelf.isError ? shelf : null;
+  const failed = [overview, shelf].find((query) => query.isLoadingError);
 
   return (
     <TabScreen
@@ -104,7 +104,7 @@ export default function HomeScreen() {
                       href={{ pathname: '/kitchen', params: { place: value } }}
                       start={
                         <View style={styles.place}>
-                          <Icon size={22} color={colors.forest} aria-hidden />
+                          <Icon size={22} color={colors.leaf} aria-hidden />
                         </View>
                       }
                     />
@@ -130,9 +130,9 @@ function QuickAction(props: { icon: LucideIcon; label: string; href: Href }) {
       pressedStyle={styles.active}
     >
       <View style={styles.actionIcon}>
-        <Icon size={22} color={colors.ink} aria-hidden />
+        <Icon size={22} color={colors.night} aria-hidden />
       </View>
-      <AppText variant="label" color="raised" style={styles.actionLabel}>
+      <AppText variant="label" color="white" style={styles.actionLabel}>
         {props.label}
       </AppText>
     </Touchable>

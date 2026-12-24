@@ -44,8 +44,8 @@ export function RecipeCard({ card, stock }: { card: Card; stock: readonly StockI
           </View>
           <View style={styles.match}>
             <View style={styles.line}>
-              <Check size={18} strokeWidth={2.6} color={colors.forest} aria-hidden />
-              <AppText variant="strong" color="forest" style={styles.fill}>
+              <Check size={18} strokeWidth={2.6} color={colors.leaf} aria-hidden />
+              <AppText variant="strong" color="leaf" style={styles.fill}>
                 {describeMatch(match)}
               </AppText>
             </View>
@@ -70,7 +70,7 @@ export function RecipeCard({ card, stock }: { card: Card; stock: readonly StockI
           )}
           {recipe.is_favorite && (
             <View role="img" aria-label="Saved" style={styles.saved}>
-              <Bookmark size={16} color={colors.forest} fill={colors.forest} aria-hidden />
+              <Bookmark size={16} color={colors.leaf} fill={colors.leaf} aria-hidden />
             </View>
           )}
         </View>

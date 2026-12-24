@@ -37,7 +37,7 @@ export default function ScanScreen() {
     >
       <StatusBar style="light" />
       <View style={[styles.bar, styles.top, { paddingTop: insets.top + spacing.xs }]}>
-        <AppText variant="strong" color="raised" headingLevel={1} style={styles.title}>
+        <AppText variant="strong" color="white" headingLevel={1} style={styles.title}>
           Scan barcode
         </AppText>
         <Button variant="text" onDark label="Cancel" onPress={close} />
@@ -80,7 +80,7 @@ export default function ScanScreen() {
               onPress={() => setTyping(true)}
             />
           )}
-          <AppText variant="fine" color="raised">
+          <AppText variant="fine" color="white">
             The number is sent to Open Food Facts, a public product database.
           </AppText>
         </View>
@@ -90,7 +90,7 @@ export default function ScanScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.ink },
+  screen: { flex: 1, backgroundColor: colors.night },
   viewfinder: { position: 'absolute', inset: 0 },
   /** Dark enough to read over any picture. */
   bar: { zIndex: 1, paddingHorizontal: spacing.lg, backgroundColor: colors.scrim },

@@ -42,7 +42,7 @@ export default function IngredientScreen() {
       </Screen>
     );
   }
-  if (query.isError) {
+  if (query.isLoadingError) {
     return (
       <Screen>
         <ErrorState

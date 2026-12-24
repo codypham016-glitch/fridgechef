@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { AiGate } from '@/components/ai/ai-permission';
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ChoiceChips } from '@/components/common/choice-chips';
@@ -57,8 +58,10 @@ export default function PlanForMeScreen() {
           <Button label="Go back" onPress={close} style={styles.start} />
         </View>
       ) : plan.data ? (
-        <PlanForm start={start} today={today} days={days} planned={plan.data} onCancel={close} />
-      ) : plan.isError ? (
+        <AiGate onDecline={close}>
+          <PlanForm start={start} today={today} days={days} planned={plan.data} onCancel={close} />
+        </AiGate>
+      ) : plan.isLoadingError ? (
         <ErrorState
           message={requestErrorMessage('load your week')()}
           onRetry={() => plan.refetch()}

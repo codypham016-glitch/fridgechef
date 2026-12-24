@@ -51,8 +51,8 @@ export function ChoiceChips<V extends string>(props: ChoiceChipsProps<V>) {
               baseStyle={[styles.chip, selected && styles.selected]}
               hoverStyle={styles.hover}
             >
-              {selected && <Check size={16} color={colors.raised} aria-hidden />}
-              <AppText color={selected ? 'raised' : 'ink'}>{option.label}</AppText>
+              {selected && <Check size={16} color={colors.white} aria-hidden />}
+              <AppText color={selected ? 'white' : 'ink'}>{option.label}</AppText>
             </Touchable>
           );
         })}

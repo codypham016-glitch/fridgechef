@@ -45,7 +45,7 @@ export function WeekGrid({ start, today, planned, week, stock }: WeekViewProps) 
       <View style={styles.row} aria-hidden>
         {days.map((date) => (
           <View key={date} style={styles.day}>
-            <AppText variant="strong" color={date === today ? 'forest' : 'ink'}>
+            <AppText variant="strong" color={date === today ? 'leaf' : 'ink'}>
               {date === today ? 'Today' : formatDate(date, { weekday: 'short' })}
             </AppText>
             <AppText variant="fine">{formatDate(date, { month: 'short', day: 'numeric' })}</AppText>
@@ -116,7 +116,7 @@ function Cell(props: {
           hoverStyle={styles.addActive}
           pressedStyle={styles.addActive}
         >
-          <Plus size={18} color={colors.forest} aria-hidden />
+          <Plus size={18} color={colors.leaf} aria-hidden />
           <AppText variant="label">{props.label}</AppText>
         </Touchable>
       )}
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: 'transparent',
   },
-  target: { borderColor: colors.forest, backgroundColor: colors.forestTint },
+  target: { borderColor: colors.leaf, backgroundColor: colors.forestTint },
   add: {
     flexGrow: 1,
     alignItems: 'center',

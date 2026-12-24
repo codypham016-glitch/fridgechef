@@ -25,7 +25,7 @@ export function PillTabs<V extends string>(props: {
     >
       {props.options.map((option) => {
         const selected = option.value === props.value;
-        const textColor = onSheet ? (selected ? 'raised' : 'ink') : selected ? 'forest' : 'raised';
+        const textColor = onSheet ? (selected ? 'white' : 'ink') : selected ? 'leaf' : 'white';
         return (
           <Touchable
             key={option.value}

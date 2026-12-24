@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { ReportAnswer } from '@/components/ai/report-answer';
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ErrorNote, ErrorState } from '@/components/common/feedback';
@@ -213,7 +214,7 @@ function RecipeDetails(props: {
           {recipe.steps.map((step, index) => (
             <View role="listitem" key={index} style={styles.step}>
               <View style={styles.number}>
-                <AppText variant="strong" color="forest">
+                <AppText variant="strong" color="leaf">
                   {index + 1}
                 </AppText>
               </View>
@@ -246,11 +247,23 @@ function RecipeDetails(props: {
               Written by AI and not tested in a kitchen. Salt, pepper and water aren&apos;t counted.
             </AppText>
           )}
+          {recipe.source === 'ai' && (
+            <ReportAnswer what="recipe" content={describeRecipe(recipe)} />
+          )}
         </View>
       </Section>
     </>
   );
 }
+
+/** The recipe as text, for a report about it. */
+const describeRecipe = ({ title, description, ingredients, steps }: Recipe) =>
+  JSON.stringify({
+    title,
+    description,
+    ingredients: ingredients.map((item) => item.ingredient_name),
+    steps: steps.map((step) => step.text),
+  });
 
 const joinDiets = (diets: readonly string[]) =>
   diets

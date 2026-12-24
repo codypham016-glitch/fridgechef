@@ -49,7 +49,7 @@ export default function PlannedMealScreen() {
       <Button variant="text" label="Back" onPress={close} />
       {meal.data ? (
         <MealForm key={meal.data.id} meal={meal.data} onDone={close} />
-      ) : meal.isError ? (
+      ) : meal.isLoadingError ? (
         <ErrorState
           message={requestErrorMessage('load this meal')()}
           onRetry={() => meal.refetch()}

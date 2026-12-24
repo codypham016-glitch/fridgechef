@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { AiGate } from '@/components/ai/ai-permission';
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ChoiceChips } from '@/components/common/choice-chips';
@@ -71,9 +72,11 @@ export default function FindRecipesScreen() {
             <Button variant="text" label="Cancel" onPress={close} />
           </EmptyState>
         ) : (
-          <WishForm foods={foods} today={today} onCancel={close} />
+          <AiGate onDecline={close}>
+            <WishForm foods={foods} today={today} onCancel={close} />
+          </AiGate>
         )
-      ) : stock.isError ? (
+      ) : stock.isLoadingError ? (
         <ErrorState
           message={requestErrorMessage('load your kitchen')()}
           onRetry={() => stock.refetch()}

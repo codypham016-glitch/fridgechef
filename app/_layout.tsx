@@ -1,6 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, usePathname, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -14,14 +14,16 @@ import { ScreenBoundary } from '@/components/common/screen-boundary';
 import { ToastProvider } from '@/components/common/toast';
 import { TimerAlert } from '@/components/cooking/timers';
 import { ReminderSync } from '@/components/reminders/reminder-sync';
-import { colors } from '@/constants/theme';
+import { colors, isDark, isWeb } from '@/constants/theme';
 import { AuthProvider } from '@/features/auth/auth-provider';
 import { useAccountStatus } from '@/features/auth/use-account';
 import { CookingProvider } from '@/features/cooking/cooking-provider';
+import { setScreen, watchForErrors } from '@/services/error-reports';
 import { queryClient } from '@/services/query-client';
 import { missingEnv } from '@/services/supabase/env';
 
 SplashScreen.preventAutoHideAsync();
+if (missingEnv.length === 0) watchForErrors();
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -34,7 +36,7 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="dark" />
+      <StatusBar style={isDark ? 'light' : 'dark'} />
       {!fontsReady ? (
         <LaunchScreen />
       ) : missingEnv.length > 0 ? (
@@ -58,6 +60,10 @@ export default function RootLayout() {
 
 function RootNavigator() {
   const status = useAccountStatus();
+  const pathname = usePathname();
+  // Folder names such as "[id]", never the id itself.
+  const segments = useSegments().join('/');
+  useEffect(() => setScreen(segments), [segments]);
   const [started, setStarted] = useState(false);
   if (!started && status !== 'loading') setStarted(true);
 
@@ -75,13 +81,15 @@ function RootNavigator() {
     signedOut: '(auth)',
     loading: '(auth)',
   }[status];
+  // Visitors to the website see what FridgeChef is. A link to a page inside asks them to sign in.
+  const entrance = home === '(auth)' && isWeb && pathname === '/' ? 'welcome' : home;
   return (
     <>
       <Stack
         screenLayout={({ children }) => <ScreenBoundary>{children}</ScreenBoundary>}
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.paper } }}
       >
-        <Stack.Protected guard={home === '(tabs)'} redirectTo={home}>
+        <Stack.Protected guard={home === '(tabs)'} redirectTo={entrance}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen
             name="ingredients/new"
@@ -134,6 +142,7 @@ function RootNavigator() {
           <Stack.Screen name="settings/preferences" options={{ title: 'Preferences' }} />
           <Stack.Screen name="settings/reminders" options={{ title: 'Reminders' }} />
           <Stack.Screen name="settings/email" options={{ title: 'Change your email' }} />
+          <Stack.Screen name="settings/ai" options={{ title: 'AI features' }} />
           <Stack.Screen name="settings/your-data" options={{ title: 'Your data' }} />
           <Stack.Screen name="settings/delete-account" options={{ title: 'Delete account' }} />
         </Stack.Protected>
@@ -141,8 +150,14 @@ function RootNavigator() {
           <Stack.Screen name="onboarding" options={{ title: 'Set up your kitchen' }} />
         </Stack.Protected>
         <Stack.Protected guard={home === '(auth)'} redirectTo={home}>
+          <Stack.Screen name="welcome" options={{ title: 'FridgeChef' }} />
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
+        {/* Open to everyone. The stores link to these. */}
+        <Stack.Screen name="privacy" options={{ title: 'Privacy policy' }} />
+        <Stack.Screen name="terms" options={{ title: 'Terms of use' }} />
+        <Stack.Screen name="support" options={{ title: 'Support' }} />
+        <Stack.Screen name="delete-account" options={{ title: 'Delete your account' }} />
         {/* Reached from emails, whatever the sign-in state. */}
         <Stack.Screen name="auth/callback" options={{ title: 'Signing in' }} />
         <Stack.Screen name="reset-password" options={{ title: 'Choose a new password' }} />

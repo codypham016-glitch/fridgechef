@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -81,6 +82,11 @@ export default function ProfileScreen() {
             detail={<AppText variant="label">{wantsReminders(preferences) ? 'On' : 'Off'}</AppText>}
             href="/settings/reminders"
           />
+          <ListRow
+            title="AI features"
+            detail={<AppText variant="label">{preferences.ai_allowed_at ? 'On' : 'Off'}</AppText>}
+            href="/settings/ai"
+          />
           <ListRow title="Your data" href="/settings/your-data" />
         </ListCard>
         {error && <ErrorNote>{error}</ErrorNote>}
@@ -94,6 +100,18 @@ export default function ProfileScreen() {
           />
           <Button variant="text" label="Delete account" href="/settings/delete-account" />
         </View>
+      </Section>
+
+      <Section title="About FridgeChef">
+        <ListCard label="About FridgeChef">
+          <ListRow title="Support" href="/support" />
+          <ListRow title="Privacy policy" href="/privacy" />
+          <ListRow title="Terms of use" href="/terms" />
+          <ListRow
+            title="Version"
+            end={<AppText color="inkSoft">{Constants.expoConfig?.version}</AppText>}
+          />
+        </ListCard>
       </Section>
 
       {/* The license of the drawings asks for this where they are used. */}

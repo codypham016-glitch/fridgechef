@@ -69,11 +69,11 @@ export function DateField({ label, hint, error, value, onChange }: DateFieldProp
 const styles = StyleSheet.create({
   box: { justifyContent: 'center', paddingVertical: spacing.sm },
   text: { fontSize: 16 },
-  invalid: { borderColor: colors.clay },
+  invalid: { borderColor: colors.rust },
   focused: {
     outlineWidth: 3,
     outlineStyle: 'solid',
-    outlineColor: colors.forest,
+    outlineColor: colors.leaf,
     outlineOffset: 2,
   },
 });

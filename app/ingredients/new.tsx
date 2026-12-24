@@ -41,7 +41,12 @@ export default function NewIngredientScreen() {
             <Button variant="text" label="Add several" href="/ingredients/several" replace />
             <Button variant="text" label="Scan barcode" href="/ingredients/scan" replace />
           </View>
-          <IngredientForm initial={emptyIngredient} onSaved={handleSaved} onCancel={close} />
+          <IngredientForm
+            keepDraft
+            initial={emptyIngredient}
+            onSaved={handleSaved}
+            onCancel={close}
+          />
         </>
       )}
     </Screen>
@@ -57,7 +62,7 @@ function ScannedProduct(props: {
   const [byHand, setByHand] = useState(false);
 
   if (query.isPending) return <LoadingRows count={6} />;
-  if (query.isError && !byHand) {
+  if (query.isLoadingError && !byHand) {
     return (
       <>
         <ErrorState

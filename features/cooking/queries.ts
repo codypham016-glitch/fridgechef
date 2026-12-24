@@ -22,6 +22,8 @@ export const useAskHelp = () => useMutation({ mutationFn: askCookingHelp });
 
 export function helpErrorMessage(error: unknown): string {
   switch (error instanceof AiError ? error.code : null) {
+    case 'ai_not_allowed':
+      return 'AI features are off. You can turn them on in Profile.';
     case 'ai_daily_limit':
       return "You've reached today's limit for questions. Try again tomorrow.";
     case 'ai_too_fast':

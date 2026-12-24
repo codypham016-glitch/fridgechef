@@ -1,0 +1,50 @@
+// Pictures of the main screens with sample data.
+// Usage: node e2e/shots.mjs <folder> [width] [height] [scale] [light|dark]
+import { mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { createPerson, fillKitchen, PASSWORD } from './support.mjs';
+
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT ?? 'playwright');
+const [folder, width = 390, height = 844, scale = 2, scheme = 'light'] = process.argv.slice(2);
+const base = process.env.APP_URL ?? 'http://localhost:8099';
+mkdirSync(folder, { recursive: true });
+
+const person = await createPerson({ allergies: ['Peanuts'] });
+const { recipeIds } = await fillKitchen(person.id);
+const browser = await chromium.launch();
+const context = await browser.newContext({
+  viewport: { width: Number(width), height: Number(height) },
+  deviceScaleFactor: Number(scale),
+  colorScheme: scheme,
+  hasTouch: Number(width) < 1100,
+});
+const page = await context.newPage();
+page.on('console', (m) => m.type() === 'error' && console.log('console:', m.text().slice(0, 300)));
+await page.goto(`${base}/login`);
+await page.getByLabel('Email').fill(person.email);
+await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+await page.getByRole('button', { name: 'Sign in' }).click();
+await page.getByText('Use first').first().waitFor();
+
+const screens = [
+  ['home', '/'],
+  ['kitchen', '/kitchen'],
+  ['recipes', '/recipes'],
+  ['recipe', `/recipes/${recipeIds[0]}`],
+  ['week', '/recipes?section=week'],
+  ['shopping', '/shopping'],
+  ['cooking', `/cooking/${recipeIds[0]}`],
+  ['add', '/ingredients/new'],
+  ['profile', '/profile'],
+];
+for (const [name, path] of screens) {
+  await page.goto(base + path);
+  await page.waitForLoadState('networkidle');
+  if (name === 'cooking') {
+    await page.getByRole('button', { name: 'Start cooking' }).click();
+    await page.getByRole('button', { name: /Next/ }).click();
+  }
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${folder}/${name}.png` });
+}
+await browser.close();

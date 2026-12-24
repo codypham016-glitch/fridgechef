@@ -47,7 +47,7 @@ export default function PutAwayScreen() {
       </AppText>
       {items ? (
         <PutAwayForm items={items} stock={stock.data ?? []} onDone={close} />
-      ) : list.isError ? (
+      ) : list.isLoadingError ? (
         <ErrorState
           message={requestErrorMessage('load your list')()}
           onRetry={() => list.refetch()}

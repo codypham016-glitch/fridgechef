@@ -17,7 +17,7 @@ export function FloatingButton(props: { icon: LucideIcon; label: string; href: H
       hoverStyle={styles.active}
       pressedStyle={styles.active}
     >
-      <Icon size={28} color={colors.ink} strokeWidth={2.4} aria-hidden />
+      <Icon size={28} color={colors.night} strokeWidth={2.4} aria-hidden />
     </Touchable>
   );
 }

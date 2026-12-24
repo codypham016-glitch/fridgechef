@@ -58,7 +58,7 @@ export function WeekDays({ start, today, planned, week, stock }: WeekViewProps) 
                     href={{ pathname: '/plan/add', params: { date } }}
                     start={
                       <View style={styles.add}>
-                        <Plus size={22} color={colors.forest} aria-hidden />
+                        <Plus size={22} color={colors.leaf} aria-hidden />
                       </View>
                     }
                   />
