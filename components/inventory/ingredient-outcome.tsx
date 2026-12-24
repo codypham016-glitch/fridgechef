@@ -8,13 +8,11 @@ import { ErrorNote } from '@/components/common/feedback';
 import { useToast } from '@/components/common/toast';
 import { spacing } from '@/constants/theme';
 import { wasteReasonOptions } from '@/features/inventory/options';
-import {
-  useDiscardIngredient,
-  useRemoveIngredient,
-  useSetIngredientUsed,
-} from '@/features/inventory/queries';
+import { useDiscardIngredient, useRemoveIngredient } from '@/features/inventory/queries';
 import type { Ingredient, WasteReason } from '@/services/inventory';
 import { requestErrorMessage } from '@/utils/errors';
+
+import { useMarkUsed } from './use-mark-used';
 
 type Confirming = 'discard' | 'remove' | null;
 
@@ -22,50 +20,37 @@ type Confirming = 'discard' | 'remove' | null;
 export function IngredientOutcome(props: { ingredient: Ingredient; onDone: () => void }) {
   const { ingredient } = props;
   const toast = useToast();
-  const setUsed = useSetIngredientUsed();
+  const used = useMarkUsed();
   const discard = useDiscardIngredient();
   const remove = useRemoveIngredient();
   const [confirming, setConfirming] = useState<Confirming>(null);
   const [reason, setReason] = useState<WasteReason | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const busy = setUsed.isPending || discard.isPending || remove.isPending;
+  const failure = error ?? used.error;
+  const busy = used.savingId !== null || discard.isPending || remove.isPending;
 
   function ask(next: Confirming) {
     setError(null);
+    used.clearError();
     setReason(null);
     setConfirming(next);
   }
 
-  async function run(action: () => Promise<void>, failure: string, onSuccess: () => void) {
+  async function run(action: () => Promise<void>, attempt: string, onSuccess: () => void) {
     setError(null);
     try {
       await action();
     } catch {
-      setError(requestErrorMessage(failure)());
+      setError(requestErrorMessage(attempt)());
       return;
     }
     onSuccess();
     props.onDone();
   }
 
-  async function putBack() {
-    try {
-      await setUsed.mutateAsync({ id: ingredient.id, used: false });
-      toast(`${ingredient.name} is back in your kitchen`);
-    } catch {
-      toast(`We couldn't put ${ingredient.name} back. Add it again if you still have it.`, {
-        tone: 'error',
-      });
-    }
+  async function finish() {
+    if (await used.markUsed(ingredient)) props.onDone();
   }
-
-  const markUsed = () =>
-    run(
-      () => setUsed.mutateAsync({ id: ingredient.id, used: true }),
-      'mark this as used',
-      () =>
-        toast(`${ingredient.name} marked as used`, { action: { label: 'Undo', onPress: putBack } }),
-    );
 
   const throwAway = (chosen: WasteReason) =>
     run(
@@ -87,9 +72,9 @@ export function IngredientOutcome(props: { ingredient: Ingredient; onDone: () =>
         <View style={styles.actions}>
           <Button
             label="Used it up"
-            loading={setUsed.isPending}
+            loading={used.savingId !== null}
             loadingLabel="Saving"
-            onPress={markUsed}
+            onPress={finish}
           />
           <Button
             variant="secondary"
@@ -144,7 +129,7 @@ export function IngredientOutcome(props: { ingredient: Ingredient; onDone: () =>
           </View>
         </>
       )}
-      {error && <ErrorNote>{error}</ErrorNote>}
+      {failure && <ErrorNote>{failure}</ErrorNote>}
     </View>
   );
 }

@@ -11,6 +11,8 @@ type Variant = 'primary' | 'secondary' | 'text' | 'danger';
 
 type ButtonProps = {
   label: string;
+  /** What it acts on, read aloud after the label when several buttons share one. */
+  subject?: string;
   variant?: Variant;
   /** On the dark camera screen. */
   onDark?: boolean;
@@ -28,6 +30,7 @@ const textColor = { primary: 'paper', secondary: 'ink', text: 'ink', danger: 'pa
 
 export function Button({
   label,
+  subject,
   variant = 'primary',
   onDark = false,
   loading = false,
@@ -42,7 +45,7 @@ export function Button({
     <Touchable
       {...action}
       accessibilityRole="button"
-      accessibilityLabel={text}
+      accessibilityLabel={subject ? `${text}, ${subject}` : text}
       aria-busy={loading}
       disabled={disabled || loading}
       baseStyle={[

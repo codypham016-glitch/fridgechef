@@ -12,12 +12,13 @@ import { spacing } from '@/constants/theme';
 import {
   ingredientCategories,
   ingredientCategoryOptions,
+  sortOptions,
   storageLocationOptions,
   storageLocations,
 } from '@/features/inventory/options';
 import { useIngredients } from '@/features/inventory/queries';
 import { useDebounced } from '@/hooks/use-debounced';
-import type { IngredientCategory, StorageLocation } from '@/services/inventory';
+import type { IngredientCategory, IngredientSort, StorageLocation } from '@/services/inventory';
 import type { DateKey } from '@/utils/dates';
 import { requestErrorMessage } from '@/utils/errors';
 
@@ -35,6 +36,7 @@ const SEARCH_DELAY_MS = 250;
 export function Pantry({ today }: { today: DateKey }) {
   const [location, setLocation] = useState<StorageLocation | 'all'>('all');
   const [category, setCategory] = useState<IngredientCategory | 'all'>('all');
+  const [sort, setSort] = useState<IngredientSort>('name');
   const [finding, setFinding] = useState(false);
   const [searchText, setSearchText] = useState('');
   const search = useDebounced(searchText.trim(), SEARCH_DELAY_MS);
@@ -42,6 +44,7 @@ export function Pantry({ today }: { today: DateKey }) {
     location: location === 'all' ? null : location,
     category: category === 'all' ? null : category,
     search,
+    sort,
   });
   const ingredients = query.data?.pages.flat() ?? [];
 
@@ -49,6 +52,7 @@ export function Pantry({ today }: { today: DateKey }) {
     searchText.trim(),
     location !== 'all' && storageLocations[location].label,
     category !== 'all' && ingredientCategories[category].label,
+    sort === 'date' && 'Soonest date',
   ].filter(Boolean);
 
   function clearFilters() {
@@ -84,6 +88,7 @@ export function Pantry({ today }: { today: DateKey }) {
           value={category}
           onChange={setCategory}
         />
+        <ChoiceChips label="In order of" options={sortOptions} value={sort} onChange={setSort} />
       </Disclosure>
 
       {query.isPending ? (

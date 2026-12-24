@@ -44,7 +44,6 @@ const styles = StyleSheet.create({
   container: {
     marginTop: -1,
     marginHorizontal: -spacing.lg,
-    paddingHorizontal: spacing.lg,
     borderTopWidth: 1,
     borderBottomWidth: 1,
     borderColor: colors.rule,
@@ -52,12 +51,18 @@ const styles = StyleSheet.create({
   line: {
     minHeight: MIN_TOUCH_TARGET + 8,
     paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
   },
-  active: { opacity: 0.7 },
+  active: { backgroundColor: colors.raised },
   label: { flex: 1 },
   value: { flexShrink: 1, textAlign: 'right' },
-  content: { paddingTop: spacing.sm, paddingBottom: spacing.lg, gap: spacing.lg },
+  content: {
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.lg,
+    paddingHorizontal: spacing.lg,
+    gap: spacing.lg,
+  },
 });

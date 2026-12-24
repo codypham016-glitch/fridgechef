@@ -1,6 +1,7 @@
 import type {
   DateSource,
   IngredientCategory,
+  IngredientSort,
   StorageLocation,
   WasteReason,
 } from '@/services/inventory';
@@ -32,6 +33,11 @@ export const ingredientCategories: Record<IngredientCategory, { label: string }>
 function toOptions<K extends string>(record: Record<K, { label: string }>) {
   return (Object.keys(record) as K[]).map((value) => ({ value, label: record[value].label }));
 }
+
+export const sortOptions: readonly { value: IngredientSort; label: string }[] = [
+  { value: 'name', label: 'A to Z' },
+  { value: 'date', label: 'Soonest date' },
+];
 
 export const storageLocationOptions = toOptions(storageLocations);
 export const ingredientCategoryOptions = toOptions(ingredientCategories);

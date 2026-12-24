@@ -1,6 +1,9 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
+import { Button } from '@/components/common/button';
+import { ErrorNote } from '@/components/common/feedback';
 import { Touchable } from '@/components/common/touchable';
 import { colors, MIN_TOUCH_TARGET, radius, spacing } from '@/constants/theme';
 import type { Ingredient } from '@/services/inventory';
@@ -8,27 +11,55 @@ import type { DateKey } from '@/utils/dates';
 import { pluralize } from '@/utils/text';
 
 import { DateMark } from './date-mark';
+import { useMarkUsed } from './use-mark-used';
 
 const VISIBLE = 5;
 
-type GroupProps = { title: string; items: readonly Ingredient[]; today: DateKey };
+type GroupProps = {
+  title: string;
+  items: readonly Ingredient[];
+  today: DateKey;
+  /** What can be done with each item without opening it. */
+  action?: (item: Ingredient) => ReactNode;
+};
 
 /**
  * The one raised block on the Kitchen page. Food past its date is listed apart, because a date
- * alone does not say whether it is still good to use.
+ * alone does not say whether it is still good to use. It has no shortcut for the same reason: its own
+ * page asks whether it was used or thrown away.
  */
 export function UseFirst(props: { soon: Ingredient[]; past: Ingredient[]; today: DateKey }) {
   const { soon, past, today } = props;
+  const { markUsed, savingId, error } = useMarkUsed();
   if (soon.length + past.length === 0) return null;
   return (
     <View style={styles.block}>
-      {soon.length > 0 && <Group title="Use first" items={soon} today={today} />}
+      {soon.length > 0 && (
+        <Group
+          title="Use first"
+          items={soon}
+          today={today}
+          action={(item) => (
+            <Button
+              variant="text"
+              label="Used it up"
+              subject={item.name}
+              loading={savingId === item.id}
+              loadingLabel="Saving"
+              disabled={savingId !== null}
+              onPress={() => markUsed(item)}
+              style={styles.action}
+            />
+          )}
+        />
+      )}
+      {error && <ErrorNote>{error}</ErrorNote>}
       {past.length > 0 && <Group title="Past the date, check first" items={past} today={today} />}
     </View>
   );
 }
 
-function Group({ title, items, today }: GroupProps) {
+function Group({ title, items, today, action }: GroupProps) {
   const hidden = items.length - VISIBLE;
   return (
     <View role="region" aria-label={title}>
@@ -44,9 +75,10 @@ function Group({ title, items, today }: GroupProps) {
               hoverStyle={styles.active}
               pressedStyle={styles.active}
             >
-              <AppText style={styles.name}>{item.name}</AppText>
+              <AppText>{item.name}</AppText>
               {item.expiration_date && <DateMark date={item.expiration_date} today={today} />}
             </Touchable>
+            {action?.(item)}
           </View>
         ))}
       </View>
@@ -68,18 +100,23 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
   },
   heading: { marginBottom: spacing.sm },
-  item: { borderTopWidth: 1, borderTopColor: colors.tintRule },
+  item: {
+    borderTopWidth: 1,
+    borderTopColor: colors.tintRule,
+    flexDirection: 'row',
+    alignItems: 'center',
+    columnGap: spacing.md,
+  },
+  action: { alignSelf: 'center', flexShrink: 0 },
   row: {
     minHeight: MIN_TOUCH_TARGET + 4,
     paddingVertical: spacing.md,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    columnGap: spacing.md,
-    rowGap: spacing.xs,
+    flexGrow: 1,
+    flexShrink: 1,
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+    gap: spacing.xs,
   },
-  name: { flexShrink: 1 },
   active: { opacity: 0.7 },
   more: { paddingVertical: spacing.md },
 });

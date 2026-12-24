@@ -24,10 +24,13 @@ export type IngredientFields = Pick<
 export type PhotoChange =
   { kind: 'keep' } | { kind: 'remove' } | { kind: 'replace'; localUri: string };
 
-export type IngredientFilters = {
+export type IngredientSort = 'name' | 'date';
+
+export type IngredientQuery = {
   location: StorageLocation | null;
   category: IngredientCategory | null;
   search: string;
+  sort: IngredientSort;
 };
 
 export const INGREDIENT_PAGE_SIZE = 50;
@@ -49,9 +52,9 @@ export async function fetchKitchenOverview(
   return data;
 }
 
-/** One page of what is in the kitchen, ordered by location, then name. */
+/** One page of what is in the kitchen, grouped by location. Undated food comes last by date. */
 export async function fetchIngredients(
-  filters: IngredientFilters,
+  filters: IngredientQuery,
   page: number,
 ): Promise<Ingredient[]> {
   const from = page * INGREDIENT_PAGE_SIZE;
@@ -59,8 +62,9 @@ export async function fetchIngredients(
   if (filters.location) query = query.eq('storage_location', filters.location);
   if (filters.category) query = query.eq('category', filters.category);
   if (filters.search) query = query.ilike('normalized_name', toSearchPattern(filters.search));
+  query = query.order('storage_location');
+  if (filters.sort === 'date') query = query.order('expiration_date', { nullsFirst: false });
   const { data, error } = await query
-    .order('storage_location')
     .order('normalized_name')
     .order('id')
     .range(from, from + INGREDIENT_PAGE_SIZE - 1);

@@ -16,6 +16,7 @@ Each milestone ends with passing checks, a tested flow and updated docs.
 Done:
 
 - Edit, remove, change amounts, move and mark as used (with undo); log waste with a reason
+- "Used it up" straight from Use first, and ordering by date
 - Search, category filter, purchase date, notes and photos
 - The kitchen ledger design in [DESIGN.md](DESIGN.md), across every screen
 - Barcode lookup: camera or typed number, product details, and memory of past corrections

@@ -18,7 +18,7 @@ import {
   saveIngredient,
   setIngredientUsed,
   type Ingredient,
-  type IngredientFilters,
+  type IngredientQuery,
   type WasteReason,
 } from '@/services/inventory';
 import { fetchProduct } from '@/services/open-food-facts';
@@ -40,7 +40,7 @@ const ingredientKey = (id: string) => ['ingredient', id] as const;
 
 const SHELF_LIMIT = 60;
 
-export function useIngredients(filters: IngredientFilters) {
+export function useIngredients(filters: IngredientQuery) {
   return useInfiniteQuery({
     queryKey: [...kitchenKey, 'list', filters],
     queryFn: ({ pageParam }) => fetchIngredients(filters, pageParam),

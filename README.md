@@ -4,6 +4,7 @@ Everything in your kitchen, working together. One React Native + Expo codebase f
 Android, with Supabase behind it.
 
 - [docs/DESIGN.md](docs/DESIGN.md): how it looks and reads. Read it before changing a screen
+- [docs/REFERENCES.md](docs/REFERENCES.md): the reference apps, and how each screen should work
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the code is organized, and why
 - [docs/ROADMAP.md](docs/ROADMAP.md): what works today and what comes next
 
