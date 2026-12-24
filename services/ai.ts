@@ -32,6 +32,17 @@ export class AiError extends Error {
 
 const errorSchema = z.object({ error: z.object({ code: z.string() }) });
 
+/** Calls an AI function. Throws an AiError when it answers with a reason. */
+export async function callAi(name: string, input: Record<string, unknown>): Promise<unknown> {
+  const { data, error } = await getSupabase().functions.invoke(name, { body: input });
+  if (error instanceof FunctionsHttpError) {
+    const body = errorSchema.safeParse(await error.context.json().catch(() => null));
+    throw new AiError(body.success ? body.data.error.code : 'unknown');
+  }
+  if (error) throw error;
+  return data;
+}
+
 /**
  * Suggests ingredients from words, or from a JPEG in base64. The answer is only a suggestion, for
  * the person to confirm.
@@ -39,13 +50,5 @@ const errorSchema = z.object({ error: z.object({ code: z.string() }) });
 export async function suggestIngredients(
   input: { text: string } | { photo: string },
 ): Promise<IngredientSuggestion[]> {
-  const { data, error } = await getSupabase().functions.invoke('suggest-ingredients', {
-    body: input,
-  });
-  if (error instanceof FunctionsHttpError) {
-    const body = errorSchema.safeParse(await error.context.json().catch(() => null));
-    throw new AiError(body.success ? body.data.error.code : 'unknown');
-  }
-  if (error) throw error;
-  return suggestionsSchema.parse(data).items;
+  return suggestionsSchema.parse(await callAi('suggest-ingredients', input)).items;
 }

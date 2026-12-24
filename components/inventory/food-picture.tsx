@@ -22,7 +22,8 @@ import { foodColors, radius } from '@/constants/theme';
 import { findDrawing } from '@/features/inventory/food-picture';
 import type { IngredientCategory } from '@/services/inventory';
 
-const looks: Record<
+/** Colors and a stand-in icon for each category. */
+export const foodLooks: Record<
   IngredientCategory,
   { color: { tile: string; line: string }; icon: LucideIcon }
 > = {
@@ -56,7 +57,7 @@ export function FoodPicture(props: {
 }) {
   const { size } = props;
   const drawing = findDrawing(props.name);
-  const { color, icon: Icon } = looks[props.category];
+  const { color, icon: Icon } = foodLooks[props.category];
   return (
     <View
       aria-hidden

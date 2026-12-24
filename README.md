@@ -83,9 +83,10 @@ npm run types:db
 
 ## AI provider
 
-"Add several" turns words or a photo into a list of ingredients to confirm. It uses Claude, through
-the `suggest-ingredients` function. Without these settings the rest of the app works as usual, and
-typed lists can still be split at the commas.
+Two features use Claude, each through its own server function. "Add several" (`suggest-ingredients`)
+turns words or a photo into a list of ingredients to confirm. "Find recipes" (`suggest-recipes`) writes
+recipes from what is in the kitchen. Without these settings the rest of the app works as usual, typed
+lists can still be split at the commas, and saved recipes stay readable.
 
 1. Create an API key in the [Claude Console](https://platform.claude.com), and set a monthly spend
    limit there.
@@ -96,13 +97,16 @@ typed lists can still be split at the commas.
 
    ```bash
    npx supabase secrets set AI_PROVIDER_API_KEY=your-key AI_MODEL=your-model-id
-   npx supabase functions deploy suggest-ingredients
+   npx supabase functions deploy suggest-ingredients suggest-recipes
    ```
 
 | Optional setting       | Default | What it limits, over 24 hours                         |
 | ---------------------- | ------- | ----------------------------------------------------- |
 | `AI_USER_DAILY_LIMIT`  | 30      | Requests from one person. 0 turns AI off              |
 | `AI_TOTAL_DAILY_LIMIT` | 500     | Requests from everyone together, which caps your cost |
+
+Recipes cost more than lists, because the answer is much longer: up to 20,000 output tokens per request,
+including the model's reasoning. Multiply that by your model's output price for the most one can cost.
 
 Each request is logged in `ai_requests` with its model and tokens, never its words or photo. To see
 what each day used, run this in the SQL editor:

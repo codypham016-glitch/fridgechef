@@ -21,13 +21,20 @@ Each milestone ends with passing checks, a tested flow and updated docs.
 - "Add several": typed or spoken words, or a photo, become a list to confirm before saving
 - Shared AI plumbing: provider call, response validation, limits per person and in total, usage log
 
-## 3. AI recipe discovery
+## 3. AI recipe discovery: built, except guest access and photos
 
-- Generation from inventory, with allergies and diets enforced outside the prompt as well
-- Make Now, Almost There, Shopping Required and Use It Up
-- Recipe details, saving, favorites, filters, leftovers
+- Find recipes from chosen food or the whole kitchen: meal, time, servings, shopping, equipment, leftovers
+- Allergies, diets and dislikes checked by our own rules after the AI answers, on the server and in the app
+- What is at home, short, past its date or missing, with unit conversion and any number of servings
+- Make now, Almost there, Use it up and Saved, with filters for meal, time, difficulty and diet
+- Missing ingredients to the shopping list in one tap, without repeating what is already on it
+- Cook today on Home
+
+Still to do:
+
 - Guest access to Recipes without an account
-- Recipes that fit today, and recipe photographs
+- Recipe photographs, once a licensed library or an image service is chosen
+- High-protein and budget filters, and nutrition. They need reliable data, not the AI's guess
 
 ## 4. Grocery management: in progress
 
@@ -38,10 +45,9 @@ Done:
 - What the kitchen already holds, shown next to each item
 - Putting bought food into the kitchen, with a place and a date
 - Estimated cost from people's own guesses, against their weekly budget
+- Missing ingredients from a recipe
 
-Next, once recipes exist:
-
-- Missing ingredients from recipes, compared with what is at home, including unit conversion
+Next, with meal plans: a list for a whole week.
 
 ## 5. Meal planning
 
@@ -60,9 +66,13 @@ Next, once recipes exist:
 
 ## Known gaps
 
-- Recipes says it isn't ready yet, and Home has no suggested meals. Its content arrives with milestones 3 and 5.
 - Photos show on the ingredient's own screen, not in the lists. Lists need small versions first, so
   they don't download full-size photos.
-- Guest access waits for milestone 3, when there will be something for guests to try.
+- Recipes have only been tested against a stand-in for the AI provider. Before release, read and cook
+  real ones, and adjust the instructions in `suggest-recipes`.
+- Allergy and diet checks go by the names of foods. They can't see inside a packaged product, and an
+  allergy we have no word list for is only matched by its own name. The app says both.
+- "Only cook with" and "What would you buy?" are requests to the AI, not checked limits. The app always
+  shows what is really missing.
 - "Add several" has only been tested against a stand-in for the AI provider. Before release, try real
   photos and sentences with an API key, and adjust the instructions in `suggest-ingredients`.

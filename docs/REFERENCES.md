@@ -48,7 +48,7 @@ whole week goes to the list at once.
 ## By screen
 
 **Home.** What to do with your food today: quick ways to add, what to use first, what is past its date,
-and the shopping list. Suggested recipes and coming meals join it once they exist. Done so far.
+and the shopping list. One or two recipes that fit today come first. Coming meals join with the planner. Done so far.
 
 **Kitchen.** Food grouped by place, with search, filters and order. Dated food can be acted on where it
 is listed. Writing, scanning and photos all add food. Done.
@@ -56,11 +56,10 @@ is listed. Writing, scanning and photos all add food. Done.
 **Recipes: finding one.** Ingredients are the way in. Each recipe leads with its picture, name, time
 and what you have, such as "6 of 7, missing cream", in words and not color alone. Filter by "Missing
 one". Offer "Do you have?" for the few ingredients that unlock the most. Say what is assumed, and why
-a recipe is suggested. Allergies and diets are limits, never ranking.
+a recipe is suggested. Allergies and diets are limits, never ranking. Done, except "Do you have?".
 
 **Recipe.** Large picture, times, difficulty, servings that rescale amounts, ingredients as a list
-that says what is in your kitchen, missing ones that go to the list in one tap, then steps. One main
-button: Start cooking.
+that says what is in your kitchen, missing ones that go to the list in one tap, then steps. The main button adds what is missing until Cooking Mode brings Start cooking. Done so far.
 
 **Cooking.** One step at a time with "3 of 6", the rest dimmed, and the screen kept on. Ingredients
 cross off with a tap.
@@ -71,7 +70,7 @@ a note, such as eating out.
 
 **Shopping.** The add line stays at the top and suggests as you type. Items sort themselves by aisle.
 One tap crosses an item off, and it stays visible, struck through, until cleared. Bought food can go
-into the kitchen. Costs are always called estimates. Done, apart from what recipes and plans will add.
+into the kitchen. Costs are always called estimates. Done, apart from what plans will add.
 
 **Profile.** Plain settings, nothing more.
 
@@ -81,5 +80,4 @@ build them in the MVP.
 ## Still open
 
 The brief asks for real food photography. Foods have drawings for now, because we found no set of
-licensed photos that covers everyday groceries in one consistent style. Recipes need a licensed photo
-source or an image-generation service before milestone 3 can show pictures.
+licensed photos that covers everyday groceries in one consistent style. Recipes show drawings of their main ingredients until we choose a licensed photo source or an image-generation service.

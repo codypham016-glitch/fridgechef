@@ -16,6 +16,7 @@ import { TabScreen } from '@/components/common/tab-screen';
 import { Touchable } from '@/components/common/touchable';
 import { EmptyKitchen } from '@/components/inventory/empty-kitchen';
 import { PastDate, UseFirst } from '@/components/inventory/use-first';
+import { TodayRecipes } from '@/components/recipes/today-recipes';
 import { ShoppingPreview } from '@/components/shopping/shopping-preview';
 import { colors, radius, spacing } from '@/constants/theme';
 import { useAccount } from '@/features/auth/use-account';
@@ -72,14 +73,9 @@ export default function HomeScreen() {
             <LoadingRows count={3} />
           ) : isEmpty ? (
             <EmptyKitchen />
-          ) : soon.length + past.length === 0 ? (
-            <Section title="Use first" space="none">
-              <ListCard>
-                <ListRow title="Nothing to use up this week." />
-              </ListCard>
-            </Section>
           ) : (
             <>
+              <TodayRecipes today={today} />
               <UseFirst items={soon} today={today} />
               <PastDate items={past} today={today} />
             </>

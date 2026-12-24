@@ -159,6 +159,14 @@ function IngredientRecord(props: {
           doubt, throw it out.
         </AppText>
       )}
+      {!(date && freshnessStatus(date, today) === 'past') && (
+        <Button
+          variant="secondary"
+          label="Find recipes with this"
+          href={{ pathname: '/recipes/find', params: { use: ingredient.id } }}
+          style={styles.start}
+        />
+      )}
       <View style={styles.outcome}>
         <IngredientOutcome ingredient={ingredient} onDone={props.onDone} />
       </View>

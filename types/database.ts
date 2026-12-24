@@ -323,6 +323,7 @@ export type Database = {
           position: number;
           quantity: number | null;
           recipe_id: string;
+          swap: string | null;
           unit: string | null;
           user_id: string;
         };
@@ -335,6 +336,7 @@ export type Database = {
           position?: number;
           quantity?: number | null;
           recipe_id: string;
+          swap?: string | null;
           unit?: string | null;
           user_id?: string;
         };
@@ -346,6 +348,7 @@ export type Database = {
           position?: number;
           quantity?: number | null;
           recipe_id?: string;
+          swap?: string | null;
           unit?: string | null;
           user_id?: string;
         };
@@ -371,6 +374,7 @@ export type Database = {
           image_url: string | null;
           instructions: NonNullable<Json>;
           is_favorite: boolean;
+          meals: Database['public']['Enums']['recipe_meal'][];
           nutritional_information: Json | null;
           prep_minutes: number;
           servings: number;
@@ -391,6 +395,7 @@ export type Database = {
           image_url?: string | null;
           instructions: NonNullable<Json>;
           is_favorite?: boolean;
+          meals?: Database['public']['Enums']['recipe_meal'][];
           nutritional_information?: Json | null;
           prep_minutes?: number;
           servings: number;
@@ -410,6 +415,7 @@ export type Database = {
           image_url?: string | null;
           instructions?: NonNullable<Json>;
           is_favorite?: boolean;
+          meals?: Database['public']['Enums']['recipe_meal'][];
           nutritional_information?: Json | null;
           prep_minutes?: number;
           servings?: number;
@@ -559,6 +565,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      add_missing_to_list: { Args: { p_items: Json }; Returns: number };
       add_saved_list: { Args: { p_list_id: string }; Returns: number };
       add_shopping_item: {
         Args: {
@@ -615,9 +622,10 @@ export type Database = {
         };
         Returns: Record<string, unknown>;
       };
+      store_recipe_suggestions: { Args: { p_recipes: Json; p_user_id: string }; Returns: string[] };
     };
     Enums: {
-      ai_feature: 'ingredients_from_text' | 'ingredients_from_photo';
+      ai_feature: 'ingredients_from_text' | 'ingredients_from_photo' | 'recipes';
       ai_request_status: 'started' | 'succeeded' | 'refused' | 'unusable' | 'failed';
       cooking_experience: 'beginner' | 'intermediate' | 'advanced';
       cooking_feedback: 'loved' | 'liked' | 'disliked';
@@ -642,6 +650,7 @@ export type Database = {
         | 'other';
       meal_type: 'breakfast' | 'lunch' | 'dinner' | 'snack';
       recipe_difficulty: 'easy' | 'medium' | 'hard';
+      recipe_meal: 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'dessert';
       recipe_source: 'ai' | 'manual';
       storage_location: 'refrigerator' | 'freezer' | 'pantry';
       waste_reason: 'expired' | 'spoiled' | 'leftover' | 'disliked' | 'other';
@@ -759,7 +768,7 @@ export const Constants = {
   },
   public: {
     Enums: {
-      ai_feature: ['ingredients_from_text', 'ingredients_from_photo'],
+      ai_feature: ['ingredients_from_text', 'ingredients_from_photo', 'recipes'],
       ai_request_status: ['started', 'succeeded', 'refused', 'unusable', 'failed'],
       cooking_experience: ['beginner', 'intermediate', 'advanced'],
       cooking_feedback: ['loved', 'liked', 'disliked'],
@@ -784,6 +793,7 @@ export const Constants = {
       ],
       meal_type: ['breakfast', 'lunch', 'dinner', 'snack'],
       recipe_difficulty: ['easy', 'medium', 'hard'],
+      recipe_meal: ['breakfast', 'lunch', 'dinner', 'snack', 'dessert'],
       recipe_source: ['ai', 'manual'],
       storage_location: ['refrigerator', 'freezer', 'pantry'],
       waste_reason: ['expired', 'spoiled', 'leftover', 'disliked', 'other'],

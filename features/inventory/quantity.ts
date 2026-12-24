@@ -9,13 +9,18 @@ const plurals: Readonly<Record<string, string>> = {
   carton: 'cartons',
   clove: 'cloves',
   cup: 'cups',
+  fillet: 'fillets',
+  handful: 'handfuls',
   head: 'heads',
   jar: 'jars',
   loaf: 'loaves',
   pack: 'packs',
   package: 'packages',
   piece: 'pieces',
+  pinch: 'pinches',
   slice: 'slices',
+  sprig: 'sprigs',
+  stalk: 'stalks',
   stick: 'sticks',
   tin: 'tins',
   tub: 'tubs',
@@ -26,6 +31,11 @@ const singulars = Object.fromEntries(Object.entries(plurals).map(([one, many]) =
 export function toSingularUnit(unit: string): string {
   const word = unit.trim().toLowerCase();
   return singulars[word] ?? word;
+}
+
+/** "cups" for "cup". A unit without a plural, such as "g", stays as it is. */
+export function toPluralUnit(unit: string): string {
+  return plurals[toSingularUnit(unit)] ?? unit;
 }
 
 /** Counted units, such as "can". They read naturally after "a". */

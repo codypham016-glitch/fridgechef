@@ -31,7 +31,14 @@ export type PastItem = { name: string; aisle: Aisle | null };
 /** What is in the kitchen, or recently was: enough to compare with a list. */
 export type StockItem = Pick<
   Ingredient,
-  'name' | 'quantity' | 'unit' | 'category' | 'storage_location' | 'consumed_at'
+  | 'id'
+  | 'name'
+  | 'quantity'
+  | 'unit'
+  | 'category'
+  | 'storage_location'
+  | 'expiration_date'
+  | 'consumed_at'
 >;
 
 export type PutAwayItem = {
@@ -75,7 +82,8 @@ export async function fetchPurchases(): Promise<PastItem[]> {
   return data.map((item) => ({ name: item.ingredient_name, aisle: item.category }));
 }
 
-const STOCK_COLUMNS = 'name, quantity, unit, category, storage_location, consumed_at';
+const STOCK_COLUMNS =
+  'id, name, quantity, unit, category, storage_location, expiration_date, consumed_at';
 
 /** Everything in the kitchen now, then what was used up most recently. */
 export async function fetchStock(): Promise<StockItem[]> {

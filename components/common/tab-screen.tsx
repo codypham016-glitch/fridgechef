@@ -96,6 +96,8 @@ const styles = StyleSheet.create({
   titleLine: {
     minHeight: 44,
     flexDirection: 'row',
+    // With large text the button goes under the title.
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.md,

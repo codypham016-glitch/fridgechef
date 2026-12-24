@@ -8,7 +8,10 @@ import { HttpError } from './http.ts';
 export type Content = Anthropic.Beta.BetaContentBlockParam[];
 
 const TIMEOUT_MS = 45_000;
+/** Edge Functions stop after 150 seconds, so a long request gets one try. */
+const LONG_TIMEOUT_MS = 125_000;
 const MAX_TOKENS = 8_000;
+const LONG_MAX_TOKENS = 20_000;
 /** Stops a stuck button or a script. Daily limits are settings, this is not. */
 const USER_MINUTE_LIMIT = 6;
 
@@ -39,6 +42,8 @@ export async function askForData<T>(
     content: Content;
     schema: z.ZodType<T>;
     effort: 'low' | 'medium';
+    /** For answers of several pages. */
+    long?: boolean;
   },
 ): Promise<T> {
   const apiKey = Deno.env.get('AI_PROVIDER_API_KEY');
@@ -89,10 +94,14 @@ export async function askForData<T>(
 
   let message: Anthropic.Beta.BetaMessage;
   try {
-    const client = new Anthropic({ apiKey, timeout: TIMEOUT_MS, maxRetries: 1 });
+    const client = new Anthropic({
+      apiKey,
+      timeout: request.long ? LONG_TIMEOUT_MS : TIMEOUT_MS,
+      maxRetries: request.long ? 0 : 1,
+    });
     message = await client.beta.messages.create({
       model,
-      max_tokens: MAX_TOKENS,
+      max_tokens: request.long ? LONG_MAX_TOKENS : MAX_TOKENS,
       system: request.instructions,
       messages: [{ role: 'user', content: request.content }],
       output_config: { effort: request.effort, format: betaZodOutputFormat(request.schema) },

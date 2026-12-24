@@ -21,7 +21,7 @@ import {
 } from '@/services/shopping';
 import type { DateKey } from '@/utils/dates';
 
-const shoppingKey = ['shopping'] as const;
+export const shoppingKey = ['shopping'] as const;
 const listKey = [...shoppingKey, 'list'] as const;
 
 export const useShoppingList = () => useQuery({ queryKey: listKey, queryFn: fetchShoppingList });

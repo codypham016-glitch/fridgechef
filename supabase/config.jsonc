@@ -475,6 +475,11 @@
       "enabled": true,
       // Verifies the caller itself, as above.
       "verify_jwt": false
+    },
+    "suggest-recipes": {
+      "enabled": true,
+      // Verifies the caller itself, as above.
+      "verify_jwt": false
     }
   },
 

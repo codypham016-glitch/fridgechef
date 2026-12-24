@@ -22,7 +22,6 @@ export function UseFirst({ items, today }: { items: readonly Ingredient[]; today
   return (
     <Section
       title="Use first"
-      space="none"
       aside={
         items.length > VISIBLE && (
           <Button variant="text" label="See all" subject="food to use first" href="/kitchen" />

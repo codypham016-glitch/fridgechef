@@ -1,5 +1,6 @@
 import type { IngredientCategory, StorageLocation } from '@/services/inventory';
 import type { Aisle } from '@/services/shopping';
+import { singularWord } from '@/supabase/functions/_shared/food-rules';
 
 export type FoodKind = {
   aisle: Aisle;
@@ -139,15 +140,7 @@ const groups: readonly (FoodKind & { names: string })[] = [
 
 /** The same for "Tomatoes", "tomato" and " TOMATO ", so lists, history and kitchen can be compared. */
 export function foodKey(name: string): string {
-  return name.trim().toLowerCase().split(/\s+/).map(toSingular).join(' ');
-}
-
-function toSingular(word: string): string {
-  if (word.length <= 3 || /(ss|us)$/.test(word)) return word;
-  if (/(cook|brown|smooth)ies$/.test(word)) return word.slice(0, -1);
-  if (word.endsWith('ies')) return `${word.slice(0, -3)}y`;
-  if (/(sh|ch|x|ss|o)es$/.test(word)) return word.slice(0, -2);
-  return word.endsWith('s') ? word.slice(0, -1) : word;
+  return name.trim().toLowerCase().split(/\s+/).map(singularWord).join(' ');
 }
 
 const foods = groups.flatMap(({ names, ...kind }) =>

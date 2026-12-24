@@ -57,6 +57,18 @@ together cannot pass a limit. The log holds tokens and outcomes, never content.
 kept only if the words quoted for it are really in the text, and uncertain food starts unticked. The
 app validates the answer again, then the person confirms it.
 
+**Recipes: the AI proposes, our rules decide.** `suggest-recipes` reads the kitchen, allergies and
+preferences itself, so an app that was changed or is out of date can't skip them. Every answer goes through
+`_shared/food-rules.ts`, which drops a recipe if a title, ingredient or step names something the person
+avoids, or if the AI's own allergen list does. The app runs the same file again when showing recipes, so a
+new allergy hides old suggestions at once. A saved recipe stays, with a warning. These rules go by names,
+so the app never promises that a recipe is safe.
+
+**What is missing is worked out, never stored.** `features/recipes/match.ts` compares a recipe with the
+kitchen each time it is shown. Amounts it can't compare say "check it's enough", and food past its date
+doesn't count as something to cook with. Suggestions make room for newer ones, unless saved, planned or
+cooked.
+
 ## Differences from the PRD's suggested schema
 
 - `ingredients.consumed_at` supports "mark as consumed" without losing history.

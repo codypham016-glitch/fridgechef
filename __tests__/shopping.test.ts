@@ -26,11 +26,13 @@ const item = (name: string, changes: Partial<ShoppingItem> = {}): ShoppingItem =
   ...changes,
 });
 const owned = (name: string, changes: Partial<StockItem> = {}): StockItem => ({
+  id: name,
   name,
   quantity: null,
   unit: null,
   category: 'other',
   storage_location: 'pantry',
+  expiration_date: null,
   consumed_at: null,
   ...changes,
 });
