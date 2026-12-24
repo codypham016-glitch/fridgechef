@@ -40,6 +40,12 @@ else's recipe is impossible, not just disallowed. `anon` has no table access.
 **Unknown stays unknown.** A missing quantity, price or nutrition value is NULL and shown as absent.
 Every use-by date records whether it was printed on a label, entered by the user or estimated by AI.
 
+**Nutrition is worked out, never stored or asked from the AI.** `features/nutrition/` adds up ingredients with
+`constants/nutrition-foods.ts`, which `scripts/build-nutrition.mjs` writes from the USDA's SR Legacy table. A
+food without its own entry is unknown, never "something similar", and a lower bound never proves that
+something is low. The AI gets food goals as wishes and may not write about health. Don't add claims that food
+prevents or treats anything.
+
 **"Ready to cook" is conservative.** `get_kitchen_overview` counts a recipe only if every essential
 ingredient is present in at least the required amount and the same unit.
 

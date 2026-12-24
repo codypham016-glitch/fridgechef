@@ -24,7 +24,7 @@ export async function loadHousehold(admin: SupabaseClient, userId: string) {
     admin
       .from('user_preferences')
       .select(
-        'allergies, dietary_preferences, disliked_ingredients, favorite_cuisines, favorite_foods',
+        'allergies, dietary_preferences, disliked_ingredients, favorite_cuisines, favorite_foods, food_goals',
       )
       .eq('user_id', userId)
       .single(),

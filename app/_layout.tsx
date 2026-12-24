@@ -142,6 +142,7 @@ function RootNavigator() {
           <Stack.Screen name="settings/preferences" options={{ title: 'Preferences' }} />
           <Stack.Screen name="settings/reminders" options={{ title: 'Reminders' }} />
           <Stack.Screen name="settings/email" options={{ title: 'Change your email' }} />
+          <Stack.Screen name="nutrition" options={{ title: 'About nutrition' }} />
           <Stack.Screen name="settings/ai" options={{ title: 'AI features' }} />
           <Stack.Screen name="settings/your-data" options={{ title: 'Your data' }} />
           <Stack.Screen name="settings/delete-account" options={{ title: 'Delete account' }} />

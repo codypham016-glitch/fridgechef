@@ -64,8 +64,10 @@ Say that the app is for people of 13 and older, and not aimed at children. The t
 **Apple** ([questionnaire](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions/)):
 answer No or None to everything, and look hard at these:
 
-- _Health or Wellness Topics:_ none in this version. **Once nutrition features ship, answer yes.**
-- _Medical or Treatment Information:_ none.
+- _Health or Wellness Topics:_ **yes.** The app shows estimated nutrition and general food
+  goals.
+- _Medical or Treatment Information:_ none. The app has no conditions, treatment, calorie or weight goals, and
+  sends people with a condition to their doctor or dietitian. Keep it that way, or look at this again.
 - _User-Generated Content, Messaging and Chat:_ no. People never see each other's content.
 - _Alcohol:_ recipes can call for wine or beer. "Infrequent" is the honest answer.
 - _Unrestricted Web Access, Advertising, Shared Location, Dating:_ no.
@@ -78,15 +80,15 @@ sexual content, gambling, purchases, location sharing or contact between users.
 Nothing is used for tracking, and there is no advertising or analytics SDK. Everything is linked to the
 person, and used for App Functionality only, unless it says otherwise.
 
-| Data type                         | What it is here                                                         |
-| --------------------------------- | ----------------------------------------------------------------------- |
-| Name, Email Address               | The account                                                             |
-| Health                            | Allergies, and diets that can follow from health. Declare it to be safe |
-| Photos or Videos                  | Photos of food, and photos sent to be read                              |
-| Other User Content                | Food, recipes, plans, lists, questions to the AI, reports               |
-| User ID                           | The account number                                                      |
-| Product Interaction               | How often AI features are used, for limits                              |
-| Crash Data, Other Diagnostic Data | Error reports                                                           |
+| Data type                         | What it is here                                                                      |
+| --------------------------------- | ------------------------------------------------------------------------------------ |
+| Name, Email Address               | The account                                                                          |
+| Health                            | Allergies, diets and food goals, which can follow from health. Declare it to be safe |
+| Photos or Videos                  | Photos of food, and photos sent to be read                                           |
+| Other User Content                | Food, recipes, plans, lists, questions to the AI, reports                            |
+| User ID                           | The account number                                                                   |
+| Product Interaction               | How often AI features are used, for limits                                           |
+| Crash Data, Other Diagnostic Data | Error reports                                                                        |
 
 ## Google Data safety
 
@@ -98,14 +100,14 @@ contract says so. Check their data processing terms.
   the `/delete-account` address.
 - Shared: **no**. Barcode numbers go to Open Food Facts without anything about the person.
 
-| Data type                    | Required or optional | Purpose                                |
-| ---------------------------- | -------------------- | -------------------------------------- |
-| Name, email address, user ID | Required             | Account management, app functionality  |
-| Health info                  | Optional             | App functionality: allergies and diets |
-| Photos                       | Optional             | App functionality                      |
-| Other user-generated content | Optional             | App functionality                      |
-| App interactions             | Optional             | App functionality: AI limits           |
-| Crash logs, diagnostics      | Required             | App functionality: fixing faults       |
+| Data type                    | Required or optional | Purpose                                         |
+| ---------------------------- | -------------------- | ----------------------------------------------- |
+| Name, email address, user ID | Required             | Account management, app functionality           |
+| Health info                  | Optional             | App functionality: allergies, diets, food goals |
+| Photos                       | Optional             | App functionality                               |
+| Other user-generated content | Optional             | App functionality                               |
+| App interactions             | Optional             | App functionality: AI limits                    |
+| Crash logs, diagnostics      | Required             | App functionality: fixing faults                |
 
 Voice: only browsers can dictate, and the browser does it. The phone apps have no microphone access.
 

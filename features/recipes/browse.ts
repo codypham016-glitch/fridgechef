@@ -1,3 +1,4 @@
+import { fitsGoal, type FoodGoal } from '@/features/nutrition/goals';
 import type { Preferences } from '@/services/account';
 import type { Difficulty, Recipe, RecipeMeal } from '@/services/recipes';
 import type { StockItem } from '@/services/shopping';
@@ -42,8 +43,15 @@ export type Filters = {
   maxMinutes: number | null;
   easyOnly: boolean;
   diets: readonly CheckedDiet[];
+  goals: readonly FoodGoal[];
 };
-export const noFilters: Filters = { meal: null, maxMinutes: null, easyOnly: false, diets: [] };
+export const noFilters: Filters = {
+  meal: null,
+  maxMinutes: null,
+  easyOnly: false,
+  diets: [],
+  goals: [],
+};
 
 export const totalMinutes = (recipe: Pick<Recipe, 'prep_minutes' | 'cook_minutes'>) =>
   recipe.prep_minutes + recipe.cook_minutes;
@@ -105,7 +113,8 @@ export function filterCards(cards: readonly RecipeCard[], view: View, filters: F
       (filters.meal === null || recipe.meals.includes(filters.meal)) &&
       (filters.maxMinutes === null || totalMinutes(recipe) <= filters.maxMinutes) &&
       (!filters.easyOnly || recipe.difficulty === 'easy') &&
-      filters.diets.every((diet) => fitsDiet(recipe, diet))
+      filters.diets.every((diet) => fitsDiet(recipe, diet)) &&
+      filters.goals.every((goal) => fitsGoal(goal, recipe) !== null)
     );
   });
 }

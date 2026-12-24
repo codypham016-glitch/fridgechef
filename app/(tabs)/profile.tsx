@@ -9,6 +9,7 @@ import { ListCard, ListRow, Section } from '@/components/common/list';
 import { TabScreen } from '@/components/common/tab-screen';
 import { spacing } from '@/constants/theme';
 import { authErrorMessage } from '@/features/auth/errors';
+import { goalLabel } from '@/features/nutrition/goals';
 import { useAccount } from '@/features/auth/use-account';
 import { experienceOptions } from '@/features/preferences/options';
 import { wantsReminders } from '@/features/reminders/plan-reminders';
@@ -37,6 +38,7 @@ export default function ProfileScreen() {
     ['Allergies', preferences.allergies.join(', ')],
     ['Diet', preferences.dietary_preferences.join(', ')],
     ['Dislikes', preferences.disliked_ingredients.join(', ')],
+    ['Food goals', preferences.food_goals.map(goalLabel).join(', ')],
     ['Favorite cuisines', preferences.favorite_cuisines.join(', ')],
     [
       'Experience',
@@ -104,6 +106,7 @@ export default function ProfileScreen() {
 
       <Section title="About FridgeChef">
         <ListCard label="About FridgeChef">
+          <ListRow title="About nutrition" href="/nutrition" />
           <ListRow title="Support" href="/support" />
           <ListRow title="Privacy policy" href="/privacy" />
           <ListRow title="Terms of use" href="/terms" />

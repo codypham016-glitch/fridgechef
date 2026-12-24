@@ -1,0 +1,46 @@
+import { AppText } from '@/components/common/app-text';
+import { Button } from '@/components/common/button';
+import { ListCard, ListRow, Section } from '@/components/common/list';
+import { Screen } from '@/components/common/screen';
+import { goalOptions } from '@/features/nutrition/goals';
+import { useClose } from '@/hooks/use-close';
+
+export default function NutritionScreen() {
+  return (
+    <Screen>
+      <Button variant="text" label="Back" onPress={useClose('/profile')} />
+      <AppText variant="title" headingLevel={1}>
+        About nutrition
+      </AppText>
+      <Section title="Where the numbers come from" space="lg">
+        <AppText>
+          FridgeChef adds up the ingredients of a recipe with values for raw food from the US
+          Department of Agriculture (FoodData Central, SR Legacy, 2018). AI writes many of the
+          recipes, but never the numbers.
+        </AppText>
+      </Section>
+      <Section title="What they leave out" space="lg">
+        <AppText>
+          They are estimates. Brands and sizes differ, and cooking changes food. An ingredient we
+          have no value for is named and not guessed, and &quot;at least&quot; means the real value
+          is higher. Salt you add to taste isn&apos;t counted.
+        </AppText>
+      </Section>
+      <Section title="Food goals" space="lg">
+        <ListCard label="Food goals">
+          {goalOptions.map(({ value, label, about }) => (
+            <ListRow key={value} title={label} detail={<AppText variant="fine">{about}</AppText>} />
+          ))}
+        </ListCard>
+        <Button variant="text" label="Choose your goals" href="/settings/preferences" />
+      </Section>
+      <Section title="If you have a medical condition" space="lg">
+        <AppText>
+          This is general information. It doesn&apos;t replace a diet from your doctor or dietitian,
+          so follow their advice, also when a recipe here says something else. FridgeChef
+          doesn&apos;t ask about conditions. You can enter allergies and foods to avoid.
+        </AppText>
+      </Section>
+    </Screen>
+  );
+}

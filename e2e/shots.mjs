@@ -8,7 +8,10 @@ const [folder, width = 390, height = 844, scale = 2, scheme = 'light'] = process
 const base = process.env.APP_URL ?? 'http://localhost:8081';
 mkdirSync(folder, { recursive: true });
 
-const person = await createPerson({ allergies: ['Peanuts'] });
+const person = await createPerson({
+  allergies: ['Peanuts'],
+  food_goals: ['more_fiber', 'active'],
+});
 const { recipeIds } = await fillKitchen(person.id);
 const browser = await chromium.launch();
 const context = await browser.newContext({
@@ -31,6 +34,8 @@ const screens = [
   ['recipes', '/recipes'],
   ['recipe', `/recipes/${recipeIds[0]}`],
   ['week', '/recipes?section=week'],
+  ['insights', '/recipes?section=week&insights=open'],
+  ['nutrition', '/nutrition'],
   ['shopping', '/shopping'],
   ['cooking', `/cooking/${recipeIds[0]}`],
   ['add', '/ingredients/new'],

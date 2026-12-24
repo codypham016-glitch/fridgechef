@@ -618,6 +618,7 @@ export type Database = {
           disliked_ingredients: string[];
           favorite_cuisines: string[];
           favorite_foods: string[];
+          food_goals: Database['public']['Enums']['food_goal'][];
           notify_expiring: boolean;
           notify_planned_meals: boolean;
           notify_shopping: boolean;
@@ -635,6 +636,7 @@ export type Database = {
           disliked_ingredients?: string[];
           favorite_cuisines?: string[];
           favorite_foods?: string[];
+          food_goals?: Database['public']['Enums']['food_goal'][];
           notify_expiring?: boolean;
           notify_planned_meals?: boolean;
           notify_shopping?: boolean;
@@ -651,6 +653,7 @@ export type Database = {
           disliked_ingredients?: string[];
           favorite_cuisines?: string[];
           favorite_foods?: string[];
+          food_goals?: Database['public']['Enums']['food_goal'][];
           notify_expiring?: boolean;
           notify_planned_meals?: boolean;
           notify_shopping?: boolean;
@@ -782,6 +785,7 @@ export type Database = {
       cooking_experience: 'beginner' | 'intermediate' | 'advanced';
       cooking_feedback: 'loved' | 'liked' | 'disliked';
       expiration_date_type: 'manufacturer_label' | 'user_entered' | 'ai_estimated';
+      food_goal: 'balanced' | 'plant_forward' | 'heart_conscious' | 'more_fiber' | 'active';
       grocery_category:
         'produce' | 'meat_seafood' | 'dairy' | 'bakery' | 'frozen' | 'pantry' | 'other';
       ingredient_category:
@@ -932,6 +936,7 @@ export const Constants = {
       cooking_experience: ['beginner', 'intermediate', 'advanced'],
       cooking_feedback: ['loved', 'liked', 'disliked'],
       expiration_date_type: ['manufacturer_label', 'user_entered', 'ai_estimated'],
+      food_goal: ['balanced', 'plant_forward', 'heart_conscious', 'more_fiber', 'active'],
       grocery_category: ['produce', 'meat_seafood', 'dairy', 'bakery', 'frozen', 'pantry', 'other'],
       ingredient_category: [
         'fruits',

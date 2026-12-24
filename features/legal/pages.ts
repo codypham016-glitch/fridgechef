@@ -24,7 +24,7 @@ export const privacySections: readonly LegalSection[] = [
     title: 'What we keep',
     lines: [
       'Your account: name, email address and a protected form of your password.',
-      'What you tell us about your household: how many people, allergies, diet, tastes, cooking experience and budget. Allergies and diet can say something about your health. We use them only to check and suggest recipes.',
+      'What you tell us about your household: how many people, allergies, diet, tastes, food goals, cooking experience and budget. Allergies, diet and food goals can say something about your health. We use them only to check and suggest recipes.',
       'What you save: food with its dates, notes and photos, recipes, planned meals, shopping lists, what you cooked and what you threw away. The place where a photo was taken is removed before the photo is saved.',
       'How often you use AI features, with the size of each request, to keep costs within limits. Not what was in them.',
       'Faults in the app: a technical description, the screen, the kind of device and your account number. We remove these after about 90 days.',
@@ -35,7 +35,7 @@ export const privacySections: readonly LegalSection[] = [
     title: 'Who else handles it',
     lines: [
       'Supabase stores the database, photos and sign-in details for us, and its servers keep short-lived technical logs that can hold your IP address. Vercel does the same for this website.',
-      'Anthropic runs Claude, the AI service. When you use an AI feature it receives what it needs to answer: the food in your kitchen, your recipes, allergies, diet, tastes and cooking experience, what you typed, or the photo you chose. It never receives your name or email from us. Anthropic may keep requests for a limited time under its own terms.',
+      'Anthropic runs Claude, the AI service. When you use an AI feature it receives what it needs to answer: the food in your kitchen, your recipes, allergies, diet, tastes, food goals and cooking experience, what you typed, or the photo you chose. It never receives your name or email from us. Anthropic may keep requests for a limited time under its own terms.',
       'Open Food Facts, a public product database, receives the number of a barcode you scan and, like any website, your IP address. Nothing else about you.',
       "On Android, Google's barcode scanner works on the phone itself. It can send Google technical data, such as the kind of device, a number for this installation and how well scanning went, but not your pictures.",
       "If you dictate a list in a browser, the browser's maker turns your voice into text. We receive only the text.",
@@ -89,6 +89,7 @@ export const termsSections: readonly LegalSection[] = [
       'FridgeChef checks recipes against the allergies and diet you enter by the names of ingredients. It cannot see what is inside a packaged product or know about cross-contact. Never rely on it alone. Read every label, and ask a doctor when you are unsure.',
       'Dates in the app are the ones you enter. They do not say whether food is safe. Decide for yourself, and cook meat, fish and eggs to a safe temperature.',
       'Prices are your own estimates.',
+      'Nutrition values are estimates from USDA data and can leave things out. They are general information, not medical advice. If you have a medical condition, follow the diet your doctor or dietitian gave you.',
     ],
   },
   {
@@ -110,7 +111,7 @@ export const termsSections: readonly LegalSection[] = [
   {
     title: 'Credits',
     lines: [
-      'Product details come from Open Food Facts, under the Open Database License. Food drawings are by Michael Bollin, Food Icon Pack, under CC BY 4.0, recolored.',
+      'Nutrition values come from the US Department of Agriculture, FoodData Central. Product details come from Open Food Facts, under the Open Database License. Food drawings are by Michael Bollin, Food Icon Pack, under CC BY 4.0, recolored.',
     ],
   },
   { title: 'Contact', lines: [contact] },

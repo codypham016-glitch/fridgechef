@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ReportAnswer } from '@/components/ai/report-answer';
+import { NutritionFacts } from '@/components/nutrition/nutrition-facts';
+import { reasonsFor } from '@/features/nutrition/reasons';
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ErrorNote, ErrorState } from '@/components/common/feedback';
@@ -128,6 +130,7 @@ function RecipeDetails(props: {
   const { session, start } = useCooking();
   const cooking = session?.recipe.id === recipe.id;
   const match = matchRecipe(recipe, stock, today, servings);
+  const reasons = reasonsFor(recipe, match, preferences);
   const conflicts = conflictsWith(recipe, preferences);
   const diets = checkedDiets.filter((diet) => fitsDiet(recipe, diet));
   const facts = [
@@ -181,6 +184,18 @@ function RecipeDetails(props: {
         />
       </View>
 
+      {reasons.length > 0 && (
+        <Section title="Why this recipe">
+          <View role="list" style={styles.reasons}>
+            {reasons.map((reason) => (
+              <AppText key={reason} role="listitem">
+                {reason}
+              </AppText>
+            ))}
+          </View>
+        </Section>
+      )}
+
       <Section
         title="Ingredients"
         aside={<AppText variant="label">{describeMatch(match)}</AppText>}
@@ -233,6 +248,8 @@ function RecipeDetails(props: {
         />
       </Section>
 
+      <NutritionFacts recipe={recipe} />
+
       <Section title="Good to know">
         <View style={styles.notes}>
           {diets.length > 0 && (
@@ -282,6 +299,7 @@ const styles = StyleSheet.create({
   },
   after: { marginTop: spacing.sm },
   start: { alignSelf: 'flex-start', marginTop: spacing.lg },
+  reasons: { gap: spacing.xs },
   actions: {
     flexDirection: 'row',
     flexWrap: 'wrap',

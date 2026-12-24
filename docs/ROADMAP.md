@@ -34,7 +34,7 @@ Still to do:
 
 - Guest access to Recipes without an account
 - Recipe photographs, once a licensed library or an image service is chosen
-- High-protein and budget filters, and nutrition. They need reliable data, not the AI's guess
+- A budget filter. It needs real prices, not the AI's guess
 
 ## 4. Grocery management: done
 
@@ -85,11 +85,20 @@ Done:
 
 What is left before the stores is in [RELEASE.md](RELEASE.md).
 
-## 8. Nutrition: next
+## 8. Nutrition: done
 
-- General food preferences, such as plant-forward or more fiber. No medical conditions, no weight goals
-- Nutrition per serving from a public food database, never from the AI. Gaps are shown as gaps
-- What a planned week looks like, and why a recipe was suggested
+- Optional food goals: balanced, plant-forward, heart-conscious, more fiber, active days. No medical
+  conditions, calories or weight goals
+- An estimate per serving from USDA values, never from the AI, that names what it couldn't count
+- "Why this recipe", from the kitchen, the time and the goals
+- Nutrition insights for a planned week: food groups, variety, goals and ideas that respect allergies
+- Recipe filters by goal, and values per 100 g on a food's own page
+
+Still to do:
+
+- More foods. The table has 197, so unusual ingredients show as not counted. Add them in
+  `scripts/data/nutrition-foods.txt`
+- Cooked and leftover food has no values. Raw ones would be wrong for it
 
 ## Known gaps
 

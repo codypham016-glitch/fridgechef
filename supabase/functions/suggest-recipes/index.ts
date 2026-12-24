@@ -5,7 +5,7 @@ import { createAdminClient, requireUser } from '../_shared/auth.ts';
 import { cleanRecipes } from '../_shared/clean-recipes.ts';
 import { HttpError, json, servePost } from '../_shared/http.ts';
 import { describeFood, loadHousehold, usableFood, type Household } from '../_shared/household.ts';
-import { recipeSchema, WRITING_RULES } from '../_shared/recipe-answer.ts';
+import { GOAL_RULES, recipeSchema, WRITING_RULES } from '../_shared/recipe-answer.ts';
 
 const COUNT = 4;
 
@@ -53,6 +53,7 @@ Choosing recipes:
 - Suggest dishes that differ from each other and from recent_titles. Lean towards their cuisines and the
   foods they enjoy, and towards the kind of recipe in saved_titles
   and loved_titles. Never suggest a dish in not_again, or one much like it. Match their cooking experience.
+${GOAL_RULES}
 - Suggest dishes people really cook, with proportions that work. Fewer good recipes beat a forced one.
 
 Leftovers: when leftovers is true, the cook_with food is already cooked. Turn it into a different dish, and
@@ -86,6 +87,7 @@ function describe(input: Input, household: Household) {
     leave_out: [...preferences.disliked_ingredients, ...input.leave_out],
     cuisines: preferences.favorite_cuisines,
     enjoys: preferences.favorite_foods,
+    food_goals: preferences.food_goals,
     experience: household.experience,
     recent_titles: household.recent,
     saved_titles: household.saved,

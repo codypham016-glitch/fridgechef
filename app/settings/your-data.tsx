@@ -12,7 +12,7 @@ const parts: { title: string; lines: string[] }[] = [
   {
     title: 'What we keep',
     lines: [
-      'Your name, email, preferences, allergies, and the food, recipes, meals and lists you save.',
+      'Your name, email, preferences, allergies, food goals, and the food, recipes, meals and lists you save.',
       'When something in the app breaks, a technical description of it, for about 90 days.',
       'Only your account can open them, photos included. The place where a photo was taken is removed before it is saved.',
     ],
@@ -20,7 +20,7 @@ const parts: { title: string; lines: string[] }[] = [
   {
     title: 'When you use AI',
     lines: [
-      'Only if you allow it in Profile. Finding recipes, planning meals, asking questions and reading photos or lists go to Claude, an AI service from Anthropic. It gets what it needs to answer: your words or photo, or your food, recipes, allergies and tastes. It never gets your name or email.',
+      'Only if you allow it in Profile. Finding recipes, planning meals, asking questions and reading photos or lists go to Claude, an AI service from Anthropic. It gets what it needs to answer: your words or photo, or your food, recipes, allergies, tastes and food goals. It never gets your name or email.',
       "We count how often you use it. We don't keep your questions or the photos you had it read. Anthropic may keep requests for a while under its own terms.",
     ],
   },

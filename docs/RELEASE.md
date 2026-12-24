@@ -5,32 +5,33 @@ someone looked at it in a browser. Nothing has run on a real phone yet.
 
 ## Built
 
-| Part                                                       | Tested                                             | Not tested yet                          |
-| ---------------------------------------------------------- | -------------------------------------------------- | --------------------------------------- |
-| Sign up, confirm, sign in and out, reset password          | Browser, with real emails from a local mail server | Real email delivery, phones             |
-| Delete account, in the app and from the website            | Browser and database                               | Hosted project                          |
-| Kitchen: add, edit, use up, throw away, dates, amounts     | Browser, database, unit tests                      | Phones                                  |
-| Barcode scanning, photos                                   | Unit tests                                         | A real camera                           |
-| Same data on two devices                                   | Browser                                            |                                         |
-| Recipes from your food, allergies and diets, missing items | Browser and unit tests, **with fixed AI answers**  | **Real AI answers**                     |
-| Plan for me, Ask a question, Add several with AI           | Unit tests and a stand-in                          | **Real AI answers**                     |
-| Meal plan, saved weeks, shopping list, putting food away   | Browser, database, unit tests                      | Phones                                  |
-| Cooking Mode with timers                                   | Unit tests, by hand                                | Sound and screen lock on phones         |
-| Reminders, off until turned on                             | Unit tests                                         | Phones                                  |
-| Trying again never saves twice                             | Browser and database                               |                                         |
-| Offline: read, cook, cross off, catch up                   | Browser                                            | Phones                                  |
-| Slow or broken server, app restart                         | Browser                                            | Phones                                  |
-| Unfinished input kept                                      | Browser                                            | Phones                                  |
-| Dark mode, small and large screens                         | Contrast tests, by hand                            | Large text and screen readers on phones |
-| Permission before AI, reporting an AI answer               | Browser and server                                 |                                         |
-| Landing page, privacy, terms, support, account deletion    | Browser                                            | Read by a lawyer                        |
-| Error reports, logs, AI usage                              | Database                                           | Hosted project                          |
-| Backup and restore of the database                         | Rehearsed locally                                  | Hosted project, photos                  |
-| Website build, iPhone and Android app code                 | Built                                              | Installable apps, which need EAS        |
+| Part                                                       | Tested                                             | Not tested yet                                   |
+| ---------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------ |
+| Sign up, confirm, sign in and out, reset password          | Browser, with real emails from a local mail server | Real email delivery, phones                      |
+| Delete account, in the app and from the website            | Browser and database                               | Hosted project                                   |
+| Kitchen: add, edit, use up, throw away, dates, amounts     | Browser, database, unit tests                      | Phones                                           |
+| Barcode scanning, photos                                   | Unit tests                                         | A real camera                                    |
+| Same data on two devices                                   | Browser                                            |                                                  |
+| Recipes from your food, allergies and diets, missing items | Browser and unit tests, **with fixed AI answers**  | **Real AI answers**                              |
+| Plan for me, Ask a question, Add several with AI           | Unit tests and a stand-in                          | **Real AI answers**                              |
+| Meal plan, saved weeks, shopping list, putting food away   | Browser, database, unit tests                      | Phones                                           |
+| Cooking Mode with timers                                   | Unit tests, by hand                                | Sound and screen lock on phones                  |
+| Reminders, off until turned on                             | Unit tests                                         | Phones                                           |
+| Trying again never saves twice                             | Browser and database                               |                                                  |
+| Offline: read, cook, cross off, catch up                   | Browser                                            | Phones                                           |
+| Slow or broken server, app restart                         | Browser                                            | Phones                                           |
+| Unfinished input kept                                      | Browser                                            | Phones                                           |
+| Dark mode, small and large screens                         | Contrast tests, by hand                            | Large text and screen readers on phones          |
+| Nutrition, food goals, weekly insights                     | Unit, database and browser tests                   | Real recipes: how many ingredients have no value |
+| Permission before AI, reporting an AI answer               | Browser and server                                 |                                                  |
+| Landing page, privacy, terms, support, account deletion    | Browser                                            | Read by a lawyer                                 |
+| Error reports, logs, AI usage                              | Database                                           | Hosted project                                   |
+| Backup and restore of the database                         | Rehearsed locally                                  | Hosted project, photos                           |
+| Website build, iPhone and Android app code                 | Built                                              | Installable apps, which need EAS                 |
 
 **Left out on purpose:** payments (the app is free, see OPERATIONS.md), product analytics, recipe photos,
-guest access. Nutrition values are not shown anywhere yet, because the app has no reliable source. They
-come next.
+guest access, calories, food scores, weight goals and medical conditions. Added sugar is shown as unknown,
+because the USDA table has no reliable values for it.
 
 **Known package warnings:** `npm audit` reports some in tools used to build and test, and in parts of
 `react-native-svg` that FridgeChef doesn't use. None of the affected code is in the built website or apps.

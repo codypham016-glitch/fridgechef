@@ -123,3 +123,48 @@ test('a meal is put on a day and shows in the week', async () => {
   await page.waitForURL((url) => !url.pathname.startsWith('/plan/add'));
   assert.equal((await rows('planned_meals', person.id)).length, 1);
 });
+
+test('food goals explain a recipe, and replacing a meal changes the week', async () => {
+  const person = await createPerson();
+  const { recipeIds } = await fillKitchen(person.id);
+  await admin.from('planned_meals').delete().eq('user_id', person.id);
+  const { page, faults } = await signedIn(person);
+  await page.goto(`${APP}/settings/preferences`);
+  await page.getByRole('checkbox', { name: 'Fuel for active days' }).click();
+  await page.getByRole('button', { name: /^Save/ }).click();
+  await page.waitForURL((url) => url.pathname !== '/settings/preferences');
+  const [preferences] = await rows('user_preferences', person.id);
+  assert.deepEqual(preferences.food_goals, ['active']);
+
+  await page.goto(`${APP}/recipes/${recipeIds[1]}`);
+  await page.getByRole('heading', { name: 'Why this recipe' }).waitFor();
+  await page.getByText(/^Fuel for active days: \d+ g of protein/).waitFor();
+  await page.getByRole('heading', { name: 'Nutrition, estimated' }).waitFor();
+
+  const today = await page.evaluate(() => new Date().toLocaleDateString('en-CA'));
+  const plan = (recipe_id) =>
+    admin
+      .from('planned_meals')
+      .insert({
+        user_id: person.id,
+        recipe_id,
+        scheduled_date: today,
+        meal_type: 'dinner',
+        servings: 2,
+      })
+      .select('id')
+      .single();
+  const { data: first, error } = await plan(recipeIds[0]);
+  assert.equal(error, null);
+  await page.goto(`${APP}/recipes?section=week&insights=open`);
+  await page.getByRole('listitem', { name: 'Meat: 1 of 1 meal' }).waitFor();
+
+  await page.goto(`${APP}/plan/${first.id}`);
+  await page.getByRole('button', { name: /^Remove/ }).click();
+  await page.waitForURL((url) => !url.pathname.startsWith('/plan/'));
+  await plan(recipeIds[1]);
+  await page.goto(`${APP}/recipes?section=week&insights=open`);
+  await page.getByRole('listitem', { name: 'Meat: 0 of 1 meal' }).waitFor();
+  await page.getByText('Fuel for active days: 1 of 1 meal clearly fits').waitFor();
+  assert.deepEqual(faults, []);
+});
