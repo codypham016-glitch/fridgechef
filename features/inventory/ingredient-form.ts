@@ -47,6 +47,22 @@ export const ingredientSchema = z
     message: 'Add an amount to go with the unit.',
   });
 
+/** Unfinished input, as it was kept on the device. Its words may not be valid yet. */
+export const draftSchema = z
+  .object({
+    name: z.string(),
+    brand: z.string(),
+    location: ingredientSchema.shape.location,
+    category: ingredientSchema.shape.category,
+    quantity: z.string(),
+    unit: z.string(),
+    expirationDate: z.string(),
+    dateSource: ingredientSchema.shape.dateSource,
+    purchaseDate: z.string(),
+    notes: z.string(),
+  })
+  .partial();
+
 export type IngredientValues = z.infer<typeof ingredientSchema>;
 
 export const emptyIngredient: IngredientValues = {

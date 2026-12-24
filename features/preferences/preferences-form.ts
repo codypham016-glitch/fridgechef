@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import type { Account } from '@/services/account';
+import { Constants } from '@/types/database';
 import { uniqueTags } from '@/utils/text';
 
 export const preferencesSchema = z.object({
@@ -12,6 +13,7 @@ export const preferencesSchema = z.object({
   dislikes: z.array(z.string()),
   diets: z.array(z.string()),
   allergies: z.array(z.string()),
+  goals: z.array(z.enum(Constants.public.Enums.food_goal)),
   cookingMinutes: z.string().nullable(),
   weeklyBudget: z
     .string()
@@ -31,6 +33,7 @@ export function toPreferencesValues({ profile, preferences }: Account): Preferen
     dislikes: preferences.disliked_ingredients,
     diets: preferences.dietary_preferences,
     allergies: preferences.allergies,
+    goals: preferences.food_goals,
     cookingMinutes: preferences.preferred_cooking_minutes?.toString() ?? null,
     weeklyBudget: profile.weekly_budget?.toString() ?? '',
   };
@@ -50,6 +53,7 @@ export function toAccountChanges(values: PreferencesValues) {
       disliked_ingredients: uniqueTags(values.dislikes),
       dietary_preferences: uniqueTags(values.diets),
       allergies: uniqueTags(values.allergies),
+      food_goals: values.goals,
       preferred_cooking_minutes: values.cookingMinutes ? Number(values.cookingMinutes) : null,
     },
   };

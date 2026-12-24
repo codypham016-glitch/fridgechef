@@ -2,6 +2,9 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { ReportAnswer } from '@/components/ai/report-answer';
+import { NutritionFacts } from '@/components/nutrition/nutrition-facts';
+import { reasonsFor } from '@/features/nutrition/reasons';
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ErrorNote, ErrorState } from '@/components/common/feedback';
@@ -127,6 +130,7 @@ function RecipeDetails(props: {
   const { session, start } = useCooking();
   const cooking = session?.recipe.id === recipe.id;
   const match = matchRecipe(recipe, stock, today, servings);
+  const reasons = reasonsFor(recipe, match, preferences);
   const conflicts = conflictsWith(recipe, preferences);
   const diets = checkedDiets.filter((diet) => fitsDiet(recipe, diet));
   const facts = [
@@ -180,6 +184,18 @@ function RecipeDetails(props: {
         />
       </View>
 
+      {reasons.length > 0 && (
+        <Section title="Why this recipe">
+          <View role="list" style={styles.reasons}>
+            {reasons.map((reason) => (
+              <AppText key={reason} role="listitem">
+                {reason}
+              </AppText>
+            ))}
+          </View>
+        </Section>
+      )}
+
       <Section
         title="Ingredients"
         aside={<AppText variant="label">{describeMatch(match)}</AppText>}
@@ -213,7 +229,7 @@ function RecipeDetails(props: {
           {recipe.steps.map((step, index) => (
             <View role="listitem" key={index} style={styles.step}>
               <View style={styles.number}>
-                <AppText variant="strong" color="forest">
+                <AppText variant="strong" color="leaf">
                   {index + 1}
                 </AppText>
               </View>
@@ -232,6 +248,8 @@ function RecipeDetails(props: {
         />
       </Section>
 
+      <NutritionFacts recipe={recipe} />
+
       <Section title="Good to know">
         <View style={styles.notes}>
           {diets.length > 0 && (
@@ -246,11 +264,23 @@ function RecipeDetails(props: {
               Written by AI and not tested in a kitchen. Salt, pepper and water aren&apos;t counted.
             </AppText>
           )}
+          {recipe.source === 'ai' && (
+            <ReportAnswer what="recipe" content={describeRecipe(recipe)} />
+          )}
         </View>
       </Section>
     </>
   );
 }
+
+/** The recipe as text, for a report about it. */
+const describeRecipe = ({ title, description, ingredients, steps }: Recipe) =>
+  JSON.stringify({
+    title,
+    description,
+    ingredients: ingredients.map((item) => item.ingredient_name),
+    steps: steps.map((step) => step.text),
+  });
 
 const joinDiets = (diets: readonly string[]) =>
   diets
@@ -261,12 +291,15 @@ const joinDiets = (diets: readonly string[]) =>
 const styles = StyleSheet.create({
   top: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: spacing.md,
   },
   after: { marginTop: spacing.sm },
   start: { alignSelf: 'flex-start', marginTop: spacing.lg },
+  reasons: { gap: spacing.xs },
   actions: {
     flexDirection: 'row',
     flexWrap: 'wrap',

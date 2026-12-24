@@ -1,8 +1,12 @@
+import { View } from 'react-native';
+
 import { AppText } from '@/components/common/app-text';
 import { ChoiceChips } from '@/components/common/choice-chips';
 import { Stepper } from '@/components/common/stepper';
 import { TagInput } from '@/components/common/tag-input';
 import { TextField } from '@/components/common/text-field';
+import { spacing } from '@/constants/theme';
+import { goalOptions } from '@/features/nutrition/goals';
 import {
   allergyOptions,
   cookingTimeOptions,
@@ -102,6 +106,19 @@ export function TasteFields({ values, errors, set }: FieldsProps) {
         value={values.foods}
         onChange={(value) => set('foods', value)}
       />
+      <View style={{ gap: spacing.sm }}>
+        <ChoiceChips
+          multiple
+          label="Food goals"
+          options={goalOptions}
+          value={values.goals}
+          onChange={(value) => set('goals', value)}
+        />
+        <AppText variant="fine">
+          Optional. We use them to suggest recipes and to say why one fits. They are general
+          preferences, not medical advice, and you can clear them at any time.
+        </AppText>
+      </View>
       <ChoiceChips
         multiple
         label="Favorite cuisines"

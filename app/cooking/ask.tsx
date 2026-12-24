@@ -2,6 +2,8 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { AiGate } from '@/components/ai/ai-permission';
+import { ReportAnswer } from '@/components/ai/report-answer';
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ErrorNote, ErrorState } from '@/components/common/feedback';
@@ -47,12 +49,14 @@ export default function AskScreen() {
         Ask a question
       </AppText>
       {recipe.data ? (
-        <Conversation
-          recipe={recipe.data}
-          stock={stock.data ?? []}
-          step={Number(params.step) || null}
-          servings={Number(params.servings) || recipe.data.servings}
-        />
+        <AiGate onDecline={close}>
+          <Conversation
+            recipe={recipe.data}
+            stock={stock.data ?? []}
+            step={Number(params.step) || null}
+            servings={Number(params.servings) || recipe.data.servings}
+          />
+        </AiGate>
       ) : failed ? (
         <ErrorState
           message={requestErrorMessage('load this recipe')()}
@@ -192,13 +196,14 @@ function Answer(props: {
             {swap.use}
             {swap.amount ? `, ${swap.amount}` : ''}
           </AppText>
-          <AppText variant="label" color={swap.fit === 'good' ? 'forest' : 'inkSoft'}>
+          <AppText variant="label" color={swap.fit === 'good' ? 'leaf' : 'inkSoft'}>
             {fits[swap.fit]}
             {atHome.has(matchKey(swap.use)) ? '. You have this' : ''}
           </AppText>
           {swap.difference !== '' && <AppText>{swap.difference}</AppText>}
         </View>
       ))}
+      <ReportAnswer what="answer" content={JSON.stringify(answer)} />
     </View>
   );
 }

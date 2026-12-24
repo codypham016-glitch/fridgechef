@@ -14,7 +14,7 @@ sheet that curves up over it.
 
 - `assets/brand/logo.webp` is the original. Everything in `assets/images` is cut from it. Don't redraw or
   recolor it.
-- Always on white or off-white. Its lettering is dark green and disappears on the green header.
+- Always on white or off-white, also in the dark scheme. Its lettering is dark green and disappears on the green header.
 - `Logo` where the name can be read, from about 130 wide. `LogoMark` in smaller places.
 
 ## Color
@@ -26,6 +26,9 @@ Tokens are in `constants/theme.ts`, and `__tests__/theme.test.ts` checks their c
 - **Clay**: past its date, errors, throwing away. Nothing else.
 - **Paper, white, neutral**: the page, the groups on it, and pressed rows.
 - **Food colors**: the tile behind a food picture, one per kind of food. They carry no other meaning.
+- **Dark**: follows the device, read when the app opens. `forest`, `orange` and `clay` are fills and stay the
+  same. As text or icons on the page, use `leaf`, `ink` and `rust`. Text on a fill is `white` or `night`,
+  never `ink`, which turns light. The logo gets a white plate.
 - No gradients. No purple.
 
 ## Type

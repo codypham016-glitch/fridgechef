@@ -98,7 +98,7 @@ function StartCooking({ id }: { id: string }) {
             )}
           </View>
         </View>
-      ) : recipe.isError ? (
+      ) : recipe.isLoadingError ? (
         <ErrorState
           message={requestErrorMessage('load this recipe')()}
           onRetry={() => recipe.refetch()}
@@ -149,7 +149,7 @@ function Cooking({ session }: { session: CookingSession }) {
           <View style={styles.bar}>
             <Button variant="text" onDark label="Pause" onPress={pause} />
             {!done && (
-              <AppText variant="strong" color="raised" aria-live="polite">
+              <AppText variant="strong" color="white" aria-live="polite">
                 Step {step + 1} of {count}
               </AppText>
             )}

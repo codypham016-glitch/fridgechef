@@ -8,6 +8,13 @@
       content="See what's in your kitchen, use food before it goes off, and plan meals around what you already own."
     />
     <meta name="theme-color" content="#1E4A2F" />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="FridgeChef" />
+    <meta
+      property="og:description"
+      content="See what's in your kitchen, use food before it goes off, and plan meals around what you already own."
+    />
     <title>%WEB_TITLE%</title>
     <style id="expo-reset">
       html,
@@ -29,6 +36,17 @@
         outline-offset: 2px;
         /* Shows on the dark camera screen, where the green ring would be lost. */
         box-shadow: 0 0 0 2px #f5f5f1;
+      }
+      /* The same colors as the dark palette in constants/theme.ts. */
+      @media (prefers-color-scheme: dark) {
+        html,
+        body {
+          background: #141813;
+        }
+        :focus-visible {
+          outline-color: #9fd3ac !important;
+          box-shadow: 0 0 0 2px #141813;
+        }
       }
       @media (prefers-reduced-motion: reduce) {
         *,

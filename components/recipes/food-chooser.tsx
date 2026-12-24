@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
     borderColor: colors.edge,
     backgroundColor: colors.raised,
   },
-  chosen: { borderColor: colors.forest, backgroundColor: colors.forestTint },
+  chosen: { borderColor: colors.leaf, backgroundColor: colors.forestTint },
   hover: { borderColor: colors.ink },
   text: { flex: 1, minWidth: 0 },
   name: { fontSize: 15, lineHeight: 20 },

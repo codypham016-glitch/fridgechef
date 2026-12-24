@@ -42,7 +42,7 @@ export function DateField({ label, hint, error, value, onChange }: DateFieldProp
             value={date}
             mode="date"
             display="compact"
-            accentColor={colors.forest}
+            accentColor={colors.leaf}
             onChange={(_event, picked) => picked && onChange(toDateKey(picked))}
           />
         ) : (

@@ -48,7 +48,8 @@ export function useSuggestRecipes() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: suggestRecipes,
-    onSuccess: () => client.invalidateQueries({ queryKey: recipesKey }),
+    // Also after an error: when only the reply was lost, the recipes are there.
+    onSettled: () => client.invalidateQueries({ queryKey: recipesKey }),
   });
 }
 

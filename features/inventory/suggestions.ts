@@ -94,6 +94,8 @@ export function confirmDrafts(
 /** What went wrong and what to do about it. */
 export function suggestionErrorMessage(error: unknown, source: 'text' | 'photo'): string {
   switch (error instanceof AiError ? error.code : null) {
+    case 'ai_not_allowed':
+      return 'AI features are off. You can turn them on in Profile.';
     case 'ai_daily_limit':
       return "You've reached today's limit for automatic lists. Try again tomorrow.";
     case 'ai_too_fast':

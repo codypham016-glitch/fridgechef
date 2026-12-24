@@ -6,7 +6,7 @@ import { getSupabase } from './supabase/client';
 
 type Public = Database['public'];
 type ShoppingRow = Public['Tables']['shopping_items']['Row'];
-export type ShoppingItem = Omit<ShoppingRow, 'normalized_name' | 'cleared_at'>;
+export type ShoppingItem = Omit<ShoppingRow, 'normalized_name' | 'cleared_at' | 'last_request'>;
 export type Aisle = Public['Enums']['grocery_category'];
 
 export type NewShoppingItem = {
@@ -106,11 +106,17 @@ export async function fetchStock(): Promise<StockItem[]> {
   return [...here.data, ...used.data];
 }
 
-/** Adds to the list, or updates the line that is already there. Returns that line. */
-export async function addShoppingItem(item: NewShoppingItem): Promise<ShoppingItem> {
+/**
+ * Adds to the list, or updates the line that is already there. Returns that line. `request` names
+ * this one add, so sending it again after a lost reply doesn't add the amount twice.
+ */
+export async function addShoppingItem(
+  item: NewShoppingItem & { request: string },
+): Promise<ShoppingItem> {
   const { data, error } = await getSupabase().rpc('add_shopping_item', {
     p_name: item.name,
     p_category: item.aisle,
+    p_request: item.request,
     ...(item.quantity !== null && { p_quantity: item.quantity }),
     ...(item.unit !== null && { p_unit: item.unit }),
   });
@@ -144,7 +150,7 @@ export async function removeShoppingItem(id: string): Promise<void> {
 
 /** Puts back a line that was just removed. */
 export async function restoreShoppingItem(item: ShoppingItem): Promise<void> {
-  const { error } = await getSupabase().from('shopping_items').insert(item);
+  const { error } = await getSupabase().from('shopping_items').upsert(item);
   if (error) throw error;
 }
 
@@ -190,8 +196,8 @@ export async function fetchSavedLists(): Promise<SavedList[]> {
 }
 
 /** Copies what is on the current list. */
-export async function saveShoppingList(name: string): Promise<void> {
-  const { error } = await getSupabase().rpc('save_shopping_list', { p_name: name });
+export async function saveShoppingList({ id, name }: { id: string; name: string }): Promise<void> {
+  const { error } = await getSupabase().rpc('save_shopping_list', { p_name: name, p_id: id });
   if (error) throw error;
 }
 

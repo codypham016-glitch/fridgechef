@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { Component, type ReactNode } from 'react';
 
 import { isWeb } from '@/constants/theme';
+import { reportError } from '@/services/error-reports';
 
 import { Button } from './button';
 import { ErrorState } from './feedback';
@@ -16,6 +17,10 @@ export class ScreenBoundary extends Component<{ children: ReactNode }, { failed:
 
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+
+  override componentDidCatch(error: Error) {
+    reportError(error);
   }
 
   retry = () => {

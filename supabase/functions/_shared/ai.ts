@@ -53,6 +53,17 @@ export async function askForData<T>(
     throw unavailable();
   }
 
+  // The app asks first, but an old or changed app might not.
+  const { data: permission, error: permissionError } = await admin
+    .from('user_preferences')
+    .select('ai_allowed_at')
+    .eq('user_id', request.userId)
+    .single();
+  if (permissionError) throw permissionError;
+  if (!permission.ai_allowed_at) {
+    throw new HttpError(403, 'ai_not_allowed', 'Allow AI features first.');
+  }
+
   const { data: started, error } = await admin
     .rpc('start_ai_request', {
       p_user_id: request.userId,

@@ -10,9 +10,9 @@ import {
 } from '@/features/inventory/freshness';
 import type { DateKey } from '@/utils/dates';
 
-const looks: Record<FreshnessStatus, { background: string; text: 'ink' | 'raised' }> = {
-  past: { background: colors.clay, text: 'raised' },
-  approaching: { background: colors.orange, text: 'ink' },
+const looks: Record<FreshnessStatus, { background: string; text: 'ink' | 'white' | 'night' }> = {
+  past: { background: colors.clay, text: 'white' },
+  approaching: { background: colors.orange, text: 'night' },
   use_soon: { background: colors.orangeTint, text: 'ink' },
   fresh: { background: colors.forestTint, text: 'ink' },
 };

@@ -103,7 +103,8 @@ export function useSuggestPlan() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: suggestPlan,
-    onSuccess: () =>
+    // Also after an error: when only the reply was lost, the meals are there.
+    onSettled: () =>
       Promise.all([
         client.invalidateQueries({ queryKey: mealsKey }),
         client.invalidateQueries({ queryKey: recipesKey }),
@@ -120,7 +121,6 @@ function useSavedMutation<Input, Result>(mutationFn: (input: Input) => Promise<R
   });
 }
 
-export const useSaveWeek = () =>
-  useSavedMutation((input: { name: string; start: DateKey }) => saveWeek(input.name, input.start));
+export const useSaveWeek = () => useSavedMutation(saveWeek);
 
 export const useDeleteSavedWeek = () => useSavedMutation(deleteSavedWeek);

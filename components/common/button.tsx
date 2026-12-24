@@ -27,11 +27,11 @@ type ButtonProps = {
 );
 
 const textColor = {
-  primary: 'raised',
-  accent: 'ink',
+  primary: 'white',
+  accent: 'night',
   secondary: 'ink',
-  text: 'forest',
-  danger: 'raised',
+  text: 'leaf',
+  danger: 'white',
 } as const;
 
 export function Button({
@@ -45,7 +45,7 @@ export function Button({
   style,
   ...action
 }: ButtonProps) {
-  const color = onDark ? 'raised' : textColor[variant];
+  const color = onDark ? 'white' : textColor[variant];
   const text = loading && loadingLabel ? loadingLabel : label;
   return (
     <Touchable
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
   },
   danger: { backgroundColor: colors.clay },
-  outlinedOnDark: { borderColor: colors.raised },
+  outlinedOnDark: { borderColor: colors.white },
   disabled: { opacity: 0.45 },
   active: { opacity: 0.9 },
   label: { flexShrink: 1, textAlign: 'center' },

@@ -16,6 +16,12 @@ export function useForm<V extends Record<string, unknown>>(options: {
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  /** Puts back what was being written before. */
+  function restore(kept: V) {
+    setValues(kept);
+    setErrors({});
+  }
+
   function set<K extends keyof V>(field: K, value: V[K]) {
     setValues((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
@@ -49,5 +55,5 @@ export function useForm<V extends Record<string, unknown>>(options: {
     }
   }
 
-  return { values, set, errors, formError, submitting, submit, validate };
+  return { values, set, restore, errors, formError, submitting, submit, validate };
 }

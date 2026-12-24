@@ -7,6 +7,7 @@ import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ErrorNote } from '@/components/common/feedback';
 import { TextField } from '@/components/common/text-field';
+import { MINIMUM_AGE } from '@/constants/company';
 import { spacing } from '@/constants/theme';
 import { authErrorMessage } from '@/features/auth/errors';
 import { signUpSchema } from '@/features/auth/schemas';
@@ -67,6 +68,10 @@ export default function SignUpScreen() {
           onSubmitEditing={form.submit}
         />
         {form.formError && <ErrorNote>{form.formError}</ErrorNote>}
+        <AppText variant="fine">
+          By creating an account you agree to the terms, and confirm that you are at least{' '}
+          {MINIMUM_AGE} years old. The privacy policy says what happens to your data.
+        </AppText>
         <Button
           label="Create account"
           loading={form.submitting}

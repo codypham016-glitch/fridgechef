@@ -7,7 +7,7 @@ import { fillSlots, type Dish } from '../_shared/fill-slots.ts';
 import { findConflicts, findDisliked } from '../_shared/food-rules.ts';
 import { describeFood, loadHousehold, usableFood } from '../_shared/household.ts';
 import { HttpError, json, servePost } from '../_shared/http.ts';
-import { recipeSchema, WRITING_RULES } from '../_shared/recipe-answer.ts';
+import { GOAL_RULES, recipeSchema, WRITING_RULES } from '../_shared/recipe-answer.ts';
 
 const MAX_SLOTS = 14;
 /** More would not be written before the function has to stop. */
@@ -58,6 +58,7 @@ Planning well:
 - Each dish suits its meal. Breakfasts are quick and may repeat. A dinner may come back once as the next
   day's lunch. Otherwise don't repeat a dish, or anything in already_planned.
 - Lean towards dishes like those in loved_titles. Never plan a dish in not_again, or one much like it.
+${GOAL_RULES}
 - Use known_recipes that fit, saved ones first. Lean towards their cuisines and the foods they enjoy, and
   match their cooking experience.
 - Suggest dishes people really cook. Leave a slot out if nothing sensible fits.
@@ -185,6 +186,7 @@ servePost('suggest-plan', async (request) => {
           leave_out: dislikes,
           cuisines: household.preferences.favorite_cuisines,
           enjoys: household.preferences.favorite_foods,
+          food_goals: household.preferences.food_goals,
           experience: household.experience,
           loved_titles: household.loved,
           not_again: household.disliked,

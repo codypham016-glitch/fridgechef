@@ -60,6 +60,7 @@ it('stores preferences without inventing a budget or cooking time', () => {
     householdSize: 2,
     experience: 'beginner',
     foods: [],
+    goals: ['more_fiber'],
     cuisines: [],
     dislikes: ['Olives', ' olives '],
     diets: [],

@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, layout, radius, spacing } from '@/constants/theme';
 
 import { AppText } from './app-text';
+import { OfflineNote } from './offline-note';
 
 /** One of the main sections: a forest header, and a light sheet that rounds up over it. */
 export function TabScreen(props: {
@@ -45,7 +46,7 @@ export function TabScreen(props: {
               </AppText>
             )}
             <View style={styles.titleLine}>
-              <AppText variant="title" color="raised" headingLevel={1} style={styles.title}>
+              <AppText variant="title" color="white" headingLevel={1} style={styles.title}>
                 {props.title}
               </AppText>
               {props.actions && <View style={styles.actions}>{props.actions}</View>}
@@ -61,6 +62,7 @@ export function TabScreen(props: {
               { paddingBottom: props.floating ? spacing.xxxl * 2 : spacing.xxxl },
             ]}
           >
+            <OfflineNote />
             {props.children}
           </View>
         </View>

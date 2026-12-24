@@ -99,6 +99,8 @@ export function describeUnchecked(limits: readonly string[]): string | null {
 /** What went wrong and what to do about it. */
 export function recipeErrorMessage(error: unknown, attempt = 'find recipes'): string {
   switch (error instanceof AiError ? error.code : null) {
+    case 'ai_not_allowed':
+      return 'AI features are off. You can turn them on in Profile.';
     case 'ai_daily_limit':
       return "You've reached today's limit for new recipes. Try again tomorrow.";
     case 'ai_too_fast':

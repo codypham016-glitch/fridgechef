@@ -126,11 +126,13 @@ export async function fetchIngredientsDatedBy(
  * written and the old one deleted after, so a failure never leaves a row without its photo.
  */
 export async function saveIngredient(input: {
+  /** A new ingredient's id is made by the form, so saving again after a lost reply adds it once. */
+  id: string;
   existing: Ingredient | null;
   fields: IngredientFields;
   photo: PhotoChange;
 }): Promise<void> {
-  const { existing, fields, photo } = input;
+  const { id, existing, fields, photo } = input;
   const oldPhoto = existing?.image_url ?? null;
   const uploaded = photo.kind === 'replace' ? await uploadPhoto(photo.localUri) : null;
   const image_url = photo.kind === 'keep' ? oldPhoto : uploaded;
@@ -142,7 +144,7 @@ export async function saveIngredient(input: {
         .eq('id', existing.id)
         .select('id')
         .single()
-    : await table.insert({ ...fields, image_url });
+    : await table.upsert({ ...fields, id, image_url });
   if (error) {
     if (uploaded) await deletePhoto(uploaded);
     throw error;

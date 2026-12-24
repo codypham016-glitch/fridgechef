@@ -88,7 +88,7 @@ export function BarcodeCamera({ onScan }: { onScan: (barcode: string) => void })
 function Message(props: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
     <View style={[StyleSheet.absoluteFill, styles.center, styles.message]}>
-      <AppText color="raised" role="status" style={styles.text}>
+      <AppText color="white" role="status" style={styles.text}>
         {props.children}
       </AppText>
       {props.action}

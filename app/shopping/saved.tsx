@@ -17,7 +17,7 @@ import {
   useSaveList,
   useShoppingList,
 } from '@/features/shopping/queries';
-import { useBusy } from '@/hooks/use-busy';
+import { useBusy, useRequestId } from '@/hooks/use-busy';
 import { useClose } from '@/hooks/use-close';
 import { useForm } from '@/hooks/use-form';
 import type { SavedList } from '@/services/shopping';
@@ -37,7 +37,7 @@ export default function SavedListsScreen() {
       </AppText>
       {saved.isPending ? (
         <LoadingRows count={4} />
-      ) : saved.isError ? (
+      ) : saved.isLoadingError ? (
         <ErrorState
           message={requestErrorMessage('load your saved lists')()}
           onRetry={() => saved.refetch()}
@@ -141,12 +141,14 @@ function SavedListRow({ list, onAdded }: { list: SavedList; onAdded: () => void 
 function SaveCurrent({ count }: { count: number }) {
   const toast = useToast();
   const saveList = useSaveList();
+  const requests = useRequestId();
   const form = useForm({
     schema: savedListSchema,
     initial: { name: '' },
     describeError: requestErrorMessage('save this list'),
     onSubmit: async ({ name }) => {
-      await saveList.mutateAsync(name);
+      await saveList.mutateAsync({ id: requests.idFor(name), name });
+      requests.done(name);
       toast(`${name} saved`);
       form.set('name', '');
     },

@@ -34,7 +34,7 @@ Still to do:
 
 - Guest access to Recipes without an account
 - Recipe photographs, once a licensed library or an image service is chosen
-- High-protein and budget filters, and nutrition. They need reliable data, not the AI's guess
+- A budget filter. It needs real prices, not the AI's guess
 
 ## 4. Grocery management: done
 
@@ -75,14 +75,30 @@ Done:
 - Reminders on phones, planned by the phone itself: one a morning at most, and Sunday evening for planning
 - Cooking timers that ring while the app is in the background
 - Changing the email address, confirmed from both addresses
-- "Your data", a plain page about what is kept and where it goes. Not a legal privacy policy
+- "Your data", a plain page about what is kept and where it goes
 - Types, lint, tests, database tests and a web build on GitHub after every push to `main`
+
+- Release work: offline use, safe retries, drafts, dark mode, AI permission and reporting, error reports
+- Website: landing page, privacy policy, terms, support and account deletion
+- Security headers, separate development, staging and store builds, and a check of the release settings
+- Browser tests of 15 everyday tasks, on GitHub for every pull request
+
+What is left before the stores is in [RELEASE.md](RELEASE.md).
+
+## 8. Nutrition: done
+
+- Optional food goals: balanced, plant-forward, heart-conscious, more fiber, active days. No medical
+  conditions, calories or weight goals
+- An estimate per serving from USDA values, never from the AI, that names what it couldn't count
+- "Why this recipe", from the kitchen, the time and the goals
+- Nutrition insights for a planned week: food groups, variety, goals and ideas that respect allergies
+- Recipe filters by goal, and values per 100 g on a food's own page
 
 Still to do:
 
-- Product analytics, once a service is chosen. Dark mode review
-- Automated browser tests in CI, security review, performance pass
-- iOS and Android device testing, store listings, privacy policy
+- More foods. The table has 197, so unusual ingredients show as not counted. Add them in
+  `scripts/data/nutrition-foods.txt`
+- Cooked and leftover food has no values. Raw ones would be wrong for it
 
 ## Known gaps
 

@@ -18,7 +18,7 @@ import {
   useSaveWeek,
 } from '@/features/planner/queries';
 import { rangeLabel, savedWeekSchema } from '@/features/planner/week';
-import { useBusy } from '@/hooks/use-busy';
+import { useBusy, useRequestId } from '@/hooks/use-busy';
 import { useClose } from '@/hooks/use-close';
 import { useForm } from '@/hooks/use-form';
 import { useNow } from '@/hooks/use-now';
@@ -43,7 +43,7 @@ export default function SavedWeeksScreen() {
       </AppText>
       {saved.isPending ? (
         <LoadingRows count={4} />
-      ) : saved.isError ? (
+      ) : saved.isLoadingError ? (
         <ErrorState
           message={requestErrorMessage('load your saved weeks')()}
           onRetry={() => saved.refetch()}
@@ -153,12 +153,14 @@ function SavedWeekRow(props: {
 function SaveCurrent({ count, start }: { count: number; start: DateKey }) {
   const toast = useToast();
   const saveWeek = useSaveWeek();
+  const requests = useRequestId();
   const form = useForm({
     schema: savedWeekSchema,
     initial: { name: '' },
     describeError: requestErrorMessage('save this week'),
     onSubmit: async ({ name }) => {
-      const kept = await saveWeek.mutateAsync({ name, start });
+      const kept = await saveWeek.mutateAsync({ id: requests.idFor(name), name, start });
+      requests.done(name);
       toast(kept ? `${name} saved` : 'There are no meals to save');
       form.set('name', '');
     },

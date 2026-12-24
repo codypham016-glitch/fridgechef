@@ -9,7 +9,7 @@ export function MealStatus({ meal, match }: { meal: PlannedMeal; match: MealMatc
   const { preferences } = useAccount();
   if (meal.cooked_at) {
     return (
-      <AppText variant="label" color="forest">
+      <AppText variant="label" color="leaf">
         Cooked
       </AppText>
     );
@@ -17,7 +17,7 @@ export function MealStatus({ meal, match }: { meal: PlannedMeal; match: MealMatc
   const [conflict] = conflictsWith(meal.recipe, preferences);
   if (conflict) {
     return (
-      <AppText variant="label" color="clay">
+      <AppText variant="label" color="rust">
         Contains {conflict.found}
       </AppText>
     );
@@ -25,7 +25,7 @@ export function MealStatus({ meal, match }: { meal: PlannedMeal; match: MealMatc
   // Meals that are over have no match: the food is gone.
   if (!match) return null;
   return (
-    <AppText variant="label" color={match.have === match.total ? 'forest' : 'inkSoft'}>
+    <AppText variant="label" color={match.have === match.total ? 'leaf' : 'inkSoft'}>
       {describeMatch(match)}
     </AppText>
   );

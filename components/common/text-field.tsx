@@ -87,8 +87,8 @@ export function TextField({
 
 const styles = StyleSheet.create({
   multiline: { minHeight: 104, paddingVertical: spacing.md, textAlignVertical: 'top' },
-  onDark: { borderColor: colors.raised },
-  invalid: { borderColor: colors.clay },
+  onDark: { borderColor: colors.white },
+  invalid: { borderColor: colors.rust },
   withIcon: { paddingLeft: 44 },
   icon: { position: 'absolute', left: 14, top: 15 },
   withToggle: { paddingRight: 52 },

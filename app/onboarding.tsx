@@ -41,7 +41,7 @@ const steps = [
     title: 'What do you like?',
     subtitle: null,
     Fields: TasteFields,
-    fields: ['foods', 'cuisines', 'dislikes', 'cookingMinutes', 'weeklyBudget'],
+    fields: ['foods', 'goals', 'cuisines', 'dislikes', 'cookingMinutes', 'weeklyBudget'],
   },
 ] as const satisfies readonly {
   fields: readonly (keyof PreferencesValues)[];

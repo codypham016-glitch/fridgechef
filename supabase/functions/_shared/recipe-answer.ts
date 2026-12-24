@@ -24,6 +24,12 @@ export const recipeSchema = z.object({
   ),
 });
 
+/** What the values of the food_goal enum ask for, for every feature that suggests recipes. */
+export const GOAL_RULES = `- food_goals are general preferences, weaker than every limit above: balanced (vegetables or fruit, a grain
+  and a protein in one dish), plant_forward (mostly dishes without meat or fish), heart_conscious (little
+  salt, salty sauces and saturated fat), more_fiber (beans, whole grains, vegetables), active (protein and
+  carbohydrates). Let them steer the choice. Never mention them, health or nutrition values in a recipe.`;
+
 /** How to write a recipe, for every feature that asks for one. */
 export const WRITING_RULES = `Writing each recipe:
 - Title: a short, plain dish name. Description: one plain sentence about the taste or the texture. No sales

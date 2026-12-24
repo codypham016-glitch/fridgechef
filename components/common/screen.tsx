@@ -4,6 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, layout, spacing } from '@/constants/theme';
 
+import { OfflineNote } from './offline-note';
+
 /** A scrolling page for forms and details. The main sections use TabScreen. */
 export function Screen({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
@@ -20,7 +22,10 @@ export function Screen({ children }: { children: ReactNode }) {
           paddingBottom: insets.bottom + spacing.xxxl,
         }}
       >
-        <View style={styles.content}>{children}</View>
+        <View style={styles.content}>
+          <OfflineNote />
+          {children}
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );

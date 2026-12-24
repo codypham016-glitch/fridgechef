@@ -75,7 +75,7 @@ export function Pantry(props: {
         <View style={styles.loading}>
           <LoadingRows count={6} />
         </View>
-      ) : query.isError ? (
+      ) : query.isLoadingError ? (
         <ErrorState
           message={requestErrorMessage('load your kitchen')()}
           onRetry={() => query.refetch()}
@@ -125,7 +125,7 @@ export function Pantry(props: {
         />
       )}
       {query.isFetchNextPageError && (
-        <AppText color="clay" role="alert">
+        <AppText color="rust" role="alert">
           {requestErrorMessage('load the rest')()}
         </AppText>
       )}

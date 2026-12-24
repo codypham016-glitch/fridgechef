@@ -129,8 +129,16 @@ export async function fetchSavedWeeks(): Promise<SavedWeek[]> {
 }
 
 /** False when there was nothing planned to save. */
-export async function saveWeek(name: string, start: DateKey): Promise<boolean> {
-  const { error } = await getSupabase().rpc('save_meal_plan', { p_name: name, p_start: start });
+export async function saveWeek(week: {
+  id: string;
+  name: string;
+  start: DateKey;
+}): Promise<boolean> {
+  const { error } = await getSupabase().rpc('save_meal_plan', {
+    p_id: week.id,
+    p_name: week.name,
+    p_start: week.start,
+  });
   if (error?.code === NO_MEALS) return false;
   if (error) throw error;
   return true;

@@ -26,8 +26,8 @@ select is((select count(*) from public.ingredients where name = 'Spinach'), 0::b
 select results_eq(
   'select ingredient_name, quantity, unit, reason::text from public.food_waste_logs',
   $$values ('Spinach', 1::numeric, 'bag', 'spoiled')$$, 'the waste log keeps what was thrown away');
-select throws_ok($$select public.discard_ingredient('10000000-0000-0000-0000-000000000001', 'spoiled')$$,
-  'P0002', null, 'it cannot be logged twice');
+select public.discard_ingredient('10000000-0000-0000-0000-000000000001', 'spoiled');
+select is((select count(*) from public.food_waste_logs), 1::bigint, 'it is not logged twice');
 select throws_ok($$select public.discard_ingredient('10000000-0000-0000-0000-000000000002', 'spoiled')$$,
   'P0002', null, 'food already used cannot be logged as waste');
 

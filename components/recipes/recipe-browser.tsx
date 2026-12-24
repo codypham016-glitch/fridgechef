@@ -9,6 +9,7 @@ import { Grid } from '@/components/common/grid';
 import { LoadingRows } from '@/components/common/list';
 import { PillTabs } from '@/components/common/pill-tabs';
 import { spacing } from '@/constants/theme';
+import { goalLabel, goalOptions } from '@/features/nutrition/goals';
 import {
   checkedDiets,
   filterCards,
@@ -127,6 +128,13 @@ function FilterFields(props: { value: Filters; onChange: (value: Filters) => voi
         value={value.diets}
         onChange={(diets) => onChange({ ...value, diets })}
       />
+      <ChoiceChips
+        multiple
+        label="Food goals, estimated from the ingredients"
+        options={goalOptions}
+        value={value.goals}
+        onChange={(goals) => onChange({ ...value, goals })}
+      />
     </>
   );
 }
@@ -138,6 +146,7 @@ function describeFilters(filters: Filters): string | null {
     filters.maxMinutes !== null && `under ${filters.maxMinutes} min`,
     filters.easyOnly && 'easy',
     ...filters.diets,
+    ...filters.goals.map(goalLabel),
   ].filter(Boolean);
   return parts.length > 0 ? parts.join(', ') : null;
 }

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { colors, MIN_TOUCH_TARGET, radius, spacing } from '@/constants/theme';
+import { useOnline } from '@/services/online';
 
 import { AppText } from './app-text';
 import { Touchable } from './touchable';
@@ -88,6 +89,8 @@ export function ListRow({ title, detail, start, end, href }: RowProps) {
 
 /** The shape of a list that is still loading. */
 export function LoadingRows({ count }: { count: number }) {
+  // Loading would never end.
+  if (!useOnline()) return <AppText>This shows once you&apos;re back online.</AppText>;
   return (
     <View role="status" aria-label="Loading" style={styles.card}>
       <View style={styles.rows}>

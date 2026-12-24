@@ -53,7 +53,7 @@ function NavigationLink(props: {
 }) {
   const { item, active } = props;
   const Icon = item.icon;
-  const color = active ? 'forest' : 'inkSoft';
+  const color = active ? 'leaf' : 'inkSoft';
   const inSidebar = props.layout === 'sidebarItem';
   const icon = (
     <Icon size={22} strokeWidth={active ? 2.4 : 1.8} color={colors[color]} aria-hidden />

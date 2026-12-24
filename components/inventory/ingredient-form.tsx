@@ -1,6 +1,8 @@
+import { randomUUID } from 'expo-crypto';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ChoiceChips } from '@/components/common/choice-chips';
 import { DateField } from '@/components/common/date-field';
@@ -10,6 +12,7 @@ import { Section } from '@/components/common/list';
 import { TextField } from '@/components/common/text-field';
 import { spacing } from '@/constants/theme';
 import {
+  draftSchema,
   emptyIngredient,
   ingredientSchema,
   toIngredientFields,
@@ -24,6 +27,7 @@ import {
 } from '@/features/inventory/options';
 import { formatQuantity } from '@/features/inventory/quantity';
 import { useSaveIngredient } from '@/features/inventory/queries';
+import { useDraft } from '@/hooks/use-draft';
 import { useForm } from '@/hooks/use-form';
 import type { Ingredient, PhotoChange } from '@/services/inventory';
 import type { ProductDetails } from '@/services/open-food-facts';
@@ -37,6 +41,8 @@ export function IngredientForm(props: {
   initial?: IngredientValues;
   existing?: Ingredient;
   packageSize?: ProductDetails['packageSize'];
+  /** Keeps what was written when the app closes halfway. */
+  keepDraft?: boolean;
   /** Fine print under the name, e.g. where scanned details came from. */
   nameHint?: string;
   onSaved: (values: IngredientValues) => void;
@@ -45,6 +51,7 @@ export function IngredientForm(props: {
   const { existing = null, packageSize } = props;
   const initial = existing ? toIngredientValues(existing) : (props.initial ?? emptyIngredient);
   const saveIngredient = useSaveIngredient();
+  const [id] = useState(() => existing?.id ?? randomUUID());
   const [photo, setPhoto] = useState<PhotoChange>({ kind: 'keep' });
   const [open, setOpen] = useState<'category' | 'more' | null>(null);
   const toggle = (part: 'category' | 'more') => setOpen(open === part ? null : part);
@@ -54,11 +61,20 @@ export function IngredientForm(props: {
     initial,
     describeError: requestErrorMessage(existing ? 'save your changes' : 'add this ingredient'),
     onSubmit: async (values) => {
-      await saveIngredient.mutateAsync({ existing, fields: toIngredientFields(values), photo });
+      await saveIngredient.mutateAsync({ id, existing, fields: toIngredientFields(values), photo });
+      draft.forget();
       props.onSaved(values);
     },
   });
   const { values, errors, set } = form;
+  const draft = useDraft(props.keepDraft ? 'ingredient' : null, values, {
+    isEmpty: (now) => JSON.stringify(now) === JSON.stringify(initial),
+    restore: (kept) => {
+      const known = draftSchema.safeParse(kept);
+      if (known.success) form.restore({ ...emptyIngredient, ...known.data });
+      return known.success;
+    },
+  });
   const hasErrors = Object.values(errors).some(Boolean);
 
   function changeExpirationDate(date: string) {
@@ -69,6 +85,11 @@ export function IngredientForm(props: {
 
   return (
     <>
+      {draft.restored && (
+        <AppText role="status" variant="fine" style={styles.restored}>
+          Here is what you were writing last time.
+        </AppText>
+      )}
       <Section title="What it is" space="lg">
         <View style={styles.fields}>
           <TextField
@@ -206,7 +227,10 @@ export function IngredientForm(props: {
             variant="text"
             label="Cancel"
             disabled={form.submitting}
-            onPress={props.onCancel}
+            onPress={() => {
+              draft.forget();
+              props.onCancel();
+            }}
           />
         </View>
       </View>
@@ -215,6 +239,7 @@ export function IngredientForm(props: {
 }
 
 const styles = StyleSheet.create({
+  restored: { marginTop: spacing.md },
   fields: { gap: spacing.lg },
   pair: { flexDirection: 'row', gap: spacing.md },
   amount: { flex: 3, minWidth: 0 },

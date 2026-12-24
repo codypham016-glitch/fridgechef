@@ -44,3 +44,39 @@ jobs:
       # Only the database, with every migration applied from scratch.
       - run: npx supabase db start
       - run: npm run test:db
+
+  # The built website in a real browser, with the real database and server functions. Only the AI
+  # provider is a stand-in with fixed answers. See docs/TESTING.md.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      EXPO_PUBLIC_LEGAL_NAME: Test Kitchen
+      EXPO_PUBLIC_SUPPORT_EMAIL: support@fridgechef.test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx supabase start
+      # Keys of the throwaway database on this machine.
+      - run: |
+          npx supabase status -o env > status.env
+          value() { grep "^$1=" status.env | cut -d= -f2- | tr -d '"'; }
+          echo "EXPO_PUBLIC_SUPABASE_URL=$(value API_URL)" >> "$GITHUB_ENV"
+          echo "EXPO_PUBLIC_SUPABASE_ANON_KEY=$(value ANON_KEY)" >> "$GITHUB_ENV"
+          echo "SUPABASE_SERVICE_ROLE_KEY=$(value SERVICE_ROLE_KEY)" >> "$GITHUB_ENV"
+          rm status.env
+      - run: npm run build:web
+      - run: |
+          printf 'AI_PROVIDER_API_KEY=stand-in\nAI_MODEL=stand-in\nANTHROPIC_BASE_URL=http://host.docker.internal:8098\n' > supabase/functions/.env
+          nohup node e2e/ai-stand-in.mjs > ai.log 2>&1 &
+          nohup npx supabase functions serve > functions.log 2>&1 &
+          nohup node scripts/serve-web.mjs > web.log 2>&1 &
+          timeout 60 sh -c 'until grep -q "Using supabase-edge-runtime" functions.log; do sleep 1; done'
+      - run: npm run test:e2e
+      - if: failure()
+        run: tail -n 50 functions.log web.log

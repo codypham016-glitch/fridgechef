@@ -19,6 +19,7 @@ import {
   type ShoppingItem,
   type ShoppingItemFields,
 } from '@/services/shopping';
+import { queryClient } from '@/services/query-client';
 import type { DateKey } from '@/utils/dates';
 
 export const shoppingKey = ['shopping'] as const;
@@ -67,6 +68,20 @@ export const useDeleteSavedList = () => useShoppingMutation(deleteSavedList);
 
 const crossOffKey = [...shoppingKey, 'cross-off'] as const;
 
+// Stores often have no signal, so this one change waits for a connection. It is kept on the device
+// and sent later, even after the app was closed, which is why its function can't live in the hook.
+queryClient.setMutationDefaults(crossOffKey, {
+  networkMode: 'online',
+  mutationFn: ({ id, bought }: { id: string; bought: boolean }) =>
+    updateShoppingItem(id, { is_purchased: bought }),
+  onSettled: () => {
+    // Wait for the last of several quick taps, or a refresh would undo the ones still saving.
+    if (queryClient.isMutating({ mutationKey: crossOffKey }) === 1) {
+      return queryClient.invalidateQueries({ queryKey: listKey });
+    }
+  },
+});
+
 /** Crosses an item off, or puts it back. The page changes at once and is corrected if saving fails. */
 export function useCrossOff() {
   const client = useQueryClient();
@@ -78,21 +93,13 @@ export function useCrossOff() {
     mutationKey: crossOffKey,
     // One at a time, in order, so quick taps on the same item end on the last one.
     scope: { id: 'cross-off' },
-    mutationFn: ({ id, bought }: { id: string; bought: boolean }) =>
-      updateShoppingItem(id, { is_purchased: bought }),
-    onMutate: async ({ id, bought }) => {
+    onMutate: async ({ id, bought }: { id: string; bought: boolean }) => {
       show(id, bought);
       // A list already on its way would undo the change.
       await client.cancelQueries({ queryKey: listKey });
       show(id, bought);
     },
     onError: (_error, { id, bought }) => show(id, !bought),
-    onSettled: () => {
-      // Wait for the last of several quick taps, or a refresh would undo the ones still saving.
-      if (client.isMutating({ mutationKey: crossOffKey }) === 1) {
-        return client.invalidateQueries({ queryKey: listKey });
-      }
-    },
   });
 }
 

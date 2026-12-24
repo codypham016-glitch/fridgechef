@@ -7,6 +7,10 @@ Android, with Supabase behind it.
 - [docs/REFERENCES.md](docs/REFERENCES.md): the reference apps, and how each screen should work
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the code is organized, and why
 - [docs/ROADMAP.md](docs/ROADMAP.md): what works today and what comes next
+- [docs/RELEASE.md](docs/RELEASE.md): what is ready for release, what is tested, and what is left
+- [docs/OPERATIONS.md](docs/OPERATIONS.md): environments, deploying, backups, logs and problems
+- [docs/TESTING.md](docs/TESTING.md): automatic tests, and the list to try on phones
+- [docs/STORES.md](docs/STORES.md): store texts, privacy forms and age ratings
 
 ## Run it locally
 
@@ -51,7 +55,10 @@ address in `EXPO_PUBLIC_SUPABASE_URL`, or use a hosted project.
    asked for the email; these work on any device.
 6. In **Authentication > Sign in / Providers > Email**, keep email confirmation on, set the minimum
    password length to 8 and require letters and digits.
-7. Before launch, add your own SMTP provider. Supabase's built-in email is for testing only.
+7. Before launch, add your own SMTP provider. Supabase's own
+   email service only writes to members of your team, twice an hour
+   ([docs](https://supabase.com/docs/guides/auth/auth-smtp)), so nobody else can sign up without this.
+   Then raise the hourly email limit under **Authentication > Rate limits**.
 
 ### Start the app
 
@@ -64,12 +71,14 @@ phone. For web only: `npx expo start --web`.
 
 ## Check your work
 
-| Command             | What it does                                                            |
-| ------------------- | ----------------------------------------------------------------------- |
-| `npm run check`     | Types, lint, formatting and unit tests                                  |
-| `npm run test:db`   | Database constraints and RLS isolation. Needs `npx supabase start`      |
-| `npm run build:web` | Production web build in `dist/`                                         |
-| `npm run types:db`  | Regenerates `types/database.ts` from the local database after migration |
+| Command                 | What it does                                                            |
+| ----------------------- | ----------------------------------------------------------------------- |
+| `npm run check`         | Types, lint, formatting and unit tests                                  |
+| `npm run test:db`       | Database constraints and RLS isolation. Needs `npx supabase start`      |
+| `npm run test:e2e`      | The built website in a browser. See [TESTING.md](docs/TESTING.md)       |
+| `npm run check:release` | Whether every setting for a store release is there                      |
+| `npm run build:web`     | Production web build in `dist/`                                         |
+| `npm run types:db`      | Regenerates `types/database.ts` from the local database after migration |
 
 Change the database by adding a migration, never by editing one that has been deployed:
 
@@ -120,13 +129,11 @@ from public.ai_requests group by 1, 2, 3, 4 order by 1 desc;
 To try it locally, put the same settings in `supabase/functions/.env`, which git ignores, and run
 `npx supabase functions serve`.
 
-Before launch, name the AI provider in your privacy policy and in both stores' privacy forms.
-
 ## Deploy the web app to Vercel
 
 1. Import the GitHub repository in Vercel. `vercel.json` already sets the build command, output
    folder, nested-route support and headers.
-2. Add `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` and `EXPO_PUBLIC_SITE_URL`. These
+2. Add every `EXPO_PUBLIC_*` value from `.env.example`. These
    are built into the app, so redeploy after changing them.
 3. Add your domain under **Settings > Domains**, then update `EXPO_PUBLIC_SITE_URL` and the Supabase
    redirect URLs to match.
@@ -141,7 +148,7 @@ npx eas-cli init
 ```
 
 `init` prints a project ID. Set it as `EAS_PROJECT_ID` in your shell and in each EAS environment
-(`app.config.ts` reads it). Then add the three `EXPO_PUBLIC_*` values to the `development`,
+(`app.config.ts` reads it). Then add the five `EXPO_PUBLIC_*` values to the `development`,
 `preview` and `production` environments on [expo.dev](https://expo.dev).
 
 Before the first store release, confirm `com.fridgechef.app` in `app.config.ts`. It can never change
@@ -169,21 +176,9 @@ database. It needs no account or key. Before launch:
 - Tell them about the app through the form linked from their API documentation, and add a contact
   email to the `User-Agent` in `services/open-food-facts.ts`. They ask both of every app.
 - Keep the credit shown with looked-up products. Their licence (ODbL) requires it.
-- Say in your privacy policy that barcode numbers are sent to them.
 
 Safari and Firefox need a decoder file, which the app serves itself from `/assets`. After the first
 Vercel deployment, scan something in Safari to confirm the file is there.
-
-## Release checklist
-
-1. `npm run check` and `npm run test:db` pass.
-2. `npx supabase db push`, then deploy any changed functions.
-3. Deploy web, then sign up, add an ingredient and reset a password on the live site.
-4. Build with the `production` profile and test on real devices through TestFlight and Google Play
-   internal testing.
-5. Complete the store listing, privacy policy and data-safety forms. Account deletion, which both
-   stores require, is in **You > Delete account**.
-6. Submit. The app is published only once store review is complete.
 
 ## Accounts you need
 

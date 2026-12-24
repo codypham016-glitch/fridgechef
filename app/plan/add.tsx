@@ -212,7 +212,7 @@ function Choice(props: {
             {formatMinutes(totalMinutes(recipe))}
             {recipe.is_favorite && ', saved'}
           </AppText>
-          <AppText variant="label" color={match.missing.length === 0 ? 'forest' : 'inkSoft'}>
+          <AppText variant="label" color={match.missing.length === 0 ? 'leaf' : 'inkSoft'}>
             {describeMatch(match)}
           </AppText>
         </View>

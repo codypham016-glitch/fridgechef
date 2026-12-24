@@ -7,6 +7,7 @@ import { Button } from '@/components/common/button';
 import { ErrorState } from '@/components/common/feedback';
 import { IconButton } from '@/components/common/icon-button';
 import { LoadingRows } from '@/components/common/list';
+import { WeekInsights } from '@/components/nutrition/week-insights';
 import { BuyMissing } from '@/components/recipes/buy-missing';
 import { colors, radius, spacing } from '@/constants/theme';
 import { usePlan } from '@/features/planner/queries';
@@ -69,6 +70,7 @@ export function WeekPlan(props: {
       {week ? (
         <>
           {week.meals.size > 0 && <Summary week={week} stock={stock.data!} />}
+          <WeekInsights planned={plan.data!} stock={stock.data!} />
           {desktop ? (
             <WeekGrid
               start={start}

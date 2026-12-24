@@ -31,7 +31,7 @@ import {
   useShoppingList,
   useStock,
 } from '@/features/shopping/queries';
-import { useBusy } from '@/hooks/use-busy';
+import { useBusy, useRequestId } from '@/hooks/use-busy';
 import type { ShoppingItem } from '@/services/shopping';
 import { requestErrorMessage } from '@/utils/errors';
 import { pluralize } from '@/utils/text';
@@ -45,14 +45,17 @@ export default function ShoppingScreen() {
 
   const toast = useToast();
   const addItem = useAddItem();
+  const requests = useRequestId();
   const crossOff = useCrossOff();
   const [error, setError] = useState<string | null>(null);
 
   async function add({ name, quantity, unit }: Entry): Promise<boolean> {
     setError(null);
+    const wish = JSON.stringify([name, quantity, unit]);
     try {
       const aisle = chooseAisle(name, unit, known);
-      await addItem.mutateAsync({ name, quantity, unit, aisle });
+      await addItem.mutateAsync({ name, quantity, unit, aisle, request: requests.idFor(wish) });
+      requests.done(wish);
     } catch {
       setError(requestErrorMessage(`add ${name}`)());
       return false;

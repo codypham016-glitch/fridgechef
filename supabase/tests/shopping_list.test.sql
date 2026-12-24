@@ -59,9 +59,11 @@ select results_eq(
   $$values ('Spinach', 2::numeric, 'bag', 'refrigerator', 'vegetables', '2026-12-24'::date, '2026-12-30'::date, 'manufacturer_label')$$,
   'food arrives with its amount and dates, and soap stays out');
 select is((select count(*) from public.shopping_items where cleared_at is not null), 2::bigint, 'both leave the list');
-select throws_ok($$select public.put_away_shopping_items(
-  '[{"id": "20000000-0000-0000-0000-000000000001", "storage_location": "refrigerator"}]', '2026-12-24')$$,
-  'P0002', null, 'nothing is put away twice');
+select public.put_away_shopping_items(
+  '[{"id": "20000000-0000-0000-0000-000000000001", "storage_location": "refrigerator"}]', '2026-12-24');
+select is((select count(*) from public.ingredients where normalized_name = (
+  select normalized_name from public.shopping_items where id = '20000000-0000-0000-0000-000000000001')),
+  1::bigint, 'nothing is put away twice');
 
 -- Saved lists. Milk and rice are still on the current list.
 update public.shopping_items set estimated_price = 3.5 where ingredient_name = 'Milk';
