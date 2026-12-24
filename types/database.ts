@@ -270,6 +270,7 @@ export type Database = {
       };
       planned_meals: {
         Row: {
+          cooked_at: string | null;
           created_at: string;
           id: string;
           meal_type: Database['public']['Enums']['meal_type'];
@@ -280,6 +281,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          cooked_at?: string | null;
           created_at?: string;
           id?: string;
           meal_type: Database['public']['Enums']['meal_type'];
@@ -289,6 +291,7 @@ export type Database = {
           user_id?: string;
         };
         Update: {
+          cooked_at?: string | null;
           created_at?: string;
           id?: string;
           meal_type?: Database['public']['Enums']['meal_type'];
@@ -629,6 +632,19 @@ export type Database = {
         Args: { p_ingredient_id: string; p_reason: Database['public']['Enums']['waste_reason'] };
         Returns: undefined;
       };
+      finish_cooking: {
+        Args: {
+          p_feedback: Database['public']['Enums']['cooking_feedback'];
+          p_food: Json;
+          p_id: string;
+          p_meal_id: string;
+          p_recipe_id: string;
+          p_servings: number;
+          p_title: string;
+          p_today: string;
+        };
+        Returns: undefined;
+      };
       get_kitchen_overview: {
         Args: { p_attention_days: number; p_today: string };
         Returns: {
@@ -668,7 +684,12 @@ export type Database = {
       };
     };
     Enums: {
-      ai_feature: 'ingredients_from_text' | 'ingredients_from_photo' | 'recipes' | 'meal_plan';
+      ai_feature:
+        | 'ingredients_from_text'
+        | 'ingredients_from_photo'
+        | 'recipes'
+        | 'meal_plan'
+        | 'cooking_help';
       ai_request_status: 'started' | 'succeeded' | 'refused' | 'unusable' | 'failed';
       cooking_experience: 'beginner' | 'intermediate' | 'advanced';
       cooking_feedback: 'loved' | 'liked' | 'disliked';
@@ -811,7 +832,13 @@ export const Constants = {
   },
   public: {
     Enums: {
-      ai_feature: ['ingredients_from_text', 'ingredients_from_photo', 'recipes', 'meal_plan'],
+      ai_feature: [
+        'ingredients_from_text',
+        'ingredients_from_photo',
+        'recipes',
+        'meal_plan',
+        'cooking_help',
+      ],
       ai_request_status: ['started', 'succeeded', 'refused', 'unusable', 'failed'],
       cooking_experience: ['beginner', 'intermediate', 'advanced'],
       cooking_feedback: ['loved', 'liked', 'disliked'],

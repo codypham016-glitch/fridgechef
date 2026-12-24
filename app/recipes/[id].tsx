@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -22,6 +22,7 @@ import {
   fitsDiet,
   formatMinutes,
 } from '@/features/recipes/browse';
+import { useCooking } from '@/features/cooking/cooking-provider';
 import { matchRecipe } from '@/features/recipes/match';
 import { useRecipe, useSaveRecipe } from '@/features/recipes/queries';
 import { useStock } from '@/features/shopping/queries';
@@ -34,7 +35,11 @@ import { requestErrorMessage } from '@/utils/errors';
 import { pluralize } from '@/utils/text';
 
 export default function RecipeScreen() {
-  const { id, servings } = useLocalSearchParams<{ id: string; servings?: string }>();
+  const { id, servings, meal } = useLocalSearchParams<{
+    id: string;
+    servings?: string;
+    meal?: string;
+  }>();
   const recipe = useRecipe(id);
   const stock = useStock();
   const close = useClose('/recipes');
@@ -58,7 +63,12 @@ export default function RecipeScreen() {
         {recipe.data && <SaveButton recipe={recipe.data} />}
       </View>
       {recipe.data && stock.data ? (
-        <RecipeDetails recipe={recipe.data} stock={stock.data} planned={Number(servings) || null} />
+        <RecipeDetails
+          recipe={recipe.data}
+          stock={stock.data}
+          planned={Number(servings) || null}
+          mealId={meal ?? null}
+        />
       ) : failed.length > 0 ? (
         <ErrorState
           message={requestErrorMessage('load this recipe')()}
@@ -105,13 +115,17 @@ function RecipeDetails(props: {
   stock: readonly StockItem[];
   /** Servings, when it was opened from the week. */
   planned: number | null;
+  mealId: string | null;
 }) {
-  const { recipe, stock, planned } = props;
+  const { recipe, stock, planned, mealId } = props;
+  const router = useRouter();
   const { today } = useNow();
   const { preferences } = useAccount();
   const [servings, setServings] = useState(
     planned && planned >= 1 && planned <= 20 ? Math.round(planned) : recipe.servings,
   );
+  const { session, start } = useCooking();
+  const cooking = session?.recipe.id === recipe.id;
   const match = matchRecipe(recipe, stock, today, servings);
   const conflicts = conflictsWith(recipe, preferences);
   const diets = checkedDiets.filter((diet) => fitsDiet(recipe, diet));
@@ -120,6 +134,16 @@ function RecipeDetails(props: {
     ['Cook', formatMinutes(recipe.cook_minutes)],
     ['Level', difficultyLabels[recipe.difficulty]],
   ] as const;
+
+  function cook() {
+    // When something else is cooking, that screen asks before it ends it.
+    if (!session) start(recipe, servings, mealId);
+    // Not push: a double tap would open it twice.
+    router.navigate({
+      pathname: '/cooking/[id]',
+      params: { id: recipe.id, servings: String(servings), ...(mealId && { meal: mealId }) },
+    });
+  }
 
   return (
     <>
@@ -147,12 +171,14 @@ function RecipeDetails(props: {
           </View>
         ))}
       </View>
-      <Button
-        variant="secondary"
-        label="Add to my week"
-        href={{ pathname: '/plan/add', params: { recipe: recipe.id } }}
-        style={styles.start}
-      />
+      <View style={styles.actions}>
+        <Button label={cooking ? 'Resume cooking' : 'Start cooking'} onPress={cook} />
+        <Button
+          variant="secondary"
+          label="Add to my week"
+          href={{ pathname: '/plan/add', params: { recipe: recipe.id } }}
+        />
+      </View>
 
       <Section
         title="Ingredients"
@@ -173,7 +199,7 @@ function RecipeDetails(props: {
             <IngredientLine key={item.id} item={item} stock={stock} today={today} />
           ))}
         </ListCard>
-        <BuyMissing missing={match.missing} stock={stock} />
+        <BuyMissing secondary missing={match.missing} stock={stock} />
       </Section>
 
       {recipe.equipment.length > 0 && (
@@ -195,6 +221,15 @@ function RecipeDetails(props: {
             </View>
           ))}
         </View>
+        <Button
+          variant="secondary"
+          label="Ask a question"
+          href={{
+            pathname: '/cooking/ask',
+            params: { recipe: recipe.id, servings: String(servings) },
+          }}
+          style={styles.start}
+        />
       </Section>
 
       <Section title="Good to know">
@@ -232,6 +267,12 @@ const styles = StyleSheet.create({
   },
   after: { marginTop: spacing.sm },
   start: { alignSelf: 'flex-start', marginTop: spacing.lg },
+  actions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.md,
+    marginTop: spacing.lg,
+  },
   picture: { borderRadius: radius.card, overflow: 'hidden' },
   title: { marginTop: spacing.lg, marginBottom: spacing.xs },
   warning: {

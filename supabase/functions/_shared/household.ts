@@ -12,7 +12,7 @@ export async function loadHousehold(admin: SupabaseClient, userId: string) {
       .select('title')
       .eq('user_id', userId)
       .order('created_at', { ascending: false });
-  const [kitchen, preferences, profile, recent, saved] = await Promise.all([
+  const [kitchen, preferences, profile, recent, saved, cooked] = await Promise.all([
     admin
       .from('ingredients')
       .select('id, name, quantity, unit, expiration_date')
@@ -31,14 +31,30 @@ export async function loadHousehold(admin: SupabaseClient, userId: string) {
     admin.from('profiles').select('cooking_experience').eq('id', userId).single(),
     recipes().limit(MAX_TITLES),
     recipes().eq('is_favorite', true).limit(MAX_TITLES),
+    admin
+      .from('cooking_history')
+      .select('recipe_title, feedback')
+      .eq('user_id', userId)
+      .in('feedback', ['loved', 'disliked'])
+      .order('cooked_at', { ascending: false })
+      .limit(MAX_TITLES * 2),
   ]);
-  for (const { error } of [kitchen, preferences, profile, recent, saved]) if (error) throw error;
+  for (const { error } of [kitchen, preferences, profile, recent, saved, cooked])
+    if (error) throw error;
+  const titled = (feedback: string) => [
+    ...new Set(
+      cooked.data!.filter((meal) => meal.feedback === feedback).map((meal) => meal.recipe_title),
+    ),
+  ];
   return {
     kitchen: kitchen.data!,
     preferences: preferences.data!,
     experience: profile.data!.cooking_experience,
     recent: recent.data!.map((recipe) => recipe.title),
     saved: saved.data!.map((recipe) => recipe.title),
+    /** What they thought of dishes they cooked. */
+    loved: titled('loved'),
+    disliked: titled('disliked'),
   };
 }
 

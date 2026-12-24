@@ -57,6 +57,7 @@ Planning well:
 - shopping "little" means as little buying as possible, "any" means what makes sense for the week.
 - Each dish suits its meal. Breakfasts are quick and may repeat. A dinner may come back once as the next
   day's lunch. Otherwise don't repeat a dish, or anything in already_planned.
+- Lean towards dishes like those in loved_titles. Never plan a dish in not_again, or one much like it.
 - Use known_recipes that fit, saved ones first. Lean towards their cuisines and the foods they enjoy, and
   match their cooking experience.
 - Suggest dishes people really cook. Leave a slot out if nothing sensible fits.
@@ -185,6 +186,8 @@ servePost('suggest-plan', async (request) => {
           cuisines: household.preferences.favorite_cuisines,
           enjoys: household.preferences.favorite_foods,
           experience: household.experience,
+          loved_titles: household.loved,
+          not_again: household.disliked,
         }),
       },
     ],

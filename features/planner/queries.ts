@@ -20,7 +20,7 @@ import { addDays, type DateKey } from '@/utils/dates';
 
 import { WEEK_DAYS } from './week';
 
-const planKey = ['plan'] as const;
+export const planKey = ['plan'] as const;
 const mealsKey = [...planKey, 'meals'] as const;
 const savedKey = [...planKey, 'saved'] as const;
 

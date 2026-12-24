@@ -17,6 +17,7 @@ export function ComingMeals({ today }: { today: DateKey }) {
   const stock = useStock();
   if (!plan.data || !stock.data) return null;
   const { meals } = matchWeek(plan.data, stock.data, today);
+  const coming = plan.data.filter((meal) => !meal.cooked_at);
   return (
     <Section
       title="Coming up"
@@ -30,13 +31,13 @@ export function ComingMeals({ today }: { today: DateKey }) {
       }
     >
       <ListCard label="Coming up">
-        {plan.data.length === 0 && (
+        {coming.length === 0 && (
           <ListRow
-            title="Plan your first meal"
+            title="Plan your next meal"
             href={{ pathname: '/recipes', params: { section: 'week' } }}
           />
         )}
-        {plan.data.slice(0, VISIBLE).map((meal) => (
+        {coming.slice(0, VISIBLE).map((meal) => (
           <ListRow
             key={meal.id}
             title={meal.recipe.title}

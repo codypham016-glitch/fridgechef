@@ -63,6 +63,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         microphonePermission: false,
       },
     ],
+    // Plays the kitchen timer and nothing else.
+    [
+      'expo-audio',
+      { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false },
+    ],
     '@react-native-community/datetimepicker',
     [
       'expo-splash-screen',

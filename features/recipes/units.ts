@@ -45,9 +45,14 @@ export function fromBase(amount: number, unit: string | null): number {
 const isMetric = (unit: string | null) =>
   ['g', 'ml', 'gram', 'milliliter'].includes(unit?.toLowerCase() ?? '');
 
+/** Kitchen scales and jugs read these in decimals, never in thirds. */
+const isLargeMetric = (unit: string | null) =>
+  ['kg', 'l', 'kilogram', 'liter', 'litre'].includes(toSingularUnit(unit ?? '').toLowerCase());
+
 /** An amount a cook can measure: whole grams, and halves, thirds and quarters of anything else. */
 export function roundAmount(quantity: number, unit: string | null): number {
   if (isMetric(unit)) return quantity < 10 ? Math.round(quantity * 2) / 2 : Math.round(quantity);
+  if (isLargeMetric(unit)) return Math.round(quantity * 100) / 100 || 0.01;
   if (quantity >= 10) return Math.round(quantity);
   const whole = Math.floor(quantity);
   const rest = quantity - whole;
@@ -74,7 +79,7 @@ export function formatAmount(quantity: number | null, unit: string | null): stri
   const whole = Math.floor(rounded);
   const fraction = FRACTIONS[(rounded - whole).toFixed(3).replace(/0+$/, '')];
   const number =
-    fraction && !isMetric(unit)
+    fraction && !isMetric(unit) && !isLargeMetric(unit)
       ? [whole || null, fraction].filter(Boolean).join(' ')
       : `${rounded}`;
   if (!unit) return number;

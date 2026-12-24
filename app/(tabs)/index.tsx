@@ -14,6 +14,7 @@ import { ErrorState } from '@/components/common/feedback';
 import { ListCard, ListRow, LoadingRows, Section } from '@/components/common/list';
 import { TabScreen } from '@/components/common/tab-screen';
 import { Touchable } from '@/components/common/touchable';
+import { NowCooking } from '@/components/cooking/now-cooking';
 import { EmptyKitchen } from '@/components/inventory/empty-kitchen';
 import { PastDate, UseFirst } from '@/components/inventory/use-first';
 import { ComingMeals } from '@/components/planner/coming-meals';
@@ -62,6 +63,7 @@ export default function HomeScreen() {
         </View>
       }
     >
+      <NowCooking />
       <View style={desktop && styles.columns}>
         <View style={desktop && styles.main}>
           {failed ? (

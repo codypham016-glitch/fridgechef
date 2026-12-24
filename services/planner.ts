@@ -15,6 +15,7 @@ export type PlannedMeal = {
   scheduled_date: DateKey;
   meal_type: MealType;
   servings: number;
+  cooked_at: string | null;
   recipe: Recipe;
 };
 
@@ -32,7 +33,7 @@ const NO_MEALS = 'P0002';
 export class AlreadyPlannedError extends Error {}
 
 const MEAL_COLUMNS =
-  `id, scheduled_date, meal_type, servings, recipe:recipes!inner(${RECIPE_COLUMNS})` as const;
+  `id, scheduled_date, meal_type, servings, cooked_at, recipe:recipes!inner(${RECIPE_COLUMNS})` as const;
 
 const toMeal = <T extends { meal_type: string; recipe: Parameters<typeof toRecipe>[0] }>(
   row: T,

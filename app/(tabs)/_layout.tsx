@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router/js-tabs';
 
+import { ScreenBoundary } from '@/components/common/screen-boundary';
 import { AppNavigation } from '@/components/navigation/app-navigation';
 import { navigationItems } from '@/constants/navigation';
 import { colors } from '@/constants/theme';
@@ -12,6 +13,7 @@ export default function TabsLayout() {
       tabBar={({ state }) => (
         <AppNavigation breakpoint={breakpoint} activeRoute={state.routes[state.index]?.name} />
       )}
+      screenLayout={({ children }) => <ScreenBoundary>{children}</ScreenBoundary>}
       screenOptions={{
         headerShown: false,
         tabBarPosition: breakpoint === 'mobile' ? 'bottom' : 'left',

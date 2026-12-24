@@ -20,6 +20,7 @@ create function pg_temp.calendar() returns text language sql as $$
   select string_agg(to_char(scheduled_date, 'DD') || ' ' || meal_type || ' ' || title || ' ' || m.servings,
     ', ' order by scheduled_date, meal_type, title)
   from public.planned_meals m join public.recipes r on r.id = m.recipe_id
+  where m.user_id = '00000000-0000-0000-0000-00000000000a'
 $$;
 
 insert into public.recipes (id, user_id, source, title, difficulty, servings, instructions) values

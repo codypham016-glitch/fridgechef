@@ -59,7 +59,7 @@ one". Offer "Do you have?" for the few ingredients that unlock the most. Say wha
 a recipe is suggested. Allergies and diets are limits, never ranking. Done, except "Do you have?".
 
 **Recipe.** Large picture, times, difficulty, servings that rescale amounts, ingredients as a list
-that says what is in your kitchen, missing ones that go to the list in one tap, then steps. The main button adds what is missing until Cooking Mode brings Start cooking. Done so far.
+that says what is in your kitchen, missing ones that go to the list in one tap, then steps. The main button starts cooking. Done.
 
 **Cooking.** One step at a time with "3 of 6", the rest dimmed, and the screen kept on. Ingredients
 cross off with a tap.

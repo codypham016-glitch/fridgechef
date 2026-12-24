@@ -10,10 +10,13 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AccountUnavailable } from '@/components/account/account-unavailable';
 import { SetupRequired } from '@/components/account/setup-required';
 import { LaunchScreen } from '@/components/common/launch-screen';
+import { ScreenBoundary } from '@/components/common/screen-boundary';
 import { ToastProvider } from '@/components/common/toast';
+import { TimerAlert } from '@/components/cooking/timers';
 import { colors } from '@/constants/theme';
 import { AuthProvider } from '@/features/auth/auth-provider';
 import { useAccountStatus } from '@/features/auth/use-account';
+import { CookingProvider } from '@/features/cooking/cooking-provider';
 import { queryClient } from '@/services/query-client';
 import { missingEnv } from '@/services/supabase/env';
 
@@ -39,7 +42,10 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
             <ToastProvider>
-              <RootNavigator />
+              <CookingProvider>
+                <RootNavigator />
+                <TimerAlert />
+              </CookingProvider>
             </ToastProvider>
           </AuthProvider>
         </QueryClientProvider>
@@ -70,6 +76,7 @@ function RootNavigator() {
   return (
     <>
       <Stack
+        screenLayout={({ children }) => <ScreenBoundary>{children}</ScreenBoundary>}
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.paper } }}
       >
         <Stack.Protected guard={home === '(tabs)'} redirectTo={home}>
@@ -102,6 +109,14 @@ function RootNavigator() {
           />
           <Stack.Screen name="plan/[id]" options={{ title: 'Planned meal' }} />
           <Stack.Screen name="plan/saved" options={{ title: 'Saved weeks' }} />
+          <Stack.Screen
+            name="cooking/[id]"
+            options={{ presentation: 'fullScreenModal', title: 'Cooking' }}
+          />
+          <Stack.Screen
+            name="cooking/ask"
+            options={{ presentation: 'modal', title: 'Ask a question' }}
+          />
           <Stack.Screen
             name="shopping/[id]"
             options={{ presentation: 'modal', title: 'Edit item' }}

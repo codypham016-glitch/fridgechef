@@ -51,7 +51,8 @@ Choosing recipes:
   Nothing else is, oil and butter included, unless it is in the kitchen.
 - Stay within the amounts they have, when an amount is given.
 - Suggest dishes that differ from each other and from recent_titles. Lean towards their cuisines and the
-  foods they enjoy, and towards the kind of recipe in saved_titles. Match their cooking experience.
+  foods they enjoy, and towards the kind of recipe in saved_titles
+  and loved_titles. Never suggest a dish in not_again, or one much like it. Match their cooking experience.
 - Suggest dishes people really cook, with proportions that work. Fewer good recipes beat a forced one.
 
 Leftovers: when leftovers is true, the cook_with food is already cooked. Turn it into a different dish, and
@@ -88,6 +89,8 @@ function describe(input: Input, household: Household) {
     experience: household.experience,
     recent_titles: household.recent,
     saved_titles: household.saved,
+    loved_titles: household.loved,
+    not_again: household.disliked,
   };
 }
 

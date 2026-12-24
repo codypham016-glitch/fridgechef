@@ -1,0 +1,149 @@
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { AppText } from '@/components/common/app-text';
+import { Button } from '@/components/common/button';
+import { ChoiceChips } from '@/components/common/choice-chips';
+import { ErrorNote } from '@/components/common/feedback';
+import { Section } from '@/components/common/list';
+import { useToast } from '@/components/common/toast';
+import { colors, radius, spacing } from '@/constants/theme';
+import { useCooking } from '@/features/cooking/cooking-provider';
+import type { UsedFood } from '@/features/cooking/food';
+import { useFinishCooking } from '@/features/cooking/queries';
+import { goToStep, type CookingSession } from '@/features/cooking/session';
+import { formatAmount } from '@/features/recipes/units';
+import { useBusy } from '@/hooks/use-busy';
+import { useNow } from '@/hooks/use-now';
+import type { CookingFeedback } from '@/services/cooking';
+import { requestErrorMessage } from '@/utils/errors';
+
+const feedbackOptions: { value: CookingFeedback; label: string }[] = [
+  { value: 'loved', label: 'Loved it' },
+  { value: 'liked', label: 'It was good' },
+  { value: 'disliked', label: 'Not again' },
+];
+
+/** What happened to a food: an amount is left, nothing is, or the kitchen stays as it was. */
+type Outcome = 'left' | 'gone' | 'same';
+
+const suggested = (food: UsedFood): Outcome =>
+  food.left === undefined ? 'same' : food.left === null ? 'gone' : 'left';
+
+/** After the last step: how it was, and what is left in the kitchen. */
+export function FinishCooking(props: { session: CookingSession; food: readonly UsedFood[] }) {
+  const { session, food } = props;
+  const { today } = useNow();
+  const { stop, update } = useCooking();
+  const router = useRouter();
+  const toast = useToast();
+  const finish = useFinishCooking();
+  const { busy, run } = useBusy();
+  const [feedback, setFeedback] = useState<CookingFeedback | null>(null);
+  const [choices, setChoices] = useState<Readonly<Record<string, Outcome>>>({});
+  const outcomeOf = (item: UsedFood) => choices[item.id] ?? suggested(item);
+
+  async function save() {
+    const changed = food.flatMap((item) => {
+      const outcome = outcomeOf(item);
+      if (outcome === 'same') return [];
+      return [{ id: item.id, left: outcome === 'gone' ? null : (item.left ?? null) }];
+    });
+    try {
+      await finish.mutateAsync({
+        id: session.id,
+        recipeId: session.recipe.id,
+        title: session.recipe.title,
+        servings: session.servings,
+        feedback,
+        food: changed,
+        mealId: session.mealId,
+        today,
+      });
+    } catch {
+      return;
+    }
+    toast(changed.length > 0 ? 'Your kitchen is up to date' : 'Enjoy your meal');
+    router.dismissTo('/');
+    stop();
+  }
+
+  return (
+    <View style={styles.page}>
+      <View>
+        <AppText variant="title" headingLevel={1}>
+          Ready to eat
+        </AppText>
+        <AppText>{session.recipe.title}</AppText>
+      </View>
+      <ChoiceChips
+        label="How was it?"
+        options={feedbackOptions}
+        value={feedback}
+        onChange={setFeedback}
+      />
+      {food.length > 0 && (
+        <Section title="What's left?" space="none">
+          <View style={styles.card}>
+            {food.map((item) => {
+              const amount =
+                typeof item.left === 'number' ? formatAmount(item.left, item.unit) : null;
+              const had = formatAmount(item.quantity, item.unit);
+              return (
+                <View key={item.id} style={styles.food}>
+                  <View style={styles.name}>
+                    <AppText variant="strong">{item.name}</AppText>
+                    {had && <AppText variant="fine">You had {had}</AppText>}
+                  </View>
+                  <ChoiceChips
+                    hideLabel
+                    label={item.name}
+                    options={[
+                      ...(amount ? [{ value: 'left' as const, label: `${amount} left` }] : []),
+                      { value: 'gone' as const, label: 'Used it up' },
+                      { value: 'same' as const, label: had ? `Still ${had}` : 'Still have some' },
+                    ]}
+                    value={outcomeOf(item)}
+                    onChange={(outcome) => setChoices({ ...choices, [item.id]: outcome })}
+                  />
+                </View>
+              );
+            })}
+          </View>
+        </Section>
+      )}
+      {finish.isError && !busy && <ErrorNote>{requestErrorMessage('save this')()}</ErrorNote>}
+      <View style={styles.actions}>
+        <Button
+          label={food.length > 0 ? 'Update my kitchen' : 'Finish'}
+          loading={busy}
+          loadingLabel="Saving"
+          onPress={() => run(save)}
+        />
+        <Button
+          variant="text"
+          label="Back to the steps"
+          disabled={busy}
+          onPress={() => update((current) => goToStep(current, current.recipe.steps.length - 1))}
+        />
+      </View>
+      <AppText variant="fine">
+        Put leftovers in the refrigerator within 2 hours. Most cooked food keeps 3 to 4 days there.
+      </AppText>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { gap: spacing.xl },
+  card: { borderRadius: radius.card, backgroundColor: colors.raised, overflow: 'hidden' },
+  food: {
+    gap: spacing.sm,
+    padding: spacing.lg,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.rule,
+  },
+  name: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: spacing.sm },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg, rowGap: spacing.sm },
+});

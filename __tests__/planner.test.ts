@@ -27,6 +27,7 @@ const meal = (
   scheduled_date: addDays(TODAY, day),
   meal_type: 'dinner',
   servings: 2,
+  cooked_at: null,
   recipe: {
     id: `r-${id}`,
     title: id,
@@ -117,6 +118,14 @@ describe('sharing the kitchen over a week', () => {
     expect(week.missing.map((item) => [item.ingredient_name, item.needed])).toEqual([['Eggs', 8]]);
     expect(week.meals.has('gone')).toBe(false);
     expect([week.have, week.total]).toEqual([0, 1]);
+  });
+
+  it('takes nothing for a meal that is cooked', () => {
+    const planned = [
+      meal('done', 0, [['Rice', 300, 'g']], { cooked_at: '2026-12-24T18:00:00Z' }),
+      meal('next', 1, [['Rice', 300, 'g']]),
+    ];
+    expect(lacks(planned, [food('Rice', 300, 'g')])).toEqual([]);
   });
 
   it('trusts food without an amount', () => {

@@ -485,6 +485,11 @@
       "enabled": true,
       // Verifies the caller itself, as above.
       "verify_jwt": false
+    },
+    "cooking-help": {
+      "enabled": true,
+      // Verifies the caller itself, as above.
+      "verify_jwt": false
     }
   },
 

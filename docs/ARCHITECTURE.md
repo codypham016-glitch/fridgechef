@@ -73,6 +73,11 @@ in a saved week or cooked.
 they are cooked and takes food away as it is used, soonest date first. Food whose date passes before a
 meal doesn't count for it. What is left over at the end is one list of what to buy.
 
+**Cooking lives on the device.** `features/cooking/session.ts` holds one session: a copy of the recipe, the
+step and the timers, which store when they end instead of counting down. `CookingProvider` sits above the
+screens, so timers ring anywhere, and saves every change per account. The database hears about it once, at
+the end: `finish_cooking` uses the session's id, so sending it again after a lost reply changes nothing.
+
 **Plans: the AI fills empty slots.** `suggest-plan` sends the empty meals and the recipes that pass today's
 limits, and gets back which dish goes where, with new recipes where it needs them. New recipes go
 through the same checks as in `suggest-recipes`. A slot whose dish was thrown out stays empty, and the

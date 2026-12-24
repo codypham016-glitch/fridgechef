@@ -152,7 +152,7 @@ function MealForm({ meal, onDone }: { meal: PlannedMeal; onDone: () => void }) {
             label="Open recipe"
             href={{
               pathname: '/recipes/[id]',
-              params: { id: recipe.id, servings: String(meal.servings) },
+              params: { id: recipe.id, servings: String(meal.servings), meal: meal.id },
             }}
           />
           <Button

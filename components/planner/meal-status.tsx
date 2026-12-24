@@ -7,6 +7,13 @@ import type { PlannedMeal } from '@/services/planner';
 /** What matters most about a planned meal: an allergy first, then what is at home. */
 export function MealStatus({ meal, match }: { meal: PlannedMeal; match: MealMatch | undefined }) {
   const { preferences } = useAccount();
+  if (meal.cooked_at) {
+    return (
+      <AppText variant="label" color="forest">
+        Cooked
+      </AppText>
+    );
+  }
   const [conflict] = conflictsWith(meal.recipe, preferences);
   if (conflict) {
     return (

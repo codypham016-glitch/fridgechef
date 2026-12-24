@@ -66,8 +66,8 @@ type Lot = { key: string; expires: DateKey | null; kind: string | null; left: nu
 
 /**
  * Shares the kitchen out over the coming meals, in the order they are cooked. Food used on Monday is
- * gone on Tuesday, and food whose date passes before a meal doesn't count for it. Meals before
- * `today` are over and take nothing.
+ * gone on Tuesday, and food whose date passes before a meal doesn't count for it. Meals that are
+ * cooked or before `today` are over and take nothing.
  */
 export function matchWeek(
   planned: readonly PlannedMeal[],
@@ -92,7 +92,9 @@ export function matchWeek(
   const needed = new Set<string>();
   const uses = new Map<string, { name: string; dishes: Set<string> }>();
 
-  for (const meal of planned.filter((item) => item.scheduled_date >= today).sort(inOrder)) {
+  for (const meal of planned
+    .filter((item) => item.scheduled_date >= today && !item.cooked_at)
+    .sort(inOrder)) {
     const { recipe, scheduled_date: date } = meal;
     // Gives each ingredient its scaled amount and says which food is close to its date.
     const match = matchRecipe(recipe, stock, today, meal.servings);

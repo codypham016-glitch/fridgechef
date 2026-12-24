@@ -17,6 +17,8 @@ import { pluralize } from '@/utils/text';
 export function BuyMissing(props: {
   missing: readonly MatchedIngredient[];
   stock: readonly StockItem[];
+  /** When something else is the main thing to do on the screen. */
+  secondary?: boolean;
 }) {
   const toast = useToast();
   const list = useShoppingList();
@@ -51,6 +53,7 @@ export function BuyMissing(props: {
   return (
     <View style={styles.buy}>
       <Button
+        variant={props.secondary ? 'secondary' : 'primary'}
         label={`Add ${pluralize(items.length, 'item')} to shopping list`}
         loading={busy}
         loadingLabel="Adding"

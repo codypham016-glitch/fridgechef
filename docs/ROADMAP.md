@@ -56,9 +56,17 @@ Still to do:
 
 Left out on purpose: snacks, notes on a day, and planning to a budget, which needs real prices.
 
-## 6. Cooking Mode
+## 6. Cooking Mode: done
 
-- Steps, timers, serving changes, substitutions and cooking questions
+- One step at a time, with its ingredients and amounts, and the screen kept on
+- Several timers at once that ring anywhere in the app, and go on after a pause or a restart
+- Changing servings while cooking, crossing off ingredients, pausing and resuming from Home
+- Works without a connection once it has started
+- Ready to eat: how it was, and what is left. Updates the kitchen and ticks off the planned meal
+- Ask a question: swaps and cooking questions, with swaps checked against allergies, diets and dislikes
+- Dishes people loved or don't want again steer later suggestions
+
+Left out: reading steps aloud and moving through them by voice.
 
 ## 7. Production
 
@@ -67,6 +75,11 @@ Left out on purpose: snacks, notes on a day, and planning to a budget, which nee
 - iOS and Android device testing, store listings, privacy policy
 
 ## Known gaps
+
+- Timers only ring while the app is open. Ringing in the background needs notifications (milestone 7).
+- The timer sound, vibration and keeping the screen on have not been tried on a real phone.
+- "Ask a question" has only been tested against a stand-in for the AI provider. Before release, read real
+  answers, above all about food safety, and adjust the instructions in `cooking-help`.
 
 - AI plans have only been tested against a stand-in for the provider. A plan is one long answer and the
   server stops it after 125 seconds. Before release, time a plan of 14 meals with the chosen model, and
