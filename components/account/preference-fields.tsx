@@ -1,5 +1,5 @@
+import { AppText } from '@/components/common/app-text';
 import { ChoiceChips } from '@/components/common/choice-chips';
-import { Notice } from '@/components/common/feedback';
 import { Stepper } from '@/components/common/stepper';
 import { TagInput } from '@/components/common/tag-input';
 import { TextField } from '@/components/common/text-field';
@@ -83,11 +83,11 @@ export function RestrictionFields({ values, set }: FieldsProps) {
         value={values.diets}
         onChange={(value) => set('diets', value)}
       />
-      <Notice tone="warning">
+      <AppText variant="fine">
         {
           "FridgeChef can't guarantee that a recipe or product is free of an allergen. Always check labels and ask about cross-contact."
         }
-      </Notice>
+      </AppText>
     </>
   );
 }

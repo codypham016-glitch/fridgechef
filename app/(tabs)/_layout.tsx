@@ -15,7 +15,7 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarPosition: breakpoint === 'mobile' ? 'bottom' : 'left',
-        sceneStyle: { backgroundColor: colors.background },
+        sceneStyle: { backgroundColor: colors.paper },
       }}
     >
       {navigationItems.map((item) => (

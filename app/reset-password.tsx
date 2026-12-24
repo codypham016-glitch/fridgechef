@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { AuthLayout } from '@/components/account/auth-layout';
 import { Button } from '@/components/common/button';
-import { Notice } from '@/components/common/feedback';
+import { ErrorNote } from '@/components/common/feedback';
 import { TextField } from '@/components/common/text-field';
 import { useToast } from '@/components/common/toast';
 import { spacing } from '@/constants/theme';
@@ -30,10 +30,7 @@ export default function ResetPasswordScreen() {
 
   if (auth.status !== 'signedIn') {
     return (
-      <AuthLayout
-        title="Ask for a new link"
-        subtitle="To choose a new password, open the link in a password reset email."
-      >
+      <AuthLayout title="Ask for a new link">
         <Button label="Send reset link" href="/forgot-password" replace />
       </AuthLayout>
     );
@@ -52,7 +49,7 @@ export default function ResetPasswordScreen() {
           error={form.errors.password}
           onSubmitEditing={form.submit}
         />
-        {form.formError && <Notice tone="error">{form.formError}</Notice>}
+        {form.formError && <ErrorNote>{form.formError}</ErrorNote>}
         <Button
           label="Save password"
           loading={form.submitting}

@@ -36,6 +36,16 @@ export function formatDate(key: DateKey, options: Intl.DateTimeFormatOptions): s
   return new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(toUtc(key));
 }
 
+/** "Fri, Jan 2", with the year when it isn't this one. */
+export function formatDay(key: DateKey, today: DateKey): string {
+  const sameYear = key.slice(0, 4) === today.slice(0, 4);
+  return formatDate(key, {
+    month: 'short',
+    day: 'numeric',
+    ...(sameYear ? { weekday: 'short' } : { year: 'numeric' }),
+  });
+}
+
 export function isDateKey(value: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) && addDays(value, 0) === value;
 }

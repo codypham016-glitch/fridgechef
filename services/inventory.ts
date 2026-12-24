@@ -35,6 +35,20 @@ export const INGREDIENT_PAGE_SIZE = 50;
 /** Postgres: text that cannot be read as the column's type. */
 const INVALID_ID = '22P02';
 
+export type KitchenOverview = Public['Functions']['get_kitchen_overview']['Returns'][number];
+
+/** Counts for the whole kitchen, however many pages its list has. */
+export async function fetchKitchenOverview(
+  today: DateKey,
+  attentionDays: number,
+): Promise<KitchenOverview> {
+  const { data, error } = await getSupabase()
+    .rpc('get_kitchen_overview', { p_today: today, p_attention_days: attentionDays })
+    .single();
+  if (error) throw error;
+  return data;
+}
+
 /** One page of what is in the kitchen, ordered by location, then name. */
 export async function fetchIngredients(
   filters: IngredientFilters,

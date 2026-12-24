@@ -3,15 +3,19 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 're
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, layout, spacing } from '@/constants/theme';
-import { useBreakpoint } from '@/hooks/use-breakpoint';
 
-import { AppText } from './app-text';
-
-/** Scrolling page with responsive gutters. `narrow` suits forms and reading. */
-export function Screen(props: { narrow?: boolean; children: ReactNode }) {
-  const breakpoint = useBreakpoint();
+/**
+ * A scrolling page. It sets margins and safe areas only: each screen chooses its own vertical
+ * rhythm, so that no two share a skeleton.
+ */
+export function Screen(props: {
+  /** Artwork that runs edge to edge, under the status bar. */
+  image?: ReactNode;
+  /** Two facing pages wide, for desktop. The pages fill the height and set their own margins. */
+  spread?: boolean;
+  children: ReactNode;
+}) {
   const insets = useSafeAreaInsets();
-  const gutter = { mobile: spacing.lg, tablet: spacing.xl, desktop: spacing.xxxl }[breakpoint];
   return (
     <KeyboardAvoidingView
       style={styles.page}
@@ -20,45 +24,35 @@ export function Screen(props: { narrow?: boolean; children: ReactNode }) {
       <ScrollView
         role="main"
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{
-          paddingHorizontal: gutter,
-          paddingTop:
-            insets.top + (breakpoint === 'mobile' ? spacing.xl : spacing.xxl + spacing.sm),
-          paddingBottom: insets.bottom + spacing.xxxl,
-        }}
+        contentContainerStyle={[
+          styles.scroll,
+          !props.spread && { paddingBottom: insets.bottom + spacing.xxxl },
+        ]}
       >
-        <View style={[styles.content, props.narrow && styles.narrow]}>{props.children}</View>
+        {props.image}
+        <View
+          style={[
+            styles.content,
+            props.spread
+              ? styles.spread
+              : { paddingTop: props.image ? spacing.xl : insets.top + spacing.lg },
+          ]}
+        >
+          {props.children}
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
-export function PageHeader(props: { title: string; subtitle?: string; children?: ReactNode }) {
-  const compact = useBreakpoint() === 'mobile';
-  return (
-    <View style={[styles.header, compact && styles.headerCompact]}>
-      <View style={[styles.headerText, compact && styles.headerTextCompact]}>
-        <AppText variant={compact ? 'displayCompact' : 'display'} headingLevel={1}>
-          {props.title}
-        </AppText>
-        {props.subtitle && <AppText color="inkMuted">{props.subtitle}</AppText>}
-      </View>
-      {props.children}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: colors.background },
+  page: { flex: 1, backgroundColor: colors.paper },
   content: {
     width: '100%',
-    maxWidth: layout.contentMaxWidth,
+    maxWidth: layout.page,
     marginHorizontal: 'auto',
-    gap: spacing.xl,
+    paddingHorizontal: spacing.lg,
   },
-  narrow: { maxWidth: layout.formMaxWidth },
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.xl },
-  headerCompact: { flexDirection: 'column', alignItems: 'stretch', gap: spacing.lg },
-  headerText: { flex: 1, gap: spacing.xs },
-  headerTextCompact: { flex: undefined },
+  scroll: { flexGrow: 1 },
+  spread: { flexGrow: 1, maxWidth: layout.spread },
 });

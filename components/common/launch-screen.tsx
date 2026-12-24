@@ -8,7 +8,7 @@ import { LogoMark } from './logo';
 export function LaunchScreen() {
   return (
     <View role="status" aria-label="Loading FridgeChef" style={styles.screen}>
-      <LogoMark size={88} color={colors.onForest} />
+      <LogoMark size={88} color={colors.forest} />
     </View>
   );
 }
@@ -18,6 +18,6 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.forest,
+    backgroundColor: colors.paper,
   },
 });

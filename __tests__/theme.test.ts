@@ -18,33 +18,24 @@ type Color = keyof typeof colors;
 
 describe('text contrast meets WCAG AA (4.5:1)', () => {
   it.each<[Color, Color]>([
-    ['ink', 'background'],
-    ['ink', 'surface'],
-    ['ink', 'sageStrong'],
-    ['ink', 'amber'],
-    ['inkMuted', 'background'],
-    ['inkMuted', 'surface'],
-    ['inkMuted', 'sageStrong'],
-    ['forest', 'background'],
-    ['forest', 'sageStrong'],
-    ['onForest', 'forest'],
-    ['onForest', 'forestHover'],
-    ['onForest', 'danger'],
-    ['onForestMuted', 'forest'],
-    ['onForestMuted', 'forestHover'],
-    ['forestDeep', 'sage'],
-    ['amberInk', 'background'],
-    ['amberInk', 'amberSoft'],
-    ['danger', 'surface'],
-    ['danger', 'background'],
-    ['danger', 'dangerSoft'],
+    ['ink', 'paper'],
+    ['ink', 'raised'],
+    ['ink', 'forestTint'],
+    ['inkSoft', 'paper'],
+    ['inkSoft', 'raised'],
+    ['forest', 'paper'],
+    ['paper', 'forest'],
+    ['paper', 'ink'],
+    ['paper', 'clay'],
+    ['clay', 'paper'],
+    ['clay', 'raised'],
   ])('%s on %s', (text, background) => {
     expect(contrast(colors[text], colors[background])).toBeGreaterThanOrEqual(4.5);
   });
 });
 
-it.each<Color>(['background', 'surface'])('control edges are visible on %s (3:1)', (background) => {
-  expect(contrast(colors.controlBorder, colors[background])).toBeGreaterThanOrEqual(3);
+it('input and chip edges are visible on paper (3:1)', () => {
+  expect(contrast(colors.inkSoft, colors.paper)).toBeGreaterThanOrEqual(3);
 });
 
 it('switches layout exactly at the breakpoints', () => {

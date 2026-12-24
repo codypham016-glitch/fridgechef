@@ -26,7 +26,7 @@ export function Stepper(props: {
           disabled={props.value <= props.min}
           onPress={() => props.onChange(props.value - 1)}
         />
-        <AppText variant="bodyStrong" style={styles.value} aria-live="polite">
+        <AppText variant="mono" color="ink" style={styles.value} aria-live="polite">
           {props.format(props.value)}
         </AppText>
         <IconButton
@@ -46,9 +46,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: radius.control,
-    borderWidth: 1.5,
-    borderColor: colors.controlBorder,
-    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.inkSoft,
   },
   value: { minWidth: 96, textAlign: 'center' },
 });

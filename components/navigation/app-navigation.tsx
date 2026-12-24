@@ -5,89 +5,68 @@ import { AppText } from '@/components/common/app-text';
 import { Logo, LogoMark } from '@/components/common/logo';
 import { Touchable } from '@/components/common/touchable';
 import { navigationItems, type NavigationItem } from '@/constants/navigation';
-import { colors, layout, radius, spacing } from '@/constants/theme';
+import { colors, layout, spacing } from '@/constants/theme';
 import type { Breakpoint } from '@/hooks/use-breakpoint';
+
+import { TabIcon } from './tab-icon';
 
 type AppNavigationProps = { breakpoint: Breakpoint; activeRoute: string | undefined };
 
-/** Primary navigation: a sidebar on desktop, an icon rail on tablet, bottom tabs on mobile. */
+/** Bottom tabs on phones, a narrow margin of tabs on tablets, a contents column on desktop. */
 export function AppNavigation({ breakpoint, activeRoute }: AppNavigationProps) {
   const insets = useSafeAreaInsets();
-
-  if (breakpoint === 'mobile') {
-    return (
-      <View
-        role="navigation"
-        aria-label="Main"
-        style={[styles.tabBar, { paddingBottom: Math.max(insets.bottom, spacing.xs) }]}
-      >
-        {navigationItems.map((item) => (
-          <TabItem key={item.name} item={item} active={item.name === activeRoute} />
-        ))}
-      </View>
-    );
-  }
-
+  const mobile = breakpoint === 'mobile';
   const desktop = breakpoint === 'desktop';
   return (
     <View
       role="navigation"
       aria-label="Main"
-      style={[
-        styles.side,
-        desktop ? styles.sidebar : styles.rail,
-        { paddingTop: insets.top + spacing.xl, paddingBottom: insets.bottom + spacing.lg },
-      ]}
+      style={
+        mobile
+          ? [styles.tabBar, { paddingBottom: insets.bottom }]
+          : [
+              styles.side,
+              { width: desktop ? layout.sidebar : layout.rail },
+              { paddingTop: insets.top + spacing.lg },
+            ]
+      }
     >
-      <View style={desktop ? styles.sidebarLogo : styles.railLogo}>
-        {desktop ? <Logo inverted /> : <LogoMark size={36} color={colors.onForest} />}
-      </View>
+      {!mobile && <View style={styles.logo}>{desktop ? <Logo /> : <LogoMark size={32} />}</View>}
       {navigationItems.map((item) => (
-        <SideItem
+        <NavigationLink
           key={item.name}
           item={item}
           active={item.name === activeRoute}
-          stacked={!desktop}
+          style={mobile ? styles.tab : desktop ? styles.sidebarItem : styles.railItem}
         />
       ))}
     </View>
   );
 }
 
-type ItemProps = { item: NavigationItem; active: boolean };
-
-function TabItem({ item, active }: ItemProps) {
-  const color = active ? 'forest' : 'inkMuted';
+function NavigationLink(props: {
+  item: NavigationItem;
+  active: boolean;
+  style: (typeof styles)['tab' | 'sidebarItem' | 'railItem'];
+}) {
+  const { item, active } = props;
   return (
     <Touchable
       href={item.href}
       accessibilityLabel={item.label}
       aria-current={active ? 'page' : undefined}
-      baseStyle={styles.tab}
+      baseStyle={props.style}
+      hoverStyle={styles.active}
+      pressedStyle={styles.active}
     >
-      <View style={[styles.tabIcon, active && styles.tabIconActive]}>
-        <item.icon size={22} strokeWidth={active ? 2.4 : 2} color={colors[color]} aria-hidden />
-      </View>
-      <AppText variant="tab" color={color} numberOfLines={1} maxFontSizeMultiplier={1.2}>
-        {item.shortLabel}
-      </AppText>
-    </Touchable>
-  );
-}
-
-function SideItem({ item, active, stacked }: ItemProps & { stacked: boolean }) {
-  const color = active ? 'forestDeep' : 'onForestMuted';
-  return (
-    <Touchable
-      href={item.href}
-      accessibilityLabel={item.label}
-      aria-current={active ? 'page' : undefined}
-      baseStyle={[stacked ? styles.railItem : styles.sidebarItem, active && styles.sideItemActive]}
-      hoverStyle={!active && styles.sideItemHover}
-    >
-      <item.icon size={21} strokeWidth={active ? 2.4 : 2} color={colors[color]} aria-hidden />
-      <AppText variant={stacked ? 'tab' : 'label'} color={color} numberOfLines={1}>
-        {stacked ? item.shortLabel : item.label}
+      <TabIcon name={item.icon} active={active} />
+      <AppText
+        variant="tab"
+        color={active ? 'forest' : 'inkSoft'}
+        numberOfLines={1}
+        maxFontSizeMultiplier={1.3}
+      >
+        {item.label}
       </AppText>
     </Touchable>
   );
@@ -96,36 +75,20 @@ function SideItem({ item, active, stacked }: ItemProps & { stacked: boolean }) {
 const styles = StyleSheet.create({
   tabBar: {
     flexDirection: 'row',
-    paddingTop: spacing.xs + 2,
-    paddingHorizontal: spacing.xs,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.paper,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.rule,
   },
-  tab: { flex: 1, minHeight: 52, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  tabIcon: { paddingHorizontal: spacing.md, paddingVertical: 3, borderRadius: radius.control },
-  tabIconActive: { backgroundColor: colors.sageStrong },
-
-  side: { backgroundColor: colors.forest, gap: spacing.xs },
-  sidebar: { width: layout.sidebar, paddingHorizontal: spacing.md },
-  rail: { width: layout.rail, paddingHorizontal: spacing.sm },
-  sidebarLogo: { paddingHorizontal: spacing.md, marginBottom: spacing.xl },
-  railLogo: { alignItems: 'center', marginBottom: spacing.lg },
+  tab: { flex: 1, minHeight: 60, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  side: { backgroundColor: colors.paper, borderRightWidth: 1, borderRightColor: colors.rule },
+  logo: { marginBottom: spacing.xl, paddingHorizontal: spacing.lg, alignSelf: 'flex-start' },
   sidebarItem: {
-    minHeight: 46,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.control,
+    minHeight: 52,
+    paddingHorizontal: spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
   },
-  railItem: {
-    minHeight: 60,
-    borderRadius: radius.control,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.xs,
-  },
-  sideItemActive: { backgroundColor: colors.sage },
-  sideItemHover: { backgroundColor: colors.forestHover },
+  railItem: { minHeight: 72, alignItems: 'center', justifyContent: 'center', gap: spacing.xs },
+  active: { opacity: 0.7 },
 });

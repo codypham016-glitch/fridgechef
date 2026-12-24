@@ -11,7 +11,8 @@ type Option<V extends string> = { value: V; label: string };
 
 type ChoiceChipsProps<V extends string> = {
   label: string;
-  hint?: string;
+  /** Leaves the label to screen readers when a heading above already says it. */
+  hideLabel?: boolean;
   options: readonly Option<V>[];
 } & (
   | { multiple?: false; value: V | null; onChange: (value: V) => void }
@@ -30,7 +31,11 @@ export function ChoiceChips<V extends string>(props: ChoiceChipsProps<V>) {
   }
 
   return (
-    <Field label={props.label} hint={props.hint} group={props.multiple ? 'group' : 'radiogroup'}>
+    <Field
+      label={props.label}
+      hideLabel={props.hideLabel}
+      group={props.multiple ? 'group' : 'radiogroup'}
+    >
       <View style={styles.row}>
         {props.options.map((option) => {
           const selected = props.multiple
@@ -44,14 +49,10 @@ export function ChoiceChips<V extends string>(props: ChoiceChipsProps<V>) {
               accessibilityLabel={option.label}
               onPress={() => toggle(option.value)}
               baseStyle={[styles.chip, selected && styles.selected]}
-              hoverStyle={selected ? styles.selectedHover : styles.hover}
+              hoverStyle={styles.hover}
             >
-              {selected && (
-                <Check size={16} strokeWidth={2.75} color={colors.onForest} aria-hidden />
-              )}
-              <AppText variant="label" color={selected ? 'onForest' : 'ink'}>
-                {option.label}
-              </AppText>
+              {selected && <Check size={16} color={colors.forest} aria-hidden />}
+              <AppText>{option.label}</AppText>
             </Touchable>
           );
         })}
@@ -64,16 +65,14 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: {
     minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: spacing.lg - 2,
-    borderRadius: radius.control,
-    borderWidth: 1.5,
-    borderColor: colors.controlBorder,
-    backgroundColor: colors.surface,
+    paddingHorizontal: spacing.md + 2,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.inkSoft,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: spacing.xs + 2,
   },
-  hover: { backgroundColor: colors.sage },
-  selected: { backgroundColor: colors.forest, borderColor: colors.forest },
-  selectedHover: { backgroundColor: colors.forestHover },
+  hover: { borderColor: colors.ink },
+  selected: { backgroundColor: colors.forestTint, borderColor: colors.forest },
 });

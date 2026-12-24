@@ -1,20 +1,17 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import Camera from 'lucide-react-native/icons/camera';
 import { useEffect, useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 
+import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
-import { EmptyState, Notice, Skeleton } from '@/components/common/feedback';
-import { Panel } from '@/components/common/panel';
-import { colors, isWeb, radius } from '@/constants/theme';
+import { colors, isWeb, spacing } from '@/constants/theme';
 import { normalizeBarcode, PRODUCT_BARCODE_TYPES } from '@/features/inventory/barcode';
 import { prepareBarcodeDecoder } from '@/services/barcode-decoder';
 
-const HEIGHT = 300;
 /** Fast enough to feel instant, without keeping a phone's processor busy. */
 const WEB_SCAN_INTERVAL_MS = 150;
 
-/** Live camera that reports the first product barcode it reads. */
+/** Fills its parent with the live camera and reports the first product barcode it reads. */
 export function BarcodeCamera({ onScan }: { onScan: (barcode: string) => void }) {
   const [permission, requestPermission] = useCameraPermissions();
   const [decoderReady, setDecoderReady] = useState(false);
@@ -43,40 +40,35 @@ export function BarcodeCamera({ onScan }: { onScan: (barcode: string) => void })
     onScan(barcode);
   }
 
-  if (failed) {
-    return (
-      <Notice tone="warning">The camera isn&apos;t available. Type the number instead.</Notice>
-    );
+  if (failed) return <Message>We can&apos;t reach a camera here.</Message>;
+  if (!permission || (permission.granted && !decoderReady)) {
+    return <View role="status" aria-label="Starting the camera" />;
   }
-  if (!permission || (permission.granted && !decoderReady)) return <Skeleton height={HEIGHT} />;
   if (!permission.granted) {
     const blocked = permission.status === 'denied';
+    const needsSettings = blocked && !isWeb && !permission.canAskAgain;
     return (
-      <Panel>
-        <EmptyState
-          icon={Camera}
-          title={blocked ? "We can't use the camera" : 'Scan with your camera'}
-          message={
-            blocked
-              ? `Allow camera access in your ${isWeb ? 'browser' : 'phone'} settings, or type the number below.`
-              : "It's only used to read the barcode. No picture is saved or sent."
-          }
-        >
-          {blocked && !isWeb && !permission.canAskAgain ? (
-            <Button
-              variant="secondary"
-              label="Open settings"
-              onPress={() => Linking.openSettings()}
-            />
+      <Message
+        action={
+          needsSettings ? (
+            <Button onDark label="Open settings" onPress={() => Linking.openSettings()} />
           ) : (
-            <Button label={blocked ? 'Try again' : 'Turn on camera'} onPress={turnOn} />
-          )}
-        </EmptyState>
-      </Panel>
+            <Button onDark label={blocked ? 'Try again' : 'Turn on camera'} onPress={turnOn} />
+          )
+        }
+      >
+        {blocked
+          ? `The camera is blocked. Allow it in your ${isWeb ? 'browser' : 'phone'} settings.`
+          : 'The camera only reads the barcode. No picture is saved or sent.'}
+      </Message>
     );
   }
   return (
-    <View role="img" aria-label="Camera view. Hold a barcode inside the frame." style={styles.box}>
+    <View
+      role="img"
+      aria-label="Camera view. Hold a barcode inside the frame."
+      style={[StyleSheet.absoluteFill, styles.center]}
+    >
       <CameraView
         facing="back"
         mute
@@ -93,20 +85,26 @@ export function BarcodeCamera({ onScan }: { onScan: (barcode: string) => void })
   );
 }
 
+function Message(props: { children: React.ReactNode; action?: React.ReactNode }) {
+  return (
+    <View style={[StyleSheet.absoluteFill, styles.center, styles.message]}>
+      <AppText color="paper" role="status" style={styles.text}>
+        {props.children}
+      </AppText>
+      {props.action}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  box: {
-    height: HEIGHT,
-    borderRadius: radius.panel,
-    overflow: 'hidden',
-    backgroundColor: colors.forestDeep,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  center: { alignItems: 'center', justifyContent: 'center' },
+  message: { gap: spacing.lg, paddingHorizontal: spacing.xl },
+  text: { maxWidth: 300, textAlign: 'center' },
   frame: {
     width: '76%',
-    height: 140,
-    borderRadius: radius.control,
-    borderWidth: 3,
-    borderColor: colors.amber,
+    maxWidth: 420,
+    height: 160,
+    borderWidth: 2,
+    borderColor: colors.paper,
   },
 });

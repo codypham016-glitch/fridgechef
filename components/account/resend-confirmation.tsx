@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
-import { Notice } from '@/components/common/feedback';
+import { ErrorNote } from '@/components/common/feedback';
 import { spacing } from '@/constants/theme';
 import { authErrorMessage } from '@/features/auth/errors';
 import { resendConfirmation } from '@/services/auth';
@@ -25,10 +26,9 @@ export function ResendConfirmation({ email }: { email: string }) {
 
   return (
     <View style={{ gap: spacing.md }}>
-      {state === 'sent' && <Notice tone="success">{`We sent another link to ${email}.`}</Notice>}
-      {error && <Notice tone="error">{error}</Notice>}
+      {state === 'sent' && <AppText role="status">{`We sent another link to ${email}.`}</AppText>}
+      {error && <ErrorNote>{error}</ErrorNote>}
       <Button
-        variant="secondary"
         label="Send the link again"
         loading={state === 'sending'}
         loadingLabel="Sending"

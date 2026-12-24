@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import {
@@ -6,10 +5,11 @@ import {
   RestrictionFields,
   TasteFields,
 } from '@/components/account/preference-fields';
+import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
-import { Notice } from '@/components/common/feedback';
-import { Panel } from '@/components/common/panel';
-import { PageHeader, Screen } from '@/components/common/screen';
+import { ErrorNote } from '@/components/common/feedback';
+import { Section } from '@/components/common/ledger';
+import { Screen } from '@/components/common/screen';
 import { useToast } from '@/components/common/toast';
 import { spacing } from '@/constants/theme';
 import { useAccount, useSaveAccount } from '@/features/auth/use-account';
@@ -18,16 +18,16 @@ import {
   toAccountChanges,
   toPreferencesValues,
 } from '@/features/preferences/preferences-form';
+import { useClose } from '@/hooks/use-close';
 import { useForm } from '@/hooks/use-form';
 import { requestErrorMessage } from '@/utils/errors';
 
 export default function PreferencesScreen() {
-  const router = useRouter();
   const toast = useToast();
   const account = useAccount();
   const save = useSaveAccount();
 
-  const close = () => (router.canGoBack() ? router.back() : router.replace('/profile'));
+  const close = useClose('/you');
 
   const form = useForm({
     schema: preferencesSchema,
@@ -41,33 +41,43 @@ export default function PreferencesScreen() {
   });
 
   return (
-    <Screen narrow>
-      <PageHeader title="Preferences" />
-      <Panel title="You">
-        <HouseholdFields {...form} />
-      </Panel>
-      <Panel title="Allergies and diet">
-        <RestrictionFields {...form} />
-      </Panel>
-      <Panel title="Taste and time">
-        <TasteFields {...form} />
-      </Panel>
-      {form.formError && <Notice tone="error">{form.formError}</Notice>}
-      <View style={styles.actions}>
-        <Button variant="secondary" label="Cancel" disabled={form.submitting} onPress={close} />
-        <Button
-          label="Save preferences"
-          loading={form.submitting}
-          loadingLabel="Saving"
-          onPress={form.submit}
-          style={styles.save}
-        />
+    <Screen>
+      <AppText variant="title" headingLevel={1}>
+        Preferences
+      </AppText>
+      <Section title="Your household" space="lg">
+        <View style={styles.fields}>
+          <HouseholdFields {...form} />
+        </View>
+      </Section>
+      <Section title="Allergies and diet">
+        <View style={styles.fields}>
+          <RestrictionFields {...form} />
+        </View>
+      </Section>
+      <Section title="Taste and time">
+        <View style={styles.fields}>
+          <TasteFields {...form} />
+        </View>
+      </Section>
+      <View style={styles.finish}>
+        {form.formError && <ErrorNote>{form.formError}</ErrorNote>}
+        <View style={styles.actions}>
+          <Button
+            label="Save preferences"
+            loading={form.submitting}
+            loadingLabel="Saving"
+            onPress={form.submit}
+          />
+          <Button variant="text" label="Cancel" disabled={form.submitting} onPress={close} />
+        </View>
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  actions: { flexDirection: 'row', gap: spacing.md },
-  save: { flex: 1 },
+  fields: { gap: spacing.xl },
+  finish: { marginTop: spacing.xxl, gap: spacing.lg },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg },
 });

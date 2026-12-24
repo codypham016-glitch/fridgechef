@@ -5,8 +5,7 @@ import { AuthLayout } from '@/components/account/auth-layout';
 import { ResendConfirmation } from '@/components/account/resend-confirmation';
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
-import { Notice } from '@/components/common/feedback';
-import { TextLink } from '@/components/common/panel';
+import { ErrorNote } from '@/components/common/feedback';
 import { TextField } from '@/components/common/text-field';
 import { spacing } from '@/constants/theme';
 import { authErrorMessage } from '@/features/auth/errors';
@@ -28,18 +27,16 @@ export default function SignUpScreen() {
 
   if (sentTo) {
     return (
-      <AuthLayout
-        title="Check your email"
-        subtitle={`We sent a link to ${sentTo}. Open it to finish creating your account.`}
-      >
+      <AuthLayout title="Check your email">
+        <AppText>{`Open the link we sent to ${sentTo} to finish creating your account.`}</AppText>
         <ResendConfirmation email={sentTo} />
-        <Button variant="quiet" label="Back to sign in" href="/login" replace />
+        <Button variant="text" label="Back to sign in" href="/login" replace />
       </AuthLayout>
     );
   }
 
   return (
-    <AuthLayout title="Create your account" subtitle="Start using what you already have.">
+    <AuthLayout title="Create your account">
       <View style={styles.fields}>
         <TextField
           label="Your name"
@@ -69,7 +66,7 @@ export default function SignUpScreen() {
           error={form.errors.password}
           onSubmitEditing={form.submit}
         />
-        {form.formError && <Notice tone="error">{form.formError}</Notice>}
+        {form.formError && <ErrorNote>{form.formError}</ErrorNote>}
         <Button
           label="Create account"
           loading={form.submitting}
@@ -78,8 +75,8 @@ export default function SignUpScreen() {
         />
       </View>
       <View style={styles.switch}>
-        <AppText color="inkMuted">Already have an account?</AppText>
-        <TextLink label="Sign in" href="/login" replace />
+        <AppText>Already have an account?</AppText>
+        <Button variant="text" label="Sign in" href="/login" replace />
       </View>
     </AuthLayout>
   );
@@ -87,5 +84,5 @@ export default function SignUpScreen() {
 
 const styles = StyleSheet.create({
   fields: { gap: spacing.lg },
-  switch: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.md },
+  switch: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: spacing.md },
 });

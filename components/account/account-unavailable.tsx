@@ -14,7 +14,7 @@ export function AccountUnavailable() {
         onRetry={() => account.refetch()}
         retrying={account.isFetching}
       />
-      <Button variant="quiet" label="Sign out" onPress={signOut} />
+      <Button variant="text" label="Sign out" onPress={signOut} />
     </AuthLayout>
   );
 }

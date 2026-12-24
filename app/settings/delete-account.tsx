@@ -1,20 +1,19 @@
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
-import { Notice } from '@/components/common/feedback';
-import { Panel } from '@/components/common/panel';
-import { PageHeader, Screen } from '@/components/common/screen';
+import { ErrorNote } from '@/components/common/feedback';
+import { Screen } from '@/components/common/screen';
 import { TextField } from '@/components/common/text-field';
 import { spacing } from '@/constants/theme';
 import { useAccount } from '@/features/auth/use-account';
+import { useClose } from '@/hooks/use-close';
 import { deleteAccount } from '@/services/auth';
 import { requestErrorMessage } from '@/utils/errors';
 
 export default function DeleteAccountScreen() {
-  const router = useRouter();
+  const close = useClose('/you');
   const { email } = useAccount();
   const [typed, setTyped] = useState('');
   const [deleting, setDeleting] = useState(false);
@@ -34,9 +33,11 @@ export default function DeleteAccountScreen() {
   }
 
   return (
-    <Screen narrow>
-      <PageHeader title="Delete account" />
-      <Panel>
+    <Screen>
+      <AppText variant="title" headingLevel={1}>
+        Delete account
+      </AppText>
+      <View style={styles.content}>
         <AppText>
           This permanently deletes your profile, ingredients, recipes, meal plans, shopping lists
           and photos. We can&apos;t bring them back.
@@ -50,14 +51,9 @@ export default function DeleteAccountScreen() {
           value={typed}
           onChangeText={setTyped}
         />
-        {error && <Notice tone="error">{error}</Notice>}
+        {error && <ErrorNote>{error}</ErrorNote>}
         <View style={styles.actions}>
-          <Button
-            variant="secondary"
-            label="Keep account"
-            disabled={deleting}
-            onPress={() => (router.canGoBack() ? router.back() : router.replace('/profile'))}
-          />
+          <Button variant="secondary" label="Keep account" disabled={deleting} onPress={close} />
           <Button
             variant="danger"
             label="Delete account"
@@ -67,11 +63,12 @@ export default function DeleteAccountScreen() {
             onPress={handleDelete}
           />
         </View>
-      </Panel>
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  content: { marginTop: spacing.lg, gap: spacing.xl },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
 });

@@ -3,6 +3,7 @@
 Everything in your kitchen, working together. One React Native + Expo codebase for web, iOS and
 Android, with Supabase behind it.
 
+- [docs/DESIGN.md](docs/DESIGN.md): how it looks and reads. Read it before changing a screen
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the code is organized, and why
 - [docs/ROADMAP.md](docs/ROADMAP.md): what works today and what comes next
 
@@ -148,7 +149,7 @@ Vercel deployment, scan something in Safari to confirm the file is there.
 4. Build with the `production` profile and test on real devices through TestFlight and Google Play
    internal testing.
 5. Complete the store listing, privacy policy and data-safety forms. Account deletion, which both
-   stores require, is in **Profile > Delete account**.
+   stores require, is in **You > Delete account**.
 6. Submit. The app is published only once store review is complete.
 
 ## Accounts you need

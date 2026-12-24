@@ -8,11 +8,11 @@ import {
 } from '@/components/account/preference-fields';
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
-import { Notice } from '@/components/common/feedback';
+import { ErrorNote } from '@/components/common/feedback';
 import { Logo } from '@/components/common/logo';
-import { PageHeader, Screen } from '@/components/common/screen';
+import { Screen } from '@/components/common/screen';
 import { useToast } from '@/components/common/toast';
-import { colors, spacing } from '@/constants/theme';
+import { spacing } from '@/constants/theme';
 import { useAccount, useSaveAccount } from '@/features/auth/use-account';
 import {
   preferencesSchema,
@@ -26,19 +26,20 @@ import { requestErrorMessage } from '@/utils/errors';
 const steps = [
   {
     title: 'Who are you cooking for?',
-    subtitle: 'Recipes will use this for serving sizes and level of detail.',
+    subtitle: null,
     Fields: HouseholdFields,
     fields: ['fullName', 'householdSize', 'experience'],
   },
   {
     title: "Anything you can't eat?",
-    subtitle: 'We treat these as firm limits. Leave them blank if none apply.',
+    // The one subtitle in the app: people should know these are limits, not tastes.
+    subtitle: 'These are firm limits for every recipe idea. Leave them blank if none apply.',
     Fields: RestrictionFields,
     fields: ['allergies', 'diets'],
   },
   {
     title: 'What do you like?',
-    subtitle: 'All optional. You can change any of this later in your profile.',
+    subtitle: null,
     Fields: TasteFields,
     fields: ['foods', 'cuisines', 'dislikes', 'cookingMinutes', 'weeklyBudget'],
   },
@@ -77,50 +78,43 @@ export default function OnboardingScreen() {
   }
 
   return (
-    <Screen narrow key={stepIndex}>
-      <Logo />
-      <View style={styles.progress}>
-        <View style={styles.track} aria-hidden>
-          {steps.map((item, index) => (
-            <View
-              key={item.title}
-              style={[styles.segment, index <= stepIndex && styles.segmentDone]}
-            />
-          ))}
-        </View>
-        <AppText variant="caption" color="inkMuted">
-          {`Step ${stepIndex + 1} of ${steps.length}`}
-        </AppText>
+    <Screen key={stepIndex}>
+      <View style={styles.top}>
+        <Logo />
+        <AppText variant="mono">{`${stepIndex + 1} of ${steps.length}`}</AppText>
       </View>
-      <PageHeader title={step.title} subtitle={step.subtitle} />
-      <step.Fields values={form.values} errors={form.errors} set={form.set} />
-      {form.formError && <Notice tone="error">{form.formError}</Notice>}
+      <AppText variant="title" headingLevel={1} style={styles.title}>
+        {step.title}
+      </AppText>
+      {step.subtitle && <AppText style={styles.subtitle}>{step.subtitle}</AppText>}
+      <View style={styles.fields}>
+        <step.Fields values={form.values} errors={form.errors} set={form.set} />
+      </View>
+      {form.formError && <ErrorNote>{form.formError}</ErrorNote>}
       <View style={styles.actions}>
-        {stepIndex > 0 && (
-          <Button
-            variant="secondary"
-            label="Back"
-            disabled={form.submitting}
-            onPress={() => setStepIndex(stepIndex - 1)}
-          />
-        )}
         <Button
           label={last ? 'Finish setup' : 'Continue'}
           loading={form.submitting}
           loadingLabel="Saving"
           onPress={goNext}
-          style={styles.next}
         />
+        {stepIndex > 0 && (
+          <Button
+            variant="text"
+            label="Back"
+            disabled={form.submitting}
+            onPress={() => setStepIndex(stepIndex - 1)}
+          />
+        )}
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  progress: { gap: spacing.sm },
-  track: { flexDirection: 'row', gap: spacing.sm },
-  segment: { flex: 1, height: 6, borderRadius: 2, backgroundColor: colors.sageStrong },
-  segmentDone: { backgroundColor: colors.forest },
-  actions: { flexDirection: 'row', gap: spacing.md },
-  next: { flex: 1 },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  title: { marginTop: spacing.xxl },
+  subtitle: { marginTop: spacing.sm },
+  fields: { marginTop: spacing.xl, marginBottom: spacing.xxl, gap: spacing.xl },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg },
 });

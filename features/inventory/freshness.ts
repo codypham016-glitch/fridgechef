@@ -1,7 +1,8 @@
-import { addDays, daysBetween, formatDate, type DateKey } from '@/utils/dates';
+import { addDays, daysBetween, formatDate, formatDay, type DateKey } from '@/utils/dates';
+import { pluralize } from '@/utils/text';
 
-/** Ingredients dated within this many days need attention, everywhere in the app. */
-export const ATTENTION_DAYS = 5;
+/** Today and the six days after it: what the app means by "this week". */
+export const ATTENTION_DAYS = 6;
 const APPROACHING_DAYS = 2;
 
 export type FreshnessStatus = 'past' | 'approaching' | 'use_soon' | 'fresh';
@@ -18,42 +19,45 @@ export function freshnessStatus(expirationDate: DateKey, today: DateKey): Freshn
   return 'fresh';
 }
 
+/** Small print for a recorded date: "use by Fri", "12 days left". */
 export function describeDate(expirationDate: DateKey, today: DateKey): string {
   const days = daysBetween(today, expirationDate);
-  if (days === 0) return 'Dated today';
-  if (days === 1) return 'Dated tomorrow';
-  if (days === -1) return 'Dated yesterday';
-  if (days < 0) return `Dated ${-days} days ago`;
-  if (days <= ATTENTION_DAYS) return `${days} days left`;
-  return formatDate(expirationDate, { month: 'short', day: 'numeric', year: 'numeric' });
+  if (days === -1) return 'dated yesterday';
+  if (days < 0) return `dated ${-days} days ago`;
+  if (days === 0) return 'use today';
+  if (days === 1) return 'use by tomorrow';
+  if (days <= ATTENTION_DAYS) return `use by ${formatDate(expirationDate, { weekday: 'short' })}`;
+  if (days <= 30) return `${days} days left`;
+  return `use by ${formatDay(expirationDate, today)}`;
 }
 
-export type ShelfSectionKey = 'past' | 'today' | 'tomorrow' | 'soon' | 'later';
-
-export type ShelfSection<T> = { key: ShelfSectionKey; label: string; items: T[] };
-
-const sections: readonly { key: ShelfSectionKey; label: string; lastDay: number }[] = [
-  { key: 'past', label: 'Past date', lastDay: -1 },
-  { key: 'today', label: 'Today', lastDay: 0 },
-  { key: 'tomorrow', label: 'Tomorrow', lastDay: 1 },
-  { key: 'soon', label: '2–3 days', lastDay: 3 },
-  { key: 'later', label: '4–5 days', lastDay: ATTENTION_DAYS },
-];
-
-/** Last date that belongs on the "Use first" shelf. */
+/** Last date that counts as this week. */
 export const shelfEnd = (today: DateKey) => addDays(today, ATTENTION_DAYS);
 
-/** Sorts ingredients onto the "Use first" shelf. Every section is returned, even if empty. */
-export function arrangeShelf<T extends { expiration_date: DateKey | null }>(
+/** Parts what to use this week from what is already past its date. */
+export function splitShelf<T extends { expiration_date: DateKey | null }>(
   ingredients: readonly T[],
   today: DateKey,
-): ShelfSection<T>[] {
-  const shelf = sections.map(({ key, label }): ShelfSection<T> => ({ key, label, items: [] }));
-  for (const ingredient of ingredients) {
-    if (!ingredient.expiration_date) continue;
-    const days = daysBetween(today, ingredient.expiration_date);
-    const index = sections.findIndex((section) => days <= section.lastDay);
-    shelf[index]?.items.push(ingredient);
-  }
-  return shelf;
+) {
+  const isPast = (item: T) => item.expiration_date !== null && item.expiration_date < today;
+  return {
+    soon: ingredients.filter((item) => !isPast(item)),
+    past: ingredients.filter(isPast),
+  };
+}
+
+/** "6 things in, 2 to use this week." Zeros are left out. */
+export function summarizeKitchen(
+  overview: { tracked_ingredients: number; needs_attention: number },
+  pastCount: number,
+): string {
+  const soonCount = overview.needs_attention - pastCount;
+  return [
+    `${pluralize(overview.tracked_ingredients, 'thing')} in`,
+    soonCount > 0 && `${soonCount} to use this week`,
+    pastCount > 0 && `${pastCount} past ${pastCount === 1 ? 'its' : 'their'} date`,
+  ]
+    .filter(Boolean)
+    .join(', ')
+    .concat('.');
 }

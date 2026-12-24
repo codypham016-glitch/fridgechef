@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 
 import { AuthLayout } from '@/components/account/auth-layout';
+import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { LaunchScreen } from '@/components/common/launch-screen';
 import { openEmailLink, parseEmailLink } from '@/services/auth';
@@ -26,10 +27,11 @@ export default function AuthCallbackScreen() {
 
   if (!failed) return <LaunchScreen />;
   return (
-    <AuthLayout
-      title="This link didn't work"
-      subtitle="It may have expired or already been used. If you were confirming your email, try signing in: it may already be confirmed."
-    >
+    <AuthLayout title="This link didn't work">
+      <AppText>
+        It may have expired or been used already. If you were confirming your email, try signing in
+        first.
+      </AppText>
       <Button label="Go to sign in" href="/login" replace />
       <Button
         variant="secondary"

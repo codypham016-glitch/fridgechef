@@ -4,7 +4,7 @@ import { createContext, use, useCallback, useEffect, useState, type ReactNode } 
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, isWeb, MIN_TOUCH_TARGET, radius, shadows, spacing } from '@/constants/theme';
+import { colors, isWeb, MIN_TOUCH_TARGET, radius, spacing, toastShadow } from '@/constants/theme';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 
 import { AppText } from './app-text';
@@ -55,13 +55,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         pointerEvents="box-none"
         style={[
           styles.region,
-          { bottom: insets.bottom + (mobile ? TAB_BAR_CLEARANCE : spacing.xl) },
+          { bottom: insets.bottom + (mobile ? TAB_BAR_CLEARANCE : spacing.lg) },
         ]}
       >
         {toast && (
           <View key={toast.id} style={styles.toast}>
-            <Icon size={20} color={colors.onForestMuted} aria-hidden />
-            <AppText variant="label" color="onForest" style={styles.message}>
+            <Icon size={20} color={colors.paper} aria-hidden />
+            <AppText variant="strong" color="paper" style={styles.message}>
               {toast.message}
             </AppText>
             {action && (
@@ -76,7 +76,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 hoverStyle={styles.actionHover}
                 pressedStyle={styles.actionHover}
               >
-                <AppText variant="label" color="onForest" style={styles.actionText}>
+                <AppText variant="strong" color="paper" style={styles.actionText}>
                   {action.label}
                 </AppText>
               </Touchable>
@@ -104,8 +104,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.lg,
     borderRadius: radius.control,
-    backgroundColor: colors.forestDeep,
-    ...shadows.toast,
+    backgroundColor: colors.ink,
+    ...toastShadow,
   },
   message: { flexShrink: 1 },
   action: {
@@ -114,8 +114,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     marginVertical: -spacing.sm,
     marginRight: -spacing.sm,
-    borderRadius: radius.small,
   },
-  actionHover: { backgroundColor: colors.forestHover },
+  actionHover: { opacity: 0.7 },
   actionText: { textDecorationLine: 'underline' },
 });

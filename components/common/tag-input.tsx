@@ -53,10 +53,10 @@ export function TagInput(props: {
               accessibilityLabel={`Remove ${tag}`}
               onPress={() => props.onChange(props.value.filter((value) => value !== tag))}
               baseStyle={styles.tag}
-              hoverStyle={styles.tagHover}
+              hoverStyle={styles.tagActive}
             >
-              <AppText variant="label">{tag}</AppText>
-              <X size={16} color={colors.inkMuted} aria-hidden />
+              <AppText>{tag}</AppText>
+              <X size={16} color={colors.ink} aria-hidden />
             </Touchable>
           ))}
         </View>
@@ -72,12 +72,14 @@ const styles = StyleSheet.create({
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tag: {
     minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.control,
-    backgroundColor: colors.sage,
+    paddingHorizontal: spacing.md + 2,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.forest,
+    backgroundColor: colors.forestTint,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  tagHover: { backgroundColor: colors.sageStrong },
+  tagActive: { opacity: 0.7 },
 });

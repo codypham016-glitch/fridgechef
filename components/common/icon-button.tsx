@@ -19,8 +19,8 @@ export function IconButton(props: {
       onPress={props.onPress}
       disabled={props.disabled}
       baseStyle={[styles.base, props.disabled && styles.disabled]}
-      hoverStyle={styles.hover}
-      pressedStyle={styles.hover}
+      hoverStyle={styles.active}
+      pressedStyle={styles.active}
     >
       <Icon size={22} color={colors.ink} aria-hidden />
     </Touchable>
@@ -35,6 +35,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  hover: { backgroundColor: colors.sage },
+  active: { opacity: 0.6 },
   disabled: { opacity: 0.4 },
 });

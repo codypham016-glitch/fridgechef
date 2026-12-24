@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { AuthLayout } from '@/components/account/auth-layout';
+import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
-import { Notice } from '@/components/common/feedback';
+import { ErrorNote } from '@/components/common/feedback';
 import { TextField } from '@/components/common/text-field';
 import { spacing } from '@/constants/theme';
 import { authErrorMessage } from '@/features/auth/errors';
@@ -24,10 +25,7 @@ export default function ForgotPasswordScreen() {
   });
 
   return (
-    <AuthLayout
-      title="Reset your password"
-      subtitle="Enter your email and we'll send you a link to choose a new one."
-    >
+    <AuthLayout title="Reset your password">
       <View style={{ gap: spacing.lg }}>
         <TextField
           label="Email"
@@ -39,10 +37,12 @@ export default function ForgotPasswordScreen() {
           error={form.errors.email}
           onSubmitEditing={form.submit}
         />
-        {form.formError && <Notice tone="error">{form.formError}</Notice>}
+        {form.formError && <ErrorNote>{form.formError}</ErrorNote>}
         {/* Worded so it never reveals whether an account exists. */}
         {sentTo && !form.formError && (
-          <Notice tone="success">{`If ${sentTo} has an account, a reset link is on its way.`}</Notice>
+          <AppText role="status">
+            {`If ${sentTo} has an account, a reset link is on its way.`}
+          </AppText>
         )}
         <Button
           label="Send reset link"
@@ -50,7 +50,7 @@ export default function ForgotPasswordScreen() {
           loadingLabel="Sending"
           onPress={form.submit}
         />
-        <Button variant="quiet" label="Back to sign in" href="/login" replace />
+        <Button variant="text" label="Back to sign in" href="/login" replace />
       </View>
     </AuthLayout>
   );

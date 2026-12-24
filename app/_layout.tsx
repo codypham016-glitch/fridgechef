@@ -21,10 +21,10 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
-    BricolageGrotesque_600SemiBold: require('@/assets/fonts/BricolageGrotesque_600SemiBold.ttf'),
-    BricolageGrotesque_700Bold: require('@/assets/fonts/BricolageGrotesque_700Bold.ttf'),
+    DMMono_400Regular: require('@/assets/fonts/DMMono_400Regular.ttf'),
     Figtree_400Regular: require('@/assets/fonts/Figtree_400Regular.ttf'),
     Figtree_600SemiBold: require('@/assets/fonts/Figtree_600SemiBold.ttf'),
+    Fraunces_Display: require('@/assets/fonts/Fraunces_Display.ttf'),
   });
   // A missing font should not keep anyone out of their kitchen.
   const fontsReady = fontsLoaded || fontError !== null;
@@ -58,7 +58,7 @@ function RootNavigator() {
     if (started) SplashScreen.hideAsync();
   }, [started]);
 
-  // Wait before the first render, or a refresh on /kitchen would redirect to sign in.
+  // Wait before the first render, or a refresh on /cook would redirect to sign in.
   if (!started) return <LaunchScreen />;
   if (status === 'unavailable') return <AccountUnavailable />;
 
@@ -71,7 +71,7 @@ function RootNavigator() {
   return (
     <>
       <Stack
-        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.paper } }}
       >
         <Stack.Protected guard={home === '(tabs)'} redirectTo={home}>
           <Stack.Screen name="(tabs)" />
@@ -81,7 +81,7 @@ function RootNavigator() {
           />
           <Stack.Screen
             name="ingredients/scan"
-            options={{ presentation: 'modal', title: 'Scan barcode' }}
+            options={{ presentation: 'fullScreenModal', title: 'Scan barcode' }}
           />
           <Stack.Screen
             name="ingredients/[id]"

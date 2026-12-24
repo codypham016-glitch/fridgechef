@@ -5,8 +5,7 @@ import { AuthLayout } from '@/components/account/auth-layout';
 import { ResendConfirmation } from '@/components/account/resend-confirmation';
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
-import { Notice } from '@/components/common/feedback';
-import { TextLink } from '@/components/common/panel';
+import { ErrorNote } from '@/components/common/feedback';
 import { TextField } from '@/components/common/text-field';
 import { spacing } from '@/constants/theme';
 import { authErrorMessage, isUnconfirmedEmail } from '@/features/auth/errors';
@@ -32,7 +31,7 @@ export default function LoginScreen() {
   });
 
   return (
-    <AuthLayout title="Welcome back" subtitle="Sign in to see what's in your kitchen.">
+    <AuthLayout title="Welcome back">
       <View style={styles.fields}>
         <TextField
           label="Email"
@@ -53,7 +52,7 @@ export default function LoginScreen() {
           error={form.errors.password}
           onSubmitEditing={form.submit}
         />
-        {form.formError && <Notice tone="error">{form.formError}</Notice>}
+        {form.formError && <ErrorNote>{form.formError}</ErrorNote>}
         {unconfirmedEmail && <ResendConfirmation email={unconfirmedEmail} />}
         <Button
           label="Sign in"
@@ -61,13 +60,11 @@ export default function LoginScreen() {
           loadingLabel="Signing in"
           onPress={form.submit}
         />
-        <View style={styles.center}>
-          <TextLink label="Forgot password?" href="/forgot-password" />
-        </View>
+        <Button variant="text" label="Forgot password?" href="/forgot-password" />
       </View>
       <View style={styles.switch}>
-        <AppText color="inkMuted">New to FridgeChef?</AppText>
-        <TextLink label="Create account" href="/signup" replace />
+        <AppText>New to FridgeChef?</AppText>
+        <Button variant="text" label="Create account" href="/signup" replace />
       </View>
     </AuthLayout>
   );
@@ -75,6 +72,5 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   fields: { gap: spacing.lg },
-  center: { alignItems: 'center' },
-  switch: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.md },
+  switch: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: spacing.md },
 });

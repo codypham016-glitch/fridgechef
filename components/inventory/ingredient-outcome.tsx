@@ -1,13 +1,10 @@
-import CircleCheck from 'lucide-react-native/icons/circle-check';
-import Trash2 from 'lucide-react-native/icons/trash-2';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ChoiceChips } from '@/components/common/choice-chips';
-import { Notice } from '@/components/common/feedback';
-import { Panel } from '@/components/common/panel';
+import { ErrorNote } from '@/components/common/feedback';
 import { useToast } from '@/components/common/toast';
 import { spacing } from '@/constants/theme';
 import { wasteReasonOptions } from '@/features/inventory/options';
@@ -85,11 +82,10 @@ export function IngredientOutcome(props: { ingredient: Ingredient; onDone: () =>
     );
 
   return (
-    <Panel>
+    <View style={styles.container}>
       {confirming === null && (
         <View style={styles.actions}>
           <Button
-            icon={CircleCheck}
             label="Used it up"
             loading={setUsed.isPending}
             loadingLabel="Saving"
@@ -97,13 +93,12 @@ export function IngredientOutcome(props: { ingredient: Ingredient; onDone: () =>
           />
           <Button
             variant="secondary"
-            icon={Trash2}
             label="Threw it away"
             disabled={busy}
             onPress={() => ask('discard')}
           />
           <Button
-            variant="quiet"
+            variant="text"
             label="Added by mistake"
             disabled={busy}
             onPress={() => ask('remove')}
@@ -114,7 +109,6 @@ export function IngredientOutcome(props: { ingredient: Ingredient; onDone: () =>
         <>
           <ChoiceChips
             label="Why did you throw it away?"
-            hint="This helps you see what goes to waste. It also takes the food off your list."
             options={wasteReasonOptions}
             value={reason}
             onChange={setReason}
@@ -128,7 +122,7 @@ export function IngredientOutcome(props: { ingredient: Ingredient; onDone: () =>
               loadingLabel="Saving"
               onPress={() => reason && throwAway(reason)}
             />
-            <Button variant="quiet" label="Go back" disabled={busy} onPress={() => ask(null)} />
+            <Button variant="text" label="Go back" disabled={busy} onPress={() => ask(null)} />
           </View>
         </>
       )}
@@ -146,15 +140,16 @@ export function IngredientOutcome(props: { ingredient: Ingredient; onDone: () =>
               loadingLabel="Removing"
               onPress={removeForGood}
             />
-            <Button variant="quiet" label="Go back" disabled={busy} onPress={() => ask(null)} />
+            <Button variant="text" label="Go back" disabled={busy} onPress={() => ask(null)} />
           </View>
         </>
       )}
-      {error && <Notice tone="error">{error}</Notice>}
-    </Panel>
+      {error && <ErrorNote>{error}</ErrorNote>}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  container: { gap: spacing.lg },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg, rowGap: spacing.md },
 });

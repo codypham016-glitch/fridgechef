@@ -15,8 +15,8 @@ Supabase directly.
 ## Decisions
 
 **One app, three layouts.** `useBreakpoint` gives `mobile` (under 768px), `tablet` or `desktop`
-(1100px and up). `constants/navigation.ts` lists the six sections once, and `AppNavigation` renders
-them as bottom tabs, an icon rail or a sidebar.
+(1100px and up). `constants/navigation.ts` lists the four sections once, and `AppNavigation`
+renders them as bottom tabs, an icon rail or a sidebar.
 
 **Route guards.** `useAccountStatus` reduces session and profile to one status, and
 `app/_layout.tsx` maps it to the part of the app that is open: sign-in, onboarding, or the main
@@ -43,7 +43,7 @@ ingredient is present in at least the required amount and the same unit.
 Never add wording that suggests food is safe or unsafe because of a date.
 
 **React Query owns retries,** so retries in the Supabase client are off. Everything derived from
-inventory is cached under `kitchenKey`; invalidating it refreshes the list, shelf and overview.
+inventory is cached under `kitchenKey`; invalidating it refreshes the list, "Use first" and the counts.
 
 **Secrets live only in Edge Functions.** Each function verifies its caller with `requireUser` before
 using the service role.
@@ -59,15 +59,22 @@ using the service role.
 
 ## Design system
 
-Tokens are in `constants/theme.ts`; components never use raw colours. Text pairs are tested for WCAG
-AA contrast. Headings use Bricolage Grotesque, everything else Figtree (both open source and
-bundled).
+[DESIGN.md](DESIGN.md) decides how everything looks and reads. This is how the code carries it out:
 
-The signature element is the **"Use first" shelf** on Home: food stands on a shelf in date order with
-shelf-edge tags for the day. Keep other decoration quiet so it stays the thing people remember.
-
-Amber means "needs attention" and red means "past its recorded date" or a destructive action. Colour
-is never the only signal.
+- Tokens are in `constants/theme.ts`, and components never use raw colors. Text pairs are tested for
+  WCAG AA contrast.
+- `components/common/ledger.tsx` has the page's structure: `Section`, `LedgerList`, `LedgerRow` and
+  `BlankLines`. `Screen` only sets margins, so each screen keeps its own rhythm.
+- Honey and sage are too light for text (under 3:1 on paper). `DateMark` underlines the date in the
+  status color and writes the words in ink. `inkSoft` is too light on `forestTint`, so text there is
+  ink.
+- Native apps can't set a variable font's axes, so `Fraunces_Display.ttf` is Fraunces fixed at opsz
+  144, SOFT 30, WONK 0 and weight 560, with extended Latin and Vietnamese letters. The other fonts
+  are the stock files.
+- In browsers the date field shows words, with the real date input lying transparent on top. Tapping
+  it opens the device's own picker.
+- `assets/images/kitchen-print.svg` is original artwork. A photograph can replace it in
+  `KitchenPrint`.
 
 Use `Touchable` for anything pressable. With `href` it is a real link on web, so opening in a new tab
 and screen readers work.

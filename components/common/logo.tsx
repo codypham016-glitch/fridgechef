@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { colors, fonts, spacing } from '@/constants/theme';
+import { colors, spacing } from '@/constants/theme';
 
 import { AppText } from './app-text';
 
@@ -9,7 +9,7 @@ import { AppText } from './app-text';
  * A refrigerator whose freezer door is a chef's hat. Same artwork as
  * assets/brand/logo-mark.svg, which the app icons are made from.
  */
-export function LogoMark({ size = 36, color = colors.forest }: { size?: number; color?: string }) {
+export function LogoMark({ size = 24, color = colors.ink }: { size?: number; color?: string }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 64 64" aria-hidden>
       <Path
@@ -25,18 +25,15 @@ export function LogoMark({ size = 36, color = colors.forest }: { size?: number; 
   );
 }
 
-export function Logo({ inverted = false }: { inverted?: boolean }) {
+export function Logo() {
   return (
     <View style={styles.row}>
-      <LogoMark size={32} color={inverted ? colors.onForest : colors.forest} />
-      <AppText variant="title" color={inverted ? 'onForest' : 'forest'} style={styles.name}>
-        FridgeChef
-      </AppText>
+      <LogoMark />
+      <AppText variant="strong">FridgeChef</AppText>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 2 },
-  name: { fontFamily: fonts.displayBold },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
 });

@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ChoiceChips } from '@/components/common/choice-chips';
 import { DateField } from '@/components/common/date-field';
-import { Notice } from '@/components/common/feedback';
+import { Disclosure } from '@/components/common/disclosure';
+import { ErrorNote } from '@/components/common/feedback';
+import { Section } from '@/components/common/ledger';
 import { TextField } from '@/components/common/text-field';
 import { spacing } from '@/constants/theme';
 import {
   emptyIngredient,
-  formatQuantity,
   ingredientSchema,
   toIngredientFields,
   toIngredientValues,
@@ -18,9 +18,11 @@ import {
 } from '@/features/inventory/ingredient-form';
 import {
   dateSourceOptions,
+  ingredientCategories,
   ingredientCategoryOptions,
   storageLocationOptions,
 } from '@/features/inventory/options';
+import { formatQuantity } from '@/features/inventory/quantity';
 import { useSaveIngredient } from '@/features/inventory/queries';
 import { useForm } from '@/hooks/use-form';
 import type { Ingredient, PhotoChange } from '@/services/inventory';
@@ -35,6 +37,8 @@ export function IngredientForm(props: {
   initial?: IngredientValues;
   existing?: Ingredient;
   packageSize?: ProductDetails['packageSize'];
+  /** Fine print under the name, e.g. where scanned details came from. */
+  nameHint?: string;
   onSaved: (values: IngredientValues) => void;
   onCancel: () => void;
 }) {
@@ -42,6 +46,8 @@ export function IngredientForm(props: {
   const initial = existing ? toIngredientValues(existing) : (props.initial ?? emptyIngredient);
   const saveIngredient = useSaveIngredient();
   const [photo, setPhoto] = useState<PhotoChange>({ kind: 'keep' });
+  const [open, setOpen] = useState<'category' | 'more' | null>(null);
+  const toggle = (part: 'category' | 'more') => setOpen(open === part ? null : part);
 
   const form = useForm({
     schema: ingredientSchema,
@@ -53,6 +59,7 @@ export function IngredientForm(props: {
     },
   });
   const { values, errors, set } = form;
+  const hasErrors = Object.values(errors).some(Boolean);
 
   function changeExpirationDate(date: string) {
     set('expirationDate', date);
@@ -62,129 +69,157 @@ export function IngredientForm(props: {
 
   return (
     <>
-      <TextField
-        label="Name"
-        placeholder="For example, spinach"
-        autoFocus={initial.name === ''}
-        value={values.name}
-        onChangeText={(value) => set('name', value)}
-        error={errors.name}
-        onSubmitEditing={form.submit}
-      />
-      {(initial.brand !== '' || initial.barcode !== '') && (
-        <TextField
-          label="Brand"
-          value={values.brand}
-          onChangeText={(value) => set('brand', value)}
-          error={errors.brand}
-        />
-      )}
-      <ChoiceChips
-        label="Where do you keep it?"
-        options={storageLocationOptions}
-        value={values.location}
-        onChange={(value) => set('location', value)}
-      />
-      <View style={styles.pair}>
-        <View style={styles.half}>
+      <Section title="What it is" space="lg">
+        <View style={styles.fields}>
           <TextField
-            label="Amount"
-            inputMode="decimal"
-            value={values.quantity}
-            onChangeText={(value) => set('quantity', value)}
-            error={errors.quantity}
+            label="Name"
+            hint={props.nameHint}
+            autoFocus={initial.name === ''}
+            value={values.name}
+            onChangeText={(value) => set('name', value)}
+            error={errors.name}
+            onSubmitEditing={form.submit}
+          />
+          <TextField
+            label="Brand"
+            value={values.brand}
+            onChangeText={(value) => set('brand', value)}
+            error={errors.brand}
           />
         </View>
-        <View style={styles.half}>
-          <TextField
-            label="Unit"
-            placeholder="g, cups, bag"
-            autoCapitalize="none"
-            value={values.unit}
-            onChangeText={(value) => set('unit', value)}
-            error={errors.unit}
-          />
-        </View>
-      </View>
-      {packageSize && (
-        <Button
-          variant="quiet"
-          label={`Use full package: ${formatQuantity(packageSize)}`}
-          onPress={() => {
-            set('quantity', String(packageSize.quantity));
-            set('unit', packageSize.unit);
-          }}
-          style={styles.packageSize}
-        />
-      )}
-      <DateField
-        label="Use-by date"
-        value={values.expirationDate}
-        onChange={changeExpirationDate}
-        error={errors.expirationDate}
-      />
-      {values.expirationDate !== '' && (
+      </Section>
+
+      <Section title="Where it lives" space="xxl">
         <ChoiceChips
-          label="Where does this date come from?"
-          options={dateSourceOptions(values.dateSource)}
-          value={values.dateSource}
-          onChange={(value) => set('dateSource', value)}
+          hideLabel
+          label="Where it lives"
+          options={storageLocationOptions}
+          value={values.location}
+          onChange={(value) => set('location', value)}
         />
-      )}
-      <ChoiceChips
-        label="Category"
-        options={ingredientCategoryOptions}
-        value={values.category}
-        onChange={(value) => set('category', value)}
-      />
-      <DateField
-        label="Bought on"
-        value={values.purchaseDate}
-        onChange={(value) => set('purchaseDate', value)}
-        error={errors.purchaseDate}
-      />
-      <TextField
-        label="Notes"
-        placeholder="For example, opened on Sunday"
-        multiline
-        value={values.notes}
-        onChangeText={(value) => set('notes', value)}
-        error={errors.notes}
-      />
-      <PhotoField
-        subject={values.name.trim()}
-        savedPath={existing?.image_url ?? null}
-        change={photo}
-        onChange={setPhoto}
-      />
-      {form.formError && <Notice tone="error">{form.formError}</Notice>}
-      {Object.values(errors).some(Boolean) && (
-        <AppText variant="caption" color="danger">
-          Fix the highlighted fields above to continue.
-        </AppText>
-      )}
-      <View style={styles.pair}>
-        <Button
-          variant="secondary"
-          label="Cancel"
-          disabled={form.submitting}
-          onPress={props.onCancel}
-        />
-        <Button
-          label={existing ? 'Save changes' : 'Add ingredient'}
-          loading={form.submitting}
-          loadingLabel={existing ? 'Saving' : 'Adding'}
-          onPress={form.submit}
-          style={styles.submit}
-        />
+      </Section>
+
+      <Section title="How much, how long" space="xxl">
+        <View style={styles.fields}>
+          <View>
+            <View style={styles.pair}>
+              <View style={styles.amount}>
+                <TextField
+                  label="Amount"
+                  inputMode="decimal"
+                  value={values.quantity}
+                  onChangeText={(value) => set('quantity', value)}
+                  error={errors.quantity}
+                />
+              </View>
+              <View style={styles.unit}>
+                <TextField
+                  label="Unit"
+                  placeholder="g, cups, bag"
+                  autoCapitalize="none"
+                  value={values.unit}
+                  onChangeText={(value) => set('unit', value)}
+                  error={errors.unit}
+                />
+              </View>
+            </View>
+            {packageSize && (
+              <Button
+                variant="text"
+                label={`Use full package, ${formatQuantity(packageSize)}`}
+                onPress={() => {
+                  set('quantity', String(packageSize.quantity));
+                  set('unit', packageSize.unit);
+                }}
+              />
+            )}
+          </View>
+          <DateField
+            label="Use by"
+            value={values.expirationDate}
+            onChange={changeExpirationDate}
+            error={errors.expirationDate}
+          />
+          {values.expirationDate !== '' && (
+            <ChoiceChips
+              label="Where does this date come from?"
+              options={dateSourceOptions(values.dateSource)}
+              value={values.dateSource}
+              onChange={(value) => set('dateSource', value)}
+            />
+          )}
+        </View>
+        <View style={styles.folded}>
+          <Disclosure
+            label="Category"
+            value={ingredientCategories[values.category].label}
+            open={open === 'category'}
+            onToggle={() => toggle('category')}
+          >
+            <ChoiceChips
+              hideLabel
+              label="Category"
+              options={ingredientCategoryOptions}
+              value={values.category}
+              onChange={(value) => set('category', value)}
+            />
+          </Disclosure>
+          <Disclosure
+            label="Notes, photo, day bought"
+            open={open === 'more'}
+            onToggle={() => toggle('more')}
+          >
+            <TextField
+              label="Notes"
+              multiline
+              value={values.notes}
+              onChangeText={(value) => set('notes', value)}
+              error={errors.notes}
+            />
+            <PhotoField
+              subject={values.name.trim()}
+              savedPath={existing?.image_url ?? null}
+              change={photo}
+              onChange={setPhoto}
+            />
+            <DateField
+              label="Bought"
+              value={values.purchaseDate}
+              onChange={(value) => set('purchaseDate', value)}
+              error={errors.purchaseDate}
+            />
+          </Disclosure>
+        </View>
+      </Section>
+
+      <View style={styles.finish}>
+        {form.formError && <ErrorNote>{form.formError}</ErrorNote>}
+        {hasErrors && <ErrorNote>Fix the fields marked above.</ErrorNote>}
+        <View style={styles.actions}>
+          <Button
+            label={existing ? 'Save changes' : 'Add ingredient'}
+            loading={form.submitting}
+            loadingLabel={existing ? 'Saving' : 'Adding'}
+            onPress={form.submit}
+          />
+          <Button
+            variant="text"
+            label="Cancel"
+            disabled={form.submitting}
+            onPress={props.onCancel}
+          />
+        </View>
       </View>
     </>
   );
 }
 
 const styles = StyleSheet.create({
+  fields: { gap: spacing.lg },
   pair: { flexDirection: 'row', gap: spacing.md },
-  half: { flex: 1, minWidth: 0 },
-  submit: { flex: 1 },
-  packageSize: { alignSelf: 'flex-start', marginTop: -spacing.md },
+  amount: { flex: 3, minWidth: 0 },
+  unit: { flex: 2, minWidth: 0 },
+  folded: { marginTop: spacing.xl },
+  finish: { marginTop: spacing.xl, gap: spacing.lg },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg },
 });

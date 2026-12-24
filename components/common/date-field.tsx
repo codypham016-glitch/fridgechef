@@ -1,8 +1,8 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { Platform, StyleSheet, View } from 'react-native';
 
-import { colors } from '@/constants/theme';
-import { formatDate, fromDateKey, toDateKey } from '@/utils/dates';
+import { colors, spacing } from '@/constants/theme';
+import { formatDay, fromDateKey, toDateKey } from '@/utils/dates';
 
 import { Button } from './button';
 import { Field } from './field';
@@ -48,20 +48,16 @@ export function DateField({ label, hint, error, value, onChange }: DateFieldProp
         ) : (
           <Button
             variant="secondary"
-            label={
-              value
-                ? formatDate(value, { month: 'short', day: 'numeric', year: 'numeric' })
-                : 'Choose date'
-            }
+            label={value ? formatDay(value, toDateKey(new Date())) : 'Choose a day'}
             onPress={chooseDate}
           />
         )}
-        {value !== '' && <Button variant="quiet" label="Clear date" onPress={() => onChange('')} />}
+        {value !== '' && <Button variant="text" label="Clear date" onPress={() => onChange('')} />}
       </View>
     </Field>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: spacing.lg },
 });

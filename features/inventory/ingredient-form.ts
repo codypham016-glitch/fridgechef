@@ -95,9 +95,3 @@ export function toIngredientFields(values: IngredientValues): IngredientFields {
     notes: values.notes === '' ? null : values.notes,
   };
 }
-
-/** "300 g", "2", or null when the amount is unknown. */
-export function formatQuantity(item: { quantity: number | null; unit: string | null }) {
-  if (item.quantity === null) return null;
-  return item.unit ? `${item.quantity} ${item.unit}` : String(item.quantity);
-}

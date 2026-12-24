@@ -5,7 +5,7 @@ Each milestone ends with passing checks, a tested flow and updated docs.
 ## 1. Foundation: done
 
 - Expo SDK 58, Expo Router, React Native Web, strict TypeScript
-- Design system, responsive navigation, Home dashboard with live data
+- Design system, responsive navigation, Kitchen page with live data
 - Sign-up, email confirmation, sign-in, password reset, onboarding, preferences, account deletion
 - All core tables with RLS, private photo storage, database tests
 - Vercel, EAS Build, Submit and Update configuration
@@ -17,6 +17,7 @@ Done:
 
 - Edit, remove, change amounts, move and mark as used (with undo); log waste with a reason
 - Search, category filter, purchase date, notes and photos
+- The kitchen ledger design in [DESIGN.md](DESIGN.md), across every screen
 - Barcode lookup: camera or typed number, product details, and memory of past corrections
 
 Next:
@@ -29,8 +30,8 @@ Next:
 - Generation from inventory, with allergies and diets enforced outside the prompt as well
 - Make Now, Almost There, Shopping Required and Use It Up
 - Recipe details, saving, favorites, filters, leftovers
-- Guest access to Discover without an account
-- "Cook today" on Home, and recipe photographs
+- Guest access to Cook without an account
+- Recipes that fit today, and recipe photographs
 
 ## 4. Grocery management
 
@@ -39,7 +40,7 @@ Next:
 
 ## 5. Meal planning
 
-- Weekly calendar, moving and replacing meals, AI plans that reuse ingredients
+- Weekly calendar inside Cook, moving and replacing meals, AI plans that reuse ingredients
 - Shopping list from a plan
 
 ## 6. Cooking Mode
@@ -54,8 +55,7 @@ Next:
 
 ## Known gaps
 
-- Quick actions on Home are "Scan" and "Add ingredient". Generate, plan and shopping list appear with
-  the features behind them.
+- Cook and Shopping say they aren't ready yet. Their content arrives with milestones 3 to 5.
 - Photos show on the ingredient's own screen, not in the lists. Lists need small versions first, so
   they don't download full-size photos.
 - Guest access waits for milestone 3, when there will be something for guests to try.

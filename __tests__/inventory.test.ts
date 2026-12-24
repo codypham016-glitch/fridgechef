@@ -1,13 +1,17 @@
-import { summarizeKitchen } from '@/features/dashboard/summary';
-import { arrangeShelf, describeDate, freshnessStatus } from '@/features/inventory/freshness';
+import {
+  describeDate,
+  freshnessStatus,
+  splitShelf,
+  summarizeKitchen,
+} from '@/features/inventory/freshness';
 import {
   emptyIngredient,
-  formatQuantity,
   ingredientSchema,
   toIngredientFields,
   toIngredientValues,
 } from '@/features/inventory/ingredient-form';
 import { dateSourceOptions } from '@/features/inventory/options';
+import { formatQuantity } from '@/features/inventory/quantity';
 import type { Ingredient } from '@/services/inventory';
 import { addDays } from '@/utils/dates';
 import { toSearchPattern } from '@/utils/text';
@@ -21,42 +25,31 @@ describe('freshness', () => {
     [0, 'approaching'],
     [2, 'approaching'],
     [3, 'use_soon'],
-    [5, 'use_soon'],
-    [6, 'fresh'],
+    [6, 'use_soon'],
+    [7, 'fresh'],
   ])('%i days away is %s', (days, status) => {
     expect(freshnessStatus(addDays(today, days), today)).toBe(status);
   });
 
-  it('describes dates without judging safety', () => {
-    expect(describeDate(addDays(today, -3), today)).toBe('Dated 3 days ago');
-    expect(describeDate(today, today)).toBe('Dated today');
-    expect(describeDate(addDays(today, 4), today)).toBe('4 days left');
-    expect(describeDate('2027-02-01', today)).toBe('Feb 1, 2027');
+  // 2026-12-30 is a Wednesday.
+  it.each([
+    [-3, 'dated 3 days ago'],
+    [-1, 'dated yesterday'],
+    [0, 'use today'],
+    [1, 'use by tomorrow'],
+    [2, 'use by Fri'],
+    [6, 'use by Tue'],
+    [7, '7 days left'],
+    [33, 'use by Feb 1, 2027'],
+  ])('%i days away reads "%s"', (days, text) => {
+    expect(describeDate(addDays(today, days), today)).toBe(text);
   });
 });
 
-it('puts each ingredient on the right part of the shelf', () => {
-  const shelf = arrangeShelf(
-    [
-      dated(-9),
-      dated(0),
-      dated(1),
-      dated(2),
-      dated(3),
-      dated(4),
-      dated(5),
-      dated(6),
-      { expiration_date: null },
-    ],
-    today,
-  );
-  expect(shelf.map((section) => [section.key, section.items.length])).toEqual([
-    ['past', 1],
-    ['today', 1],
-    ['tomorrow', 1],
-    ['soon', 2],
-    ['later', 2],
-  ]);
+it('keeps food past its date apart from food to use this week', () => {
+  const { soon, past } = splitShelf([dated(-9), dated(-1), dated(0), dated(6)], today);
+  expect(past).toEqual([dated(-9), dated(-1)]);
+  expect(soon).toEqual([dated(0), dated(6)]);
 });
 
 describe('ingredient form', () => {
@@ -130,16 +123,20 @@ describe('ingredient form', () => {
     expect(formatQuantity({ quantity: 300, unit: 'g' })).toBe('300 g');
     expect(formatQuantity({ quantity: 2, unit: null })).toBe('2');
     expect(formatQuantity({ quantity: null, unit: null })).toBeNull();
+    expect(formatQuantity({ quantity: 2, unit: 'cup' })).toBe('2 cups');
+    expect(formatQuantity({ quantity: 1, unit: 'Loaves' })).toBe('1 loaf');
+    expect(formatQuantity({ quantity: 0.5, unit: 'bag' })).toBe('half a bag');
+    expect(formatQuantity({ quantity: 0.5, unit: 'kg' })).toBe('0.5 kg');
   });
 });
 
 it('summarizes the kitchen in one sentence', () => {
-  const summary = (tracked_ingredients: number, needs_attention: number) =>
-    summarizeKitchen({ tracked_ingredients, needs_attention });
-  expect(summary(0, 0)).toMatch(/^Add what's in your kitchen/);
-  expect(summary(4, 0)).toMatch(/^Nothing on your shelves/);
-  expect(summary(4, 1)).toBe('1 ingredient needs your attention.');
-  expect(summary(4, 3)).toBe('3 ingredients need your attention.');
+  const summary = (tracked_ingredients: number, needs_attention: number, past = 0) =>
+    summarizeKitchen({ tracked_ingredients, needs_attention }, past);
+  expect(summary(1, 0)).toBe('1 thing in.');
+  expect(summary(6, 2)).toBe('6 things in, 2 to use this week.');
+  expect(summary(6, 3, 1)).toBe('6 things in, 2 to use this week, 1 past its date.');
+  expect(summary(6, 2, 2)).toBe('6 things in, 2 past their date.');
 });
 
 it('searches for the text as typed, not as a pattern', () => {

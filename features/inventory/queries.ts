@@ -11,6 +11,7 @@ import {
   fetchIngredient,
   fetchIngredients,
   fetchIngredientsDatedBy,
+  fetchKitchenOverview,
   fetchPreviousIngredient,
   INGREDIENT_PAGE_SIZE,
   removeIngredient,
@@ -25,7 +26,7 @@ import { fetchPhotoUrl, PHOTO_URL_FRESH_MS } from '@/services/photos';
 import type { DateKey } from '@/utils/dates';
 
 import { toUpcE } from './barcode';
-import { shelfEnd } from './freshness';
+import { ATTENTION_DAYS, shelfEnd } from './freshness';
 import type { ProductMatch } from './product';
 
 /** Anything computed from inventory lives under this key, so one invalidation refreshes it all. */
@@ -55,6 +56,13 @@ export function useShelf(today: DateKey) {
   return useQuery({
     queryKey: [...kitchenKey, 'shelf', today],
     queryFn: () => fetchIngredientsDatedBy(shelfEnd(today), SHELF_LIMIT),
+  });
+}
+
+export function useKitchenOverview(today: DateKey) {
+  return useQuery({
+    queryKey: [...kitchenKey, 'overview', today],
+    queryFn: () => fetchKitchenOverview(today, ATTENTION_DAYS),
   });
 }
 
