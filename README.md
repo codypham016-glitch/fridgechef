@@ -46,8 +46,8 @@ address in `EXPO_PUBLIC_SUPABASE_URL`, or use a hosted project.
 
 4. In **Authentication > URL configuration**, set the site URL to your web address and add these
    redirect URLs: `http://localhost:8081/**`, `https://YOUR_DOMAIN/**`, `fridgechef://**`.
-5. In **Authentication > Emails**, paste `supabase/templates/confirmation.html` and
-   `recovery.html` into the matching templates. The default templates work only in the browser that
+5. In **Authentication > Emails**, paste `supabase/templates/confirmation.html`,
+   `recovery.html` and `email_change.html` into the matching templates. The default templates work only in the browser that
    asked for the email; these work on any device.
 6. In **Authentication > Sign in / Providers > Email**, keep email confirmation on, set the minimum
    password length to 8 and require letters and digits.

@@ -13,6 +13,7 @@ import { LaunchScreen } from '@/components/common/launch-screen';
 import { ScreenBoundary } from '@/components/common/screen-boundary';
 import { ToastProvider } from '@/components/common/toast';
 import { TimerAlert } from '@/components/cooking/timers';
+import { ReminderSync } from '@/components/reminders/reminder-sync';
 import { colors } from '@/constants/theme';
 import { AuthProvider } from '@/features/auth/auth-provider';
 import { useAccountStatus } from '@/features/auth/use-account';
@@ -45,6 +46,7 @@ export default function RootLayout() {
               <CookingProvider>
                 <RootNavigator />
                 <TimerAlert />
+                <ReminderSync />
               </CookingProvider>
             </ToastProvider>
           </AuthProvider>
@@ -130,6 +132,9 @@ function RootNavigator() {
             options={{ presentation: 'modal', title: 'Saved lists' }}
           />
           <Stack.Screen name="settings/preferences" options={{ title: 'Preferences' }} />
+          <Stack.Screen name="settings/reminders" options={{ title: 'Reminders' }} />
+          <Stack.Screen name="settings/email" options={{ title: 'Change your email' }} />
+          <Stack.Screen name="settings/your-data" options={{ title: 'Your data' }} />
           <Stack.Screen name="settings/delete-account" options={{ title: 'Delete account' }} />
         </Stack.Protected>
         <Stack.Protected guard={home === 'onboarding'} redirectTo={home}>

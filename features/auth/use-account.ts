@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { fetchAccount, saveAccount, type Account } from '@/services/account';
+import { fetchAccount, saveAccount, savePreferences, type Account } from '@/services/account';
 
 import { useAuth } from './auth-provider';
 
@@ -30,14 +30,17 @@ export function useAccount(): Account & { email: string } {
   return { ...data, email: auth.session.user.email ?? '' };
 }
 
-export function useSaveAccount() {
+function useAccountMutation<Changes>(save: (userId: string, changes: Changes) => Promise<void>) {
   const userId = useUserId();
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (changes: Parameters<typeof saveAccount>[1]) => saveAccount(userId!, changes),
+    mutationFn: (changes: Changes) => save(userId!, changes),
     onSuccess: () => client.invalidateQueries({ queryKey: accountKey(userId) }),
   });
 }
+
+export const useSaveAccount = () => useAccountMutation(saveAccount);
+export const useSavePreferences = () => useAccountMutation(savePreferences);
 
 export type AccountStatus = 'loading' | 'signedOut' | 'unavailable' | 'onboarding' | 'ready';
 

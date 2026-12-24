@@ -1,0 +1,75 @@
+import { StyleSheet, View } from 'react-native';
+
+import { AppText } from '@/components/common/app-text';
+import { Button } from '@/components/common/button';
+import { Section } from '@/components/common/list';
+import { Screen } from '@/components/common/screen';
+import { spacing } from '@/constants/theme';
+import { useClose } from '@/hooks/use-close';
+
+/** What really happens with people's data. Change it together with the code it describes. */
+const parts: { title: string; lines: string[] }[] = [
+  {
+    title: 'What we keep',
+    lines: [
+      'Your name, email, preferences, allergies, and the food, recipes, meals and lists you save.',
+      'Only your account can open them, photos included. The place where a photo was taken is removed before it is saved.',
+    ],
+  },
+  {
+    title: 'When you use AI',
+    lines: [
+      'Finding recipes, planning meals, asking questions and reading photos or lists go to Claude, an AI service from Anthropic. It gets what it needs to answer: your words or photo, or your food, recipes, allergies and tastes. It never gets your name or email.',
+      "We count how often you use it. We don't keep your questions or the photos you had it read. Anthropic may keep requests for a while under its own terms.",
+    ],
+  },
+  {
+    title: 'When you scan a barcode',
+    lines: [
+      'The number goes to Open Food Facts, a public product database. Nothing about you does.',
+    ],
+  },
+  {
+    title: 'On this device',
+    lines: [
+      'We keep you signed in, and remember the recipe you are cooking. If you speak a list in a browser, the browser turns your voice into text, and its maker may do that on its own servers.',
+    ],
+  },
+  {
+    title: 'Deleting it',
+    lines: ['Deleting your account deletes everything above that we keep, for good.'],
+  },
+];
+
+export default function YourDataScreen() {
+  const close = useClose('/profile');
+  return (
+    <Screen>
+      <Button variant="text" label="Back" onPress={close} />
+      <AppText variant="title" headingLevel={1} style={styles.title}>
+        Your data
+      </AppText>
+      {parts.map(({ title, lines }, index) => (
+        <Section key={title} title={title} space={index === 0 ? 'none' : 'lg'}>
+          <View style={styles.lines}>
+            {lines.map((line) => (
+              <AppText key={line}>{line}</AppText>
+            ))}
+          </View>
+        </Section>
+      ))}
+      <Button
+        variant="text"
+        label="Delete account"
+        href="/settings/delete-account"
+        style={styles.delete}
+      />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  title: { marginTop: spacing.sm, marginBottom: spacing.md },
+  lines: { gap: spacing.md },
+  delete: { alignSelf: 'flex-start', marginTop: spacing.lg },
+});

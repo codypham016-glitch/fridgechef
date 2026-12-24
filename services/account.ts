@@ -18,6 +18,17 @@ export async function fetchAccount(userId: string): Promise<Account> {
   return { profile: profile.data, preferences: preferences.data };
 }
 
+export async function savePreferences(
+  userId: string,
+  changes: Tables['user_preferences']['Update'],
+): Promise<void> {
+  const { error } = await getSupabase()
+    .from('user_preferences')
+    .update(changes)
+    .eq('user_id', userId);
+  if (error) throw error;
+}
+
 /**
  * Saves preferences, then the profile. Onboarding completes only through the profile
  * write, so a failure part-way leaves the user in onboarding, free to try again.
@@ -29,12 +40,7 @@ export async function saveAccount(
     preferences: Tables['user_preferences']['Update'];
   },
 ): Promise<void> {
-  const supabase = getSupabase();
-  const preferences = await supabase
-    .from('user_preferences')
-    .update(changes.preferences)
-    .eq('user_id', userId);
-  if (preferences.error) throw preferences.error;
-  const profile = await supabase.from('profiles').update(changes.profile).eq('id', userId);
-  if (profile.error) throw profile.error;
+  await savePreferences(userId, changes.preferences);
+  const { error } = await getSupabase().from('profiles').update(changes.profile).eq('id', userId);
+  if (error) throw error;
 }

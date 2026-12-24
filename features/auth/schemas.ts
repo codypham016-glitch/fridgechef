@@ -21,4 +21,11 @@ export const signUpSchema = z.object({
 });
 
 export const forgotPasswordSchema = z.object({ email });
+export const changeEmailSchema = (current: string) =>
+  z.object({
+    email: email.refine(
+      (value) => value.toLowerCase() !== current.toLowerCase(),
+      'This is already your email.',
+    ),
+  });
 export const resetPasswordSchema = z.object({ password: newPassword });

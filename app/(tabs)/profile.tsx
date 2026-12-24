@@ -10,6 +10,7 @@ import { spacing } from '@/constants/theme';
 import { authErrorMessage } from '@/features/auth/errors';
 import { useAccount } from '@/features/auth/use-account';
 import { experienceOptions } from '@/features/preferences/options';
+import { wantsReminders } from '@/features/reminders/plan-reminders';
 import { signOut } from '@/services/auth';
 import { pluralize } from '@/utils/text';
 
@@ -45,7 +46,7 @@ export default function ProfileScreen() {
   ] as const;
 
   return (
-    <TabScreen title={profile.full_name || 'Profile'} summary={email}>
+    <TabScreen title={profile.full_name || 'Profile'}>
       <Section
         title="Preferences"
         space="none"
@@ -69,6 +70,19 @@ export default function ProfileScreen() {
       </Section>
 
       <Section title="Account">
+        <ListCard label="Your account">
+          <ListRow
+            title="Email"
+            detail={<AppText variant="label">{email}</AppText>}
+            href="/settings/email"
+          />
+          <ListRow
+            title="Reminders"
+            detail={<AppText variant="label">{wantsReminders(preferences) ? 'On' : 'Off'}</AppText>}
+            href="/settings/reminders"
+          />
+          <ListRow title="Your data" href="/settings/your-data" />
+        </ListCard>
         {error && <ErrorNote>{error}</ErrorNote>}
         <View style={styles.actions}>
           <Button
@@ -95,6 +109,7 @@ const styles = StyleSheet.create({
   value: { textAlign: 'right' },
   credit: { marginTop: spacing.xxl },
   actions: {
+    marginTop: spacing.lg,
     flexDirection: 'row',
     flexWrap: 'wrap',
     columnGap: spacing.lg,

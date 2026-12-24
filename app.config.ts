@@ -25,6 +25,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   android: {
     // Permanent once the app is on Google Play. Change before the first release if needed.
     package: 'com.fridgechef.app',
+    // Lets cooking timers ring on time. People can take it away in the phone's settings.
+    permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
     blockedPermissions: [
       'android.permission.READ_EXTERNAL_STORAGE',
       'android.permission.WRITE_EXTERNAL_STORAGE',
@@ -67,6 +69,16 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-audio',
       { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false },
+    ],
+    // Reminders and timers are planned on the phone itself. Nothing is pushed from a server.
+    [
+      'expo-notifications',
+      {
+        enableRemoteNotifications: false,
+        color: '#1E4A2F',
+        icon: './assets/images/android-icon-monochrome.png',
+        sounds: ['./assets/sounds/timer.wav'],
+      },
     ],
     '@react-native-community/datetimepicker',
     [

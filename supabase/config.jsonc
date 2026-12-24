@@ -295,6 +295,10 @@
         "recovery": {
           "subject": "Reset your FridgeChef password",
           "content_path": "./supabase/templates/recovery.html"
+        },
+        "email_change": {
+          "subject": "Confirm your new FridgeChef email",
+          "content_path": "./supabase/templates/email_change.html"
         }
       },
 

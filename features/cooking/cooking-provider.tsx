@@ -4,6 +4,12 @@ import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 import { useAuth } from '@/features/auth/auth-provider';
 import { prepareAlarm, ringAlarm } from '@/services/alarm';
 import { readCooking, writeCooking } from '@/services/cooking-storage';
+import {
+  askNoticePermission,
+  canNotify,
+  getNoticePermission,
+  setNotices,
+} from '@/services/notifications';
 import type { Recipe } from '@/services/recipes';
 
 import {
@@ -62,6 +68,13 @@ export function CookingProvider({ children }: { children: ReactNode }) {
     }
   }, [stored]);
 
+  const signedOut = auth.status === 'signedOut';
+  const lastUserId = stored.userId;
+  useEffect(() => {
+    // Others may use this device next.
+    if (signedOut && lastUserId) writeCooking(lastUserId, null);
+  }, [signedOut, lastUserId]);
+
   const set = (next: CookingSession | null) => setStored({ userId, session: next });
   const update: Cooking['update'] = (change) =>
     setStored((previous) =>
@@ -78,6 +91,35 @@ export function CookingProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(timer);
   }, [rings]);
 
+  // The phone rings for timers that end while the app is in the background.
+  const [asked, setAsked] = useState(0);
+  const settled = ready || signedOut;
+  const timers = session?.timers;
+  const recipe = session?.recipe;
+  useEffect(() => {
+    if (!settled) return;
+    const running = (timers ?? []).flatMap((timer) =>
+      recipe && timer.endsAt !== null && timer.endsAt > Date.now()
+        ? [
+            {
+              id: String(timer.step),
+              at: new Date(timer.endsAt),
+              title: "Time's up",
+              body: `Step ${timer.step + 1} of ${recipe.title}`,
+              href: `/cooking/${recipe.id}`,
+            },
+          ]
+        : [],
+    );
+    setNotices('timer', running).catch(() => {});
+  }, [settled, timers, recipe, asked]);
+
+  async function askForNotices() {
+    if (!canNotify || (await getNoticePermission()) !== 'undetermined') return;
+    await askNoticePermission();
+    setAsked((count) => count + 1);
+  }
+
   const ringing = session?.timers.some((timer) => timer.ringing) ?? false;
   useEffect(() => (ringing ? ringAlarm() : undefined), [ringing]);
 
@@ -91,6 +133,7 @@ export function CookingProvider({ children }: { children: ReactNode }) {
         update,
         startTimer: (step) => {
           prepareAlarm();
+          askForNotices().catch(() => {});
           update((current) => startTimer(current, step, Date.now()));
         },
         stop: () => {

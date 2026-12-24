@@ -13,6 +13,7 @@ export default function AuthCallbackScreen() {
   const params = useLocalSearchParams();
   const [link] = useState(() => parseEmailLink(params));
   const [failed, setFailed] = useState(link === null || link.kind === 'error');
+  const [halfway, setHalfway] = useState(false);
   const started = useRef(false);
 
   useEffect(() => {
@@ -20,11 +21,25 @@ export default function AuthCallbackScreen() {
     if (started.current || link === null || link.kind === 'error') return;
     started.current = true;
     openEmailLink(link).then(
-      (next) => router.replace(next === 'reset-password' ? '/reset-password' : '/'),
+      (next) =>
+        next === 'other-email'
+          ? setHalfway(true)
+          : router.replace(next === 'reset-password' ? '/reset-password' : '/'),
       () => setFailed(true),
     );
   }, [link, router]);
 
+  if (halfway) {
+    return (
+      <AuthLayout title="One more link">
+        <AppText>
+          This address is confirmed. Now open the link we sent to your other address, and your email
+          changes.
+        </AppText>
+        <Button label="Go to FridgeChef" href="/" replace />
+      </AuthLayout>
+    );
+  }
   if (!failed) return <LaunchScreen />;
   return (
     <AuthLayout title="This link didn't work">

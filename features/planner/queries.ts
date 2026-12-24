@@ -31,6 +31,10 @@ export const usePlan = (start: DateKey) =>
     queryFn: () => fetchPlan(start, addDays(start, WEEK_DAYS - 1)),
   });
 
+/** For reminders, which look further ahead than a week. */
+export const useMealsBetween = (from: DateKey, to: DateKey) =>
+  useQuery({ queryKey: [...mealsKey, from, to], queryFn: () => fetchPlan(from, to) });
+
 export function usePlannedMeal(id: string) {
   const client = useQueryClient();
   return useQuery({

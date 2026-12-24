@@ -40,6 +40,15 @@ export async function requestPasswordReset(email: string) {
   if (error) throw error;
 }
 
+/** Sends a link to the old and the new address. The email changes once both are opened. */
+export async function requestEmailChange(email: string) {
+  const { error } = await getSupabase().auth.updateUser(
+    { email },
+    { emailRedirectTo: emailRedirectUrl() },
+  );
+  if (error) throw error;
+}
+
 export async function updatePassword(password: string) {
   const { error } = await getSupabase().auth.updateUser({ password });
   if (error) throw error;
@@ -51,8 +60,11 @@ export async function signOut() {
   if (error) throw error;
 }
 
+const linkTypes = ['email', 'recovery', 'email_change'] as const;
+type EmailLinkType = (typeof linkTypes)[number];
+
 export type EmailLink =
-  | { kind: 'token'; tokenHash: string; type: 'email' | 'recovery' }
+  | { kind: 'token'; tokenHash: string; type: EmailLinkType }
   | { kind: 'code'; code: string }
   | { kind: 'error'; code: string };
 
@@ -68,8 +80,8 @@ export function parseEmailLink(params: LinkParams): EmailLink | null {
   if (errorCode) return { kind: 'error', code: errorCode };
 
   const tokenHash = first('token_hash');
-  const type = first('type');
-  if (tokenHash && (type === 'email' || type === 'recovery')) {
+  const type = linkTypes.find((known) => known === first('type'));
+  if (tokenHash && type) {
     return { kind: 'token', tokenHash, type };
   }
   const code = first('code');
@@ -79,11 +91,13 @@ export function parseEmailLink(params: LinkParams): EmailLink | null {
 /** Signs the user in from an email link and says where they should go next. */
 export async function openEmailLink(
   link: Exclude<EmailLink, { kind: 'error' }>,
-): Promise<'app' | 'reset-password'> {
+): Promise<'app' | 'reset-password' | 'other-email'> {
   const { auth } = getSupabase();
   if (link.kind === 'token') {
-    const { error } = await auth.verifyOtp({ token_hash: link.tokenHash, type: link.type });
+    const { data, error } = await auth.verifyOtp({ token_hash: link.tokenHash, type: link.type });
     if (error) throw error;
+    // The first of the two links that change an email. The second one signs in.
+    if (link.type === 'email_change' && !data.session) return 'other-email';
     return link.type === 'recovery' ? 'reset-password' : 'app';
   }
   const { data, error } = await auth.exchangeCodeForSession(link.code);

@@ -78,6 +78,13 @@ step and the timers, which store when they end instead of counting down. `Cookin
 screens, so timers ring anywhere, and saves every change per account. The database hears about it once, at
 the end: `finish_cooking` uses the session's id, so sending it again after a lost reply changes nothing.
 
+**The phone plans its own reminders.** `features/reminders/plan-reminders.ts` works out the next 14 days from
+the kitchen, the week and the list. `ReminderSync` replaces what the phone has planned whenever one of them
+changes, and clears it after signing out. There is no push server, so the web has no reminders.
+
+**A screen that fails stays alone.** `ScreenBoundary` wraps every screen. On the web a screen is downloaded
+when it first opens, and without it a lost connection would blank the whole app.
+
 **Plans: the AI fills empty slots.** `suggest-plan` sends the empty meals and the recipes that pass today's
 limits, and gets back which dish goes where, with new recipes where it needs them. New recipes go
 through the same checks as in `suggest-recipes`. A slot whose dish was thrown out stays empty, and the

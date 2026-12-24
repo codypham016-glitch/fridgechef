@@ -70,13 +70,26 @@ Left out: reading steps aloud and moving through them by voice.
 
 ## 7. Production
 
-- Notifications, product analytics, changing email address, dark mode review
+Done:
+
+- Reminders on phones, planned by the phone itself: one a morning at most, and Sunday evening for planning
+- Cooking timers that ring while the app is in the background
+- Changing the email address, confirmed from both addresses
+- "Your data", a plain page about what is kept and where it goes. Not a legal privacy policy
+- Types, lint, tests, database tests and a web build on GitHub after every push to `main`
+
+Still to do:
+
+- Product analytics, once a service is chosen. Dark mode review
 - Automated browser tests in CI, security review, performance pass
 - iOS and Android device testing, store listings, privacy policy
 
 ## Known gaps
 
-- Timers only ring while the app is open. Ringing in the background needs notifications (milestone 7).
+- Reminders and background timers have only been tested against a stand-in for the phone. On Android 14 and
+  later, timers can come a few minutes late until someone allows exact alarms in the phone's settings. On
+  an iPhone set to silent, a timer in the background shows but makes no sound.
+- On the web, timers ring only while the page is open, and up to a minute late in a tab in the background.
 - The timer sound, vibration and keeping the screen on have not been tried on a real phone.
 - "Ask a question" has only been tested against a stand-in for the AI provider. Before release, read real
   answers, above all about food safety, and adjust the instructions in `cooking-help`.
