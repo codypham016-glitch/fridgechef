@@ -17,11 +17,11 @@ Done:
 
 - Edit, remove, change amounts, move and mark as used (with undo); log waste with a reason
 - Search, category filter, purchase date, notes and photos
+- Barcode lookup: camera or typed number, product details, and memory of past corrections
 
 Next:
 
 - Photo recognition and typed or spoken entry, always confirmed by the user before saving
-- Barcode lookup
 - Shared AI plumbing: provider call, response validation, per-user limits and usage log
 
 ## 3. AI recipe discovery
@@ -54,8 +54,8 @@ Next:
 
 ## Known gaps
 
-- Quick actions on Home are limited to "Add ingredient". Scan, generate, plan and shopping list appear
-  with the features behind them.
+- Quick actions on Home are "Scan" and "Add ingredient". Generate, plan and shopping list appear with
+  the features behind them.
 - Photos show on the ingredient's own screen, not in the lists. Lists need small versions first, so
   they don't download full-size photos.
 - Guest access waits for milestone 3, when there will be something for guests to try.

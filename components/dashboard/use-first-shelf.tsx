@@ -1,11 +1,10 @@
-import Plus from 'lucide-react-native/icons/plus';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
-import { Button } from '@/components/common/button';
 import { ErrorState, Notice, Skeleton } from '@/components/common/feedback';
 import { TextLink } from '@/components/common/panel';
 import { Touchable } from '@/components/common/touchable';
+import { AddActions } from '@/components/inventory/add-actions';
 import { CategoryIcon } from '@/components/inventory/category-icon';
 import { colors, radius, spacing } from '@/constants/theme';
 import {
@@ -112,7 +111,7 @@ function EmptyShelf({ kitchenIsEmpty }: { kitchenIsEmpty: boolean }) {
             ? 'Your shelf is empty. Food you add with a use-by date shows up here when it needs using.'
             : `Nothing here is dated within the next ${ATTENTION_DAYS} days.`}
         </AppText>
-        {kitchenIsEmpty && <Button label="Add ingredient" icon={Plus} href="/ingredients/new" />}
+        {kitchenIsEmpty && <AddActions />}
       </View>
       <View style={styles.board} />
     </View>

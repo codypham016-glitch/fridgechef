@@ -10,6 +10,7 @@ import { TextField } from '@/components/common/text-field';
 import { spacing } from '@/constants/theme';
 import {
   emptyIngredient,
+  formatQuantity,
   ingredientSchema,
   toIngredientFields,
   toIngredientValues,
@@ -23,23 +24,28 @@ import {
 import { useSaveIngredient } from '@/features/inventory/queries';
 import { useForm } from '@/hooks/use-form';
 import type { Ingredient, PhotoChange } from '@/services/inventory';
+import type { ProductDetails } from '@/services/open-food-facts';
 import { requestErrorMessage } from '@/utils/errors';
 
 import { PhotoField } from './photo-field';
 
-/** Adds an ingredient, or edits `existing`. */
+/** Adds an ingredient starting from `initial`, or edits `existing`. */
 export function IngredientForm(props: {
-  existing: Ingredient | null;
+  /** Read once, on first render. */
+  initial?: IngredientValues;
+  existing?: Ingredient;
+  packageSize?: ProductDetails['packageSize'];
   onSaved: (values: IngredientValues) => void;
   onCancel: () => void;
 }) {
-  const { existing } = props;
+  const { existing = null, packageSize } = props;
+  const initial = existing ? toIngredientValues(existing) : (props.initial ?? emptyIngredient);
   const saveIngredient = useSaveIngredient();
   const [photo, setPhoto] = useState<PhotoChange>({ kind: 'keep' });
 
   const form = useForm({
     schema: ingredientSchema,
-    initial: existing ? toIngredientValues(existing) : emptyIngredient,
+    initial,
     describeError: requestErrorMessage(existing ? 'save your changes' : 'add this ingredient'),
     onSubmit: async (values) => {
       await saveIngredient.mutateAsync({ existing, fields: toIngredientFields(values), photo });
@@ -59,12 +65,20 @@ export function IngredientForm(props: {
       <TextField
         label="Name"
         placeholder="For example, spinach"
-        autoFocus={!existing}
+        autoFocus={initial.name === ''}
         value={values.name}
         onChangeText={(value) => set('name', value)}
         error={errors.name}
         onSubmitEditing={form.submit}
       />
+      {(initial.brand !== '' || initial.barcode !== '') && (
+        <TextField
+          label="Brand"
+          value={values.brand}
+          onChangeText={(value) => set('brand', value)}
+          error={errors.brand}
+        />
+      )}
       <ChoiceChips
         label="Where do you keep it?"
         options={storageLocationOptions}
@@ -92,6 +106,17 @@ export function IngredientForm(props: {
           />
         </View>
       </View>
+      {packageSize && (
+        <Button
+          variant="quiet"
+          label={`Use full package: ${formatQuantity(packageSize)}`}
+          onPress={() => {
+            set('quantity', String(packageSize.quantity));
+            set('unit', packageSize.unit);
+          }}
+          style={styles.packageSize}
+        />
+      )}
       <DateField
         label="Use-by date"
         value={values.expirationDate}
@@ -161,4 +186,5 @@ const styles = StyleSheet.create({
   pair: { flexDirection: 'row', gap: spacing.md },
   half: { flex: 1, minWidth: 0 },
   submit: { flex: 1 },
+  packageSize: { alignSelf: 'flex-start', marginTop: -spacing.md },
 });

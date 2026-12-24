@@ -14,7 +14,11 @@ import { CategoryIcon } from './category-icon';
 import { FreshnessTag } from './freshness-tag';
 
 export function IngredientRow({ ingredient, today }: { ingredient: Ingredient; today: DateKey }) {
-  const details = [formatQuantity(ingredient), ingredientCategories[ingredient.category].label];
+  const details = [
+    ingredient.brand,
+    formatQuantity(ingredient),
+    ingredientCategories[ingredient.category].label,
+  ];
   const mobile = useBreakpoint() === 'mobile';
   const tag = ingredient.expiration_date && (
     <FreshnessTag expirationDate={ingredient.expiration_date} today={today} />

@@ -98,6 +98,8 @@ export type Database = {
       };
       ingredients: {
         Row: {
+          barcode: string | null;
+          brand: string | null;
           category: Database['public']['Enums']['ingredient_category'];
           consumed_at: string | null;
           created_at: string;
@@ -117,6 +119,8 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          barcode?: string | null;
+          brand?: string | null;
           category?: Database['public']['Enums']['ingredient_category'];
           consumed_at?: string | null;
           created_at?: string;
@@ -135,6 +139,8 @@ export type Database = {
           user_id?: string;
         };
         Update: {
+          barcode?: string | null;
+          brand?: string | null;
           category?: Database['public']['Enums']['ingredient_category'];
           consumed_at?: string | null;
           created_at?: string;

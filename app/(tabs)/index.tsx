@@ -1,13 +1,12 @@
-import Plus from 'lucide-react-native/icons/plus';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
-import { Button } from '@/components/common/button';
 import { PageHeader, Screen } from '@/components/common/screen';
 import { OverviewStrip } from '@/components/dashboard/overview-strip';
 import { ShoppingPreview } from '@/components/dashboard/shopping-preview';
 import { UpcomingMeals } from '@/components/dashboard/upcoming-meals';
 import { UseFirstShelf } from '@/components/dashboard/use-first-shelf';
+import { AddActions } from '@/components/inventory/add-actions';
 import { spacing } from '@/constants/theme';
 import { useAccount } from '@/features/auth/use-account';
 import { useKitchenOverview } from '@/features/dashboard/queries';
@@ -34,8 +33,8 @@ export default function HomeScreen() {
           title={firstName ? `${greeting}, ${firstName}` : greeting}
           subtitle={overview.data ? summarizeKitchen(overview.data) : ' '}
         >
-          {/* An empty shelf shows this action itself. */}
-          {!kitchenIsEmpty && <Button label="Add ingredient" icon={Plus} href="/ingredients/new" />}
+          {/* An empty shelf shows its own. */}
+          {!kitchenIsEmpty && <AddActions />}
         </PageHeader>
       </View>
       <UseFirstShelf today={today} kitchenIsEmpty={kitchenIsEmpty} />

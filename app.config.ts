@@ -1,5 +1,7 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
+const CAMERA_PERMISSION = 'Scan barcodes, and take photos of your food.';
+
 // Set by `eas init`; needed for EAS Update. Builds and local development work without it.
 const easProjectId = process.env.EAS_PROJECT_ID;
 
@@ -46,10 +48,18 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-status-bar',
     'expo-image',
     [
+      'expo-camera',
+      {
+        cameraPermission: CAMERA_PERMISSION,
+        microphonePermission: false,
+        recordAudioAndroid: false,
+      },
+    ],
+    [
       'expo-image-picker',
       {
         photosPermission: 'Choose photos of your food to keep with your ingredients.',
-        cameraPermission: 'Take photos of your food to keep with your ingredients.',
+        cameraPermission: CAMERA_PERMISSION,
         microphonePermission: false,
       },
     ],

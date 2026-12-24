@@ -16,7 +16,7 @@ export type WasteReason = Public['Enums']['waste_reason'];
 /** The columns a person edits. */
 export type IngredientFields = Pick<
   IngredientInsert,
-  'name' | 'storage_location' | 'category' | 'quantity' | 'unit' | 'notes'
+  'name' | 'brand' | 'barcode' | 'storage_location' | 'category' | 'quantity' | 'unit' | 'notes'
 > &
   Pick<IngredientInsert, 'purchase_date' | 'expiration_date' | 'expiration_date_type'>;
 
@@ -64,6 +64,24 @@ export async function fetchIngredient(id: string): Promise<Ingredient | null> {
     .maybeSingle();
   // A mistyped link can hold something that is not an id at all.
   if (error?.code === INVALID_ID) return null;
+  if (error) throw error;
+  return data;
+}
+
+export type PreviousIngredient = Pick<
+  Ingredient,
+  'name' | 'brand' | 'category' | 'storage_location'
+>;
+
+/** The most recent ingredient saved with this barcode, including food already used up. */
+export async function fetchPreviousIngredient(barcode: string): Promise<PreviousIngredient | null> {
+  const { data, error } = await getSupabase()
+    .from('ingredients')
+    .select('name, brand, category, storage_location')
+    .eq('barcode', barcode)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
   if (error) throw error;
   return data;
 }

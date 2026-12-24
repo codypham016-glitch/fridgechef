@@ -6,6 +6,9 @@ import { isDateKey } from '@/utils/dates';
 export const ingredientSchema = z
   .object({
     name: z.string().trim().min(1, 'Enter a name.').max(120, 'Use 120 characters or fewer.'),
+    brand: z.string().trim().max(120, 'Use 120 characters or fewer.'),
+    /** Set by scanning, never typed into the form. */
+    barcode: z.string(),
     location: z.enum(['refrigerator', 'freezer', 'pantry']),
     category: z.enum([
       'fruits',
@@ -48,6 +51,8 @@ export type IngredientValues = z.infer<typeof ingredientSchema>;
 
 export const emptyIngredient: IngredientValues = {
   name: '',
+  brand: '',
+  barcode: '',
   location: 'refrigerator',
   category: 'other',
   quantity: '',
@@ -61,6 +66,8 @@ export const emptyIngredient: IngredientValues = {
 export function toIngredientValues(ingredient: Ingredient): IngredientValues {
   return {
     name: ingredient.name,
+    brand: ingredient.brand ?? '',
+    barcode: ingredient.barcode ?? '',
     location: ingredient.storage_location,
     category: ingredient.category,
     quantity: ingredient.quantity?.toString() ?? '',
@@ -76,6 +83,8 @@ export function toIngredientValues(ingredient: Ingredient): IngredientValues {
 export function toIngredientFields(values: IngredientValues): IngredientFields {
   return {
     name: values.name,
+    brand: values.brand === '' ? null : values.brand,
+    barcode: values.barcode === '' ? null : values.barcode,
     storage_location: values.location,
     category: values.category,
     quantity: values.quantity === '' ? null : Number(values.quantity),

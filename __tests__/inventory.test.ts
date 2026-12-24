@@ -65,6 +65,8 @@ describe('ingredient form', () => {
   it('keeps unknown amounts and dates unknown', () => {
     expect(toIngredientFields(ingredientSchema.parse(values))).toEqual({
       name: 'Spinach',
+      brand: null,
+      barcode: null,
       storage_location: 'refrigerator',
       category: 'other',
       quantity: null,
@@ -79,6 +81,8 @@ describe('ingredient form', () => {
   it('saves an ingredient unchanged when nothing is edited', () => {
     const fields = {
       name: 'Rice',
+      brand: 'Tilda',
+      barcode: '3017620422003',
       storage_location: 'pantry',
       category: 'grains',
       quantity: 1.5,

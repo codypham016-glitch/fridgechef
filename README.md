@@ -127,6 +127,19 @@ For development builds, install the dev client first: `npx expo install expo-dev
 Updates reach only builds with the same native code. After adding a native package or changing
 `app.config.ts`, make a new build.
 
+## Barcode lookup
+
+Scanned products are looked up in [Open Food Facts](https://world.openfoodfacts.org), a free public
+database. It needs no account or key. Before launch:
+
+- Tell them about the app through the form linked from their API documentation, and add a contact
+  email to the `User-Agent` in `services/open-food-facts.ts`. They ask both of every app.
+- Keep the credit shown with looked-up products. Their licence (ODbL) requires it.
+- Say in your privacy policy that barcode numbers are sent to them.
+
+Safari and Firefox need a decoder file, which the app serves itself from `/assets`. After the first
+Vercel deployment, scan something in Safari to confirm the file is there.
+
 ## Release checklist
 
 1. `npm run check` and `npm run test:db` pass.

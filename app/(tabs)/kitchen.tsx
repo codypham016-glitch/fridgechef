@@ -1,6 +1,5 @@
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronUp from 'lucide-react-native/icons/chevron-up';
-import Plus from 'lucide-react-native/icons/plus';
 import Refrigerator from 'lucide-react-native/icons/refrigerator';
 import SearchX from 'lucide-react-native/icons/search-x';
 import { useState } from 'react';
@@ -12,6 +11,7 @@ import { EmptyState, ErrorState, Skeleton } from '@/components/common/feedback';
 import { Panel } from '@/components/common/panel';
 import { PageHeader, Screen } from '@/components/common/screen';
 import { TextField } from '@/components/common/text-field';
+import { AddActions } from '@/components/inventory/add-actions';
 import { IngredientRow } from '@/components/inventory/ingredient-row';
 import {
   ingredientCategories,
@@ -57,7 +57,7 @@ export default function KitchenScreen() {
   return (
     <Screen>
       <PageHeader title="My Kitchen" subtitle="Everything you have, and where it is.">
-        <Button label="Add ingredient" icon={Plus} href="/ingredients/new" />
+        <AddActions />
       </PageHeader>
       <TextField
         label="Search"
@@ -123,7 +123,7 @@ export default function KitchenScreen() {
             }
             message="Add a few things you have at home. It doesn't need to be complete."
           >
-            <Button label="Add ingredient" icon={Plus} href="/ingredients/new" />
+            <AddActions />
           </EmptyState>
         </Panel>
       ) : (
