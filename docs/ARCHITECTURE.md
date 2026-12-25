@@ -107,6 +107,14 @@ up and when, so undoing takes a rescue back. A rescue is food used up by its dat
 it first, and one keeps a week. A week in which nothing came due changes nothing. Using food after its date
 never counts, and throwing it away never costs anything: a streak must not be a reason to eat old food.
 
+**Every kitchen is described by its owner.** `user_preferences` holds appliances, food that never runs out, named
+places and a note, and `features/kitchen/setup.ts` has the rules. Empty means "not told", so nothing is
+flagged. Food someone always has counts as at home in every recipe and in the week, unless what is there is
+past its date. A recipe that names a missing appliance says so, and isn't offered under "Cook today". The
+note goes to the AI with every request for recipes, a plan or help. It never replaces the allergy list, which
+is what recipes are checked against. `ingredients.spot` holds the name of a place as words, so removing a
+place leaves its food alone.
+
 **The week shares one kitchen.** `features/planner/week.ts` goes through the planned meals in the order
 they are cooked and takes food away as it is used, soonest date first. Food whose date passes before a
 meal doesn't count for it. What is left over at the end is one list of what to buy.

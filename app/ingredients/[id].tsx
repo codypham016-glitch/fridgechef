@@ -118,7 +118,11 @@ function IngredientRecord(props: { ingredient: Ingredient; onDone: () => void })
           <AppText variant="title" headingLevel={1}>
             {ingredient.name}
           </AppText>
-          <AppText color="inkSoft">{storageLocations[ingredient.storage_location].label}</AppText>
+          <AppText color="inkSoft">
+            {[storageLocations[ingredient.storage_location].label, ingredient.spot]
+              .filter(Boolean)
+              .join(', ')}
+          </AppText>
         </View>
         {date && <DateMark date={date} today={today} />}
       </View>

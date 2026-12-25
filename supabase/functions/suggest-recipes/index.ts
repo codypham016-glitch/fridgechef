@@ -4,8 +4,19 @@ import { askForData } from '../_shared/ai.ts';
 import { createAdminClient, requireUser } from '../_shared/auth.ts';
 import { cleanRecipes } from '../_shared/clean-recipes.ts';
 import { HttpError, json, servePost } from '../_shared/http.ts';
-import { describeFood, loadHousehold, usableFood, type Household } from '../_shared/household.ts';
-import { GOAL_RULES, recipeSchema, WRITING_RULES } from '../_shared/recipe-answer.ts';
+import {
+  describeFood,
+  describeHome,
+  loadHousehold,
+  usableFood,
+  type Household,
+} from '../_shared/household.ts';
+import {
+  GOAL_RULES,
+  KITCHEN_RULES,
+  recipeSchema,
+  WRITING_RULES,
+} from '../_shared/recipe-answer.ts';
 
 const COUNT = 4;
 
@@ -41,18 +52,18 @@ Hard limits. A recipe that breaks one is thrown away, so check each recipe again
   sources such as soy sauce (wheat, soy), Worcestershire sauce (fish), pesto (milk, nuts) and stock.
 - Prep and cooking time together stay within max_minutes.
 - With easy_only, every recipe is easy.
-- Use only the equipment listed, when there is a list.
 
 Choosing recipes:
 - Build each recipe on the foods in cook_with, when there are any. Every recipe uses at least one of them.
 - Otherwise prefer foods with the fewest days_left.
 - shopping says how much they will buy: "none" means only food they have, "few" means at most two more
   essential ingredients, "any" means more is fine. Salt, pepper and water are always there and never count.
-  Nothing else is, oil and butter included, unless it is in the kitchen.
+  Nothing else is, oil and butter included, unless it is in the kitchen or in always_home.
 - Stay within the amounts they have, when an amount is given.
 - Suggest dishes that differ from each other and from recent_titles. Lean towards their cuisines and the
   foods they enjoy, and towards the kind of recipe in saved_titles
   and loved_titles. Never suggest a dish in not_again, or one much like it. Match their cooking experience.
+${KITCHEN_RULES}
 ${GOAL_RULES}
 - Suggest dishes people really cook, with proportions that work. Fewer good recipes beat a forced one.
 
@@ -82,6 +93,7 @@ function describe(input: Input, household: Household) {
     easy_only: input.easy_only,
     shopping: input.shopping,
     equipment: input.equipment,
+    ...describeHome(household),
     allergies: preferences.allergies,
     diets: preferences.dietary_preferences,
     leave_out: [...preferences.disliked_ingredients, ...input.leave_out],

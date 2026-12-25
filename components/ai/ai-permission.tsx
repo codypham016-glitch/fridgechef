@@ -41,6 +41,9 @@ export function AiPermission(props: { onAllowed?: () => void; onDecline: () => v
           {'\u2022'} your allergies, diet, tastes, food goals and cooking experience
         </AppText>
         <AppText role="listitem">
+          {'\u2022'} your appliances, what you always have, and what you wrote about your kitchen
+        </AppText>
+        <AppText role="listitem">
           {'\u2022'} what you type, and photos you choose to have read
         </AppText>
       </View>

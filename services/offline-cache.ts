@@ -13,7 +13,7 @@ import { CACHE_MS, queryClient } from './query-client';
  */
 const PREFIX = 'cache:';
 /** Raise this when the shape of what the services return changes. */
-const CACHE_VERSION = '1';
+const CACHE_VERSION = '2';
 /** The first part of a query's key. Photo links expire, so they stay out. */
 const kept = new Set(['account', 'kitchen', 'recipes', 'shopping', 'plan', 'games']);
 

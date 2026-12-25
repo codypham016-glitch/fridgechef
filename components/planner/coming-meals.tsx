@@ -3,6 +3,7 @@ import { Button } from '@/components/common/button';
 import { ListCard, ListRow, Section } from '@/components/common/list';
 import { RecipeThumb } from '@/components/recipes/recipe-picture';
 import { countFoods } from '@/features/nutrition/week';
+import { useAccount } from '@/features/auth/use-account';
 import { usePlan } from '@/features/planner/queries';
 import { dayLabel, matchWeek, mealLabel } from '@/features/planner/week';
 import { useStock } from '@/features/shopping/queries';
@@ -17,8 +18,9 @@ const VISIBLE = 3;
 export function ComingMeals({ today }: { today: DateKey }) {
   const plan = usePlan(today);
   const stock = useStock();
+  const { always_home } = useAccount().preferences;
   if (!plan.data || !stock.data) return null;
-  const { meals } = matchWeek(plan.data, stock.data, today);
+  const { meals } = matchWeek(plan.data, stock.data, today, always_home);
   const coming = plan.data.filter((meal) => !meal.cooked_at);
   return (
     <Section

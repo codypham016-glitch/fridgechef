@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import {
+  alwaysKeys,
   matchKey,
   matchKeys,
   matchRecipe,
@@ -79,7 +80,9 @@ export function matchWeek(
   planned: readonly PlannedMeal[],
   stock: readonly StockItem[],
   today: DateKey,
+  alwaysHome: readonly string[] = [],
 ): WeekMatch {
+  const always = alwaysKeys(alwaysHome);
   const lots: Lot[] = stock
     .filter((item) => item.consumed_at === null)
     .map((item) => {
@@ -103,17 +106,17 @@ export function matchWeek(
     .sort(inOrder)) {
     const { recipe, scheduled_date: date } = meal;
     // Gives each ingredient its scaled amount and says which food is close to its date.
-    const match = matchRecipe(recipe, stock, today, meal.servings);
+    const match = matchRecipe(recipe, stock, today, meal.servings, alwaysHome);
     let have = 0;
     for (const item of match.ingredients) {
       const key = matchKey(item.ingredient_name);
-      if (!item.is_essential || STAPLES.has(key)) continue;
+      if (!item.is_essential || STAPLES.has(key) || item.status === 'staple') continue;
       needed.add(key);
       const use = uses.get(key) ?? { name: item.ingredient_name, dishes: new Set() };
       uses.set(key, { ...use, dishes: use.dishes.add(recipe.id) });
 
       const lacking = takeFrom(lots, key, item, date);
-      if (lacking === 0) have += 1;
+      if (lacking === 0 || (always.has(key) && item.status !== 'past')) have += 1;
       else missing.set(key, addUp(missing.get(key), item, lacking));
     }
     meals.set(meal.id, {

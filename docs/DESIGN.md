@@ -119,6 +119,12 @@ has, and leave it out when there is nothing true to say.
 - Your own photo comes first on an ingredient's page.
 - Lucide for every other icon. No emoji.
 
+## My kitchen
+
+- Nothing is required, and an empty part is "Not set", never a fault.
+- People's own names for places are section titles in Kitchen, exactly as they wrote them.
+- A recipe that needs a missing appliance says it plainly and offers another way. It isn't hidden or red.
+
 ## Dates
 
 A badge in words: "today", "3 days left", "past date". Orange gets stronger as the date nears, and clay

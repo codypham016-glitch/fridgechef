@@ -24,7 +24,7 @@ export async function loadHousehold(admin: SupabaseClient, userId: string) {
     admin
       .from('user_preferences')
       .select(
-        'allergies, dietary_preferences, disliked_ingredients, favorite_cuisines, favorite_foods, food_goals',
+        'allergies, dietary_preferences, disliked_ingredients, favorite_cuisines, favorite_foods, food_goals, kitchen_equipment, always_home, kitchen_notes',
       )
       .eq('user_id', userId)
       .single(),
@@ -64,6 +64,12 @@ type Food = Household['kitchen'][number];
 /** Food past its date is left out: whether to use it is the person's call. */
 export const usableFood = (kitchen: readonly Food[], today: string) =>
   kitchen.filter((food) => !food.expiration_date || food.expiration_date >= today);
+
+/** What someone told us about their kitchen, as the model sees it. KITCHEN_RULES says what it means. */
+export const describeHome = ({ preferences }: Household) => ({
+  always_home: preferences.always_home.map((food: string) => food.slice(0, 60)),
+  about_them: preferences.kitchen_notes,
+});
 
 /** The kitchen as the model sees it: names, amounts and days left. */
 export const describeFood = (kitchen: readonly Food[], today: string) =>

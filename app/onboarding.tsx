@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { KitchenFields } from '@/components/account/kitchen-fields';
 import {
   HouseholdFields,
   RestrictionFields,
@@ -37,6 +38,12 @@ const steps = [
     subtitle: 'These are firm limits for every recipe idea. Leave them blank if none apply.',
     Fields: RestrictionFields,
     fields: ['allergies', 'diets'],
+  },
+  {
+    title: "What's your kitchen like?",
+    subtitle: null,
+    Fields: KitchenFields,
+    fields: ['equipment', 'alwaysHome', 'notes'],
   },
   {
     title: 'What do you like?',

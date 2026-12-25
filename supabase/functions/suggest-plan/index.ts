@@ -5,9 +5,14 @@ import { createAdminClient, requireUser, type SupabaseClient } from '../_shared/
 import { cleanRecipes } from '../_shared/clean-recipes.ts';
 import { fillSlots, type Dish } from '../_shared/fill-slots.ts';
 import { findConflicts, findDisliked } from '../_shared/food-rules.ts';
-import { describeFood, loadHousehold, usableFood } from '../_shared/household.ts';
+import { describeFood, describeHome, loadHousehold, usableFood } from '../_shared/household.ts';
 import { HttpError, json, servePost } from '../_shared/http.ts';
-import { GOAL_RULES, recipeSchema, WRITING_RULES } from '../_shared/recipe-answer.ts';
+import {
+  GOAL_RULES,
+  KITCHEN_RULES,
+  recipeSchema,
+  WRITING_RULES,
+} from '../_shared/recipe-answer.ts';
 
 const MAX_SLOTS = 14;
 /** More would not be written before the function has to stop. */
@@ -58,11 +63,12 @@ Planning well:
 - Each dish suits its meal. Breakfasts are quick and may repeat. A dinner may come back once as the next
   day's lunch. Otherwise don't repeat a dish, or anything in already_planned.
 - Lean towards dishes like those in loved_titles. Never plan a dish in not_again, or one much like it.
+${KITCHEN_RULES}
 ${GOAL_RULES}
 - Use known_recipes that fit, saved ones first. Lean towards their cuisines and the foods they enjoy, and
   match their cooking experience.
 - Suggest dishes people really cook. Leave a slot out if nothing sensible fits.
-- Salt, pepper and water are always there. Nothing else is, unless it is in the kitchen.
+- Salt, pepper and water are always there. Nothing else is, unless it is in the kitchen or in always_home.
 
 ${WRITING_RULES}`;
 
@@ -184,6 +190,8 @@ servePost('suggest-plan', async (request) => {
           allergies,
           diets,
           leave_out: dislikes,
+          equipment: household.preferences.kitchen_equipment,
+          ...describeHome(household),
           cuisines: household.preferences.favorite_cuisines,
           enjoys: household.preferences.favorite_foods,
           food_goals: household.preferences.food_goals,

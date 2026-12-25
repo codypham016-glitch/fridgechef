@@ -25,7 +25,10 @@ export function useRecipeCards(today: DateKey) {
   const stock = useStock();
   const failed = [recipes, stock].filter((query) => query.isError && !query.data);
   return {
-    cards: recipes.data && stock.data && toCards(recipes.data, stock.data, preferences, today),
+    cards:
+      recipes.data &&
+      stock.data &&
+      toCards(recipes.data, stock.data, preferences, today, preferences),
     stock: stock.data,
     isError: failed.length > 0,
     isFetching: recipes.isFetching || stock.isFetching,

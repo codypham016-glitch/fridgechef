@@ -41,8 +41,8 @@ export function Limits() {
 export function AiNote() {
   return (
     <AppText variant="fine">
-      The food in your kitchen, your recipes, allergies, diet, tastes and food goals are sent to
-      Claude, an AI service from Anthropic. Your name isn&apos;t.
+      The food in your kitchen, your recipes, allergies, diet, tastes, food goals and what you told
+      us about your kitchen are sent to Claude, an AI service from Anthropic. Your name isn&apos;t.
     </AppText>
   );
 }

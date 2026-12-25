@@ -1,9 +1,14 @@
 import { z } from 'zod';
 
 import { nameSchema } from '@/features/auth/schemas';
+import { MAX_ALWAYS_HOME, MAX_NOTES, MAX_SPOT_NAME, MAX_SPOTS } from '@/features/kitchen/setup';
 import type { Account } from '@/services/account';
 import { Constants } from '@/types/database';
 import { uniqueTags } from '@/utils/text';
+
+const spots = z
+  .array(z.string().max(MAX_SPOT_NAME, `Use ${MAX_SPOT_NAME} characters or fewer for each place.`))
+  .max(MAX_SPOTS, `Name up to ${MAX_SPOTS} places.`);
 
 export const preferencesSchema = z.object({
   fullName: nameSchema,
@@ -15,6 +20,12 @@ export const preferencesSchema = z.object({
   diets: z.array(z.string()),
   allergies: z.array(z.string()),
   goals: z.array(z.enum(Constants.public.Enums.food_goal)),
+  equipment: z.array(z.string()),
+  alwaysHome: z.array(z.string()).max(MAX_ALWAYS_HOME, `Choose up to ${MAX_ALWAYS_HOME} foods.`),
+  refrigeratorSpots: spots,
+  freezerSpots: spots,
+  pantrySpots: spots,
+  notes: z.string().trim().max(MAX_NOTES, `Use ${MAX_NOTES} characters or fewer.`),
   cookingMinutes: z.string().nullable(),
   weeklyBudget: z
     .string()
@@ -35,6 +46,12 @@ export function toPreferencesValues({ profile, preferences }: Account): Preferen
     diets: preferences.dietary_preferences,
     allergies: preferences.allergies,
     goals: preferences.food_goals,
+    equipment: preferences.kitchen_equipment,
+    alwaysHome: preferences.always_home,
+    refrigeratorSpots: preferences.refrigerator_spots,
+    freezerSpots: preferences.freezer_spots,
+    pantrySpots: preferences.pantry_spots,
+    notes: preferences.kitchen_notes,
     cookingMinutes: preferences.preferred_cooking_minutes?.toString() ?? null,
     weeklyBudget: profile.weekly_budget?.toString() ?? '',
   };
@@ -55,6 +72,12 @@ export function toAccountChanges(values: PreferencesValues) {
       dietary_preferences: uniqueTags(values.diets),
       allergies: uniqueTags(values.allergies),
       food_goals: values.goals,
+      kitchen_equipment: values.equipment,
+      always_home: uniqueTags(values.alwaysHome),
+      refrigerator_spots: uniqueTags(values.refrigeratorSpots),
+      freezer_spots: uniqueTags(values.freezerSpots),
+      pantry_spots: uniqueTags(values.pantrySpots),
+      kitchen_notes: values.notes,
       preferred_cooking_minutes: values.cookingMinutes ? Number(values.cookingMinutes) : null,
     },
   };

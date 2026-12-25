@@ -12,7 +12,7 @@ const parts: { title: string; lines: string[] }[] = [
   {
     title: 'What we keep',
     lines: [
-      'Your name, email, preferences, allergies, food goals, and the food, recipes, meals and lists you save.',
+      'Your name, email, preferences, allergies, food goals, what you tell us about your kitchen, and the food, recipes, meals and lists you save.',
       'If you sign in with Google, it tells us your name, email and the address of your profile picture. It learns that you use FridgeChef, but not what you save here.',
       'If you play the games, your best score of each week, the gifts you got and a made-up chef name.',
       'When something in the app breaks, a technical description of it, for about 90 days.',
@@ -22,7 +22,7 @@ const parts: { title: string; lines: string[] }[] = [
   {
     title: 'When you use AI',
     lines: [
-      'Only if you allow it in Profile. Finding recipes, planning meals, asking questions and reading photos or lists go to Claude, an AI service from Anthropic. It gets what it needs to answer: your words or photo, or your food, recipes, allergies, tastes and food goals. It never gets your name or email.',
+      'Only if you allow it in Profile. Finding recipes, planning meals, asking questions and reading photos or lists go to Claude, an AI service from Anthropic. It gets what it needs to answer: your words or photo, or your food, recipes, allergies, tastes, food goals and what you wrote about your kitchen. It never gets your name or email.',
       "We count how often you use it. We don't keep your questions or the photos you had it read. Anthropic may keep requests for a while under its own terms.",
     ],
   },

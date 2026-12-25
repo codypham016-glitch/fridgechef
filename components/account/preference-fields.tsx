@@ -18,7 +18,7 @@ import {
 import type { PreferencesValues } from '@/features/preferences/preferences-form';
 import { pluralize } from '@/utils/text';
 
-type FieldsProps = {
+export type FieldsProps = {
   values: PreferencesValues;
   errors: Partial<Record<keyof PreferencesValues, string>>;
   set: <K extends keyof PreferencesValues>(field: K, value: PreferencesValues[K]) => void;
