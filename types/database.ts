@@ -195,6 +195,139 @@ export type Database = {
         };
         Relationships: [];
       };
+      game_gifts: {
+        Row: {
+          deeds: number | null;
+          id: string;
+          kind: string;
+          position: number;
+          season: string;
+          starts_on: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          deeds?: number | null;
+          id: string;
+          kind: string;
+          position: number;
+          season: string;
+          starts_on: string;
+        };
+        Update: {
+          deeds?: number | null;
+          id?: string;
+          kind?: string;
+          position?: number;
+          season?: string;
+          starts_on?: string;
+        };
+        Relationships: [];
+      };
+      game_items: {
+        Row: {
+          gift_id: string;
+          got_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          gift_id: string;
+          got_at?: string;
+          user_id: string;
+        };
+        Update: {
+          gift_id?: string;
+          got_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'game_items_gift_id_fkey';
+            columns: ['gift_id'];
+            isOneToOne: false;
+            referencedRelation: 'game_gifts';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      game_plays: {
+        Row: {
+          finished_at: string | null;
+          game: Database['public']['Enums']['game'];
+          id: string;
+          started_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          finished_at?: string | null;
+          game: Database['public']['Enums']['game'];
+          id: string;
+          started_at?: string;
+          user_id: string;
+        };
+        Update: {
+          finished_at?: string | null;
+          game?: Database['public']['Enums']['game'];
+          id?: string;
+          started_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      game_profiles: {
+        Row: {
+          created_at: string;
+          last_gift_on: string | null;
+          nickname: string;
+          on_board: boolean;
+          outfit: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          last_gift_on?: string | null;
+          nickname: string;
+          on_board?: boolean;
+          outfit?: string | null;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          last_gift_on?: string | null;
+          nickname?: string;
+          on_board?: boolean;
+          outfit?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      game_scores: {
+        Row: {
+          game: Database['public']['Enums']['game'];
+          reached_at: string;
+          score: number;
+          user_id: string;
+          week: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          game: Database['public']['Enums']['game'];
+          reached_at?: string;
+          score: number;
+          user_id: string;
+          week: string;
+        };
+        Update: {
+          game?: Database['public']['Enums']['game'];
+          reached_at?: string;
+          score?: number;
+          user_id?: string;
+          week?: string;
+        };
+        Relationships: [];
+      };
       ingredients: {
         Row: {
           barcode: string | null;
@@ -701,6 +834,11 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      change_game_nickname: { Args: Record<PropertyKey, never>; Returns: undefined };
+      count_game_deeds: {
+        Args: { p_since: string; p_user: string; p_zone: string };
+        Returns: number;
+      };
       discard_ingredient: {
         Args: { p_ingredient_id: string; p_reason: Database['public']['Enums']['waste_reason'] };
         Returns: undefined;
@@ -718,6 +856,12 @@ export type Database = {
         };
         Returns: undefined;
       };
+      finish_game: { Args: { p_id: string; p_score: number }; Returns: undefined };
+      game_week: { Args: Record<PropertyKey, never>; Returns: string };
+      get_game_home: {
+        Args: { p_game: Database['public']['Enums']['game']; p_zone: string };
+        Returns: Json;
+      };
       get_kitchen_overview: {
         Args: { p_attention_days: number; p_today: string };
         Returns: {
@@ -727,7 +871,10 @@ export type Database = {
           upcoming_meals: number;
         }[];
       };
+      known_time_zone: { Args: { p_zone: string }; Returns: string };
+      new_game_nickname: { Args: Record<PropertyKey, never>; Returns: string };
       normalize_food_name: { Args: { name: string }; Returns: string };
+      open_game_gift: { Args: { p_gift: string; p_zone: string }; Returns: undefined };
       plan_meals: {
         Args: { p_meals: Json; p_servings: number; p_user_id: string };
         Returns: string[];
@@ -753,6 +900,8 @@ export type Database = {
       };
       save_meal_plan: { Args: { p_id?: string; p_name: string; p_start: string }; Returns: string };
       save_shopping_list: { Args: { p_id?: string; p_name: string }; Returns: string };
+      set_game_nickname: { Args: { p_user: string }; Returns: undefined };
+      show_on_game_board: { Args: { p_shown: boolean }; Returns: undefined };
       start_ai_request: {
         Args: {
           p_feature: Database['public']['Enums']['ai_feature'];
@@ -764,6 +913,10 @@ export type Database = {
         };
         Returns: Record<string, unknown>;
       };
+      start_game: {
+        Args: { p_game: Database['public']['Enums']['game']; p_id: string };
+        Returns: undefined;
+      };
       store_meal_plan: {
         Args: { p_meals: Json; p_recipes: Json; p_servings: number; p_user_id: string };
         Returns: string[];
@@ -773,6 +926,7 @@ export type Database = {
         Args: { p_plan_id: string; p_start: string; p_today: string };
         Returns: string[];
       };
+      wear_game_outfit: { Args: { p_outfit: string }; Returns: undefined };
     };
     Enums: {
       ai_feature:
@@ -786,6 +940,7 @@ export type Database = {
       cooking_feedback: 'loved' | 'liked' | 'disliked';
       expiration_date_type: 'manufacturer_label' | 'user_entered' | 'ai_estimated';
       food_goal: 'balanced' | 'plant_forward' | 'heart_conscious' | 'more_fiber' | 'active';
+      game: 'fridge_catch';
       grocery_category:
         'produce' | 'meat_seafood' | 'dairy' | 'bakery' | 'frozen' | 'pantry' | 'other';
       ingredient_category:
@@ -937,6 +1092,7 @@ export const Constants = {
       cooking_feedback: ['loved', 'liked', 'disliked'],
       expiration_date_type: ['manufacturer_label', 'user_entered', 'ai_estimated'],
       food_goal: ['balanced', 'plant_forward', 'heart_conscious', 'more_fiber', 'active'],
+      game: ['fridge_catch'],
       grocery_category: ['produce', 'meat_seafood', 'dairy', 'bakery', 'frozen', 'pantry', 'other'],
       ingredient_category: [
         'fruits',

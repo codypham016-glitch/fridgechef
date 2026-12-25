@@ -15,12 +15,14 @@ import { OfflineNote } from './offline-note';
 export function Screen({
   onBack,
   actions,
+  wide,
   children,
 }: {
   /** Puts Back and Home at the top. Every page that covers the navigation needs a way out up there. */
   onBack?: () => void;
   /** At the other end of that line. */
   actions?: ReactNode;
+  wide?: boolean;
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
@@ -37,7 +39,7 @@ export function Screen({
           paddingBottom: insets.bottom + spacing.xxxl,
         }}
       >
-        <Appear style={styles.content}>
+        <Appear style={[styles.content, wide && styles.wide]}>
           <OfflineNote />
           {onBack && <WayOut onBack={onBack}>{actions}</WayOut>}
           {children}
@@ -85,4 +87,6 @@ const styles = StyleSheet.create({
     marginHorizontal: 'auto',
     paddingHorizontal: spacing.lg,
   },
+  /** For a page with two columns. */
+  wide: { maxWidth: layout.page },
 });

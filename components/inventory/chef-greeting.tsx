@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/common/app-text';
 import { ChefSays, type ChefMood } from '@/components/common/chef';
 import { spacing } from '@/constants/theme';
+import { useChefOutfit } from '@/features/games/queries';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 
 /** The chef at the top of Home: a greeting, and the one thing worth knowing about the kitchen. */
@@ -15,9 +16,10 @@ export function ChefGreeting(props: {
   summary?: string | false;
 }) {
   const mobile = useBreakpoint() === 'mobile';
+  const outfit = useChefOutfit();
   return (
     <View style={styles.greeting}>
-      <ChefSays mood={props.mood} size={mobile ? 128 : 150}>
+      <ChefSays mood={props.mood} outfit={outfit} size={mobile ? 128 : 150}>
         <AppText variant="title" headingLevel={1} style={mobile && styles.compact}>
           {props.greeting}
         </AppText>
