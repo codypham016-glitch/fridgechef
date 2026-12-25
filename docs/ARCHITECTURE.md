@@ -141,7 +141,7 @@ app says so. `store_meal_plan` saves everything or nothing and never replaces a 
 
 - Tokens are in `constants/theme.ts`, and components never use raw colors. Text pairs are tested for
   WCAG AA contrast.
-- `components/common/tab-screen.tsx` is the frame of the five tabs: green header, light sheet. `Screen`
+- `components/common/tab-screen.tsx` is the frame of the five tabs: colored header, light sheet. `Screen`
   frames forms and details. `list.tsx` has `Section`, `ListCard` and `ListRow`, and `grid.tsx` the tiles.
 - `findDrawing` matches a food's name to one of 485 drawings, listed in `constants/food-drawings.ts`. It
   returns nothing rather than a near miss, and `FoodPicture` then shows the category's icon.

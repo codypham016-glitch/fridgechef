@@ -1,4 +1,5 @@
 import Utensils from 'lucide-react-native/icons/utensils';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { FoodDrawing } from '@/components/inventory/food-drawing';
@@ -35,10 +36,14 @@ export function RecipePicture(props: {
   height: number;
 }) {
   const { main, shown } = pickFoods(props.recipe, props.stock);
-  const size = props.height * 0.56;
+  // Three side by side must also fit a narrow card.
+  const [width, setWidth] = useState(Infinity);
+  const room = (width - 2 * spacing.lg - (VISIBLE - 1) * spacing.md) / VISIBLE;
+  const size = Math.min(props.height * 0.56, room);
   return (
     <View
       aria-hidden
+      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
       style={[
         styles.tile,
         {
