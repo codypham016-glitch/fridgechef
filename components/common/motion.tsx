@@ -30,14 +30,14 @@ export function useSpringTo(
 }
 
 /** Between two things that arrive one after the other. */
-const STAGGER_MS = 55;
+const STAGGER_MS = 40;
 /** Later ones come together, so nobody waits for a long list. */
 const LAST_STAGGERED = 7;
 
 const arrivals = {
   up: { from: { opacity: 0, transform: [{ translateY: 26 }] } },
   side: { from: { opacity: 0, transform: [{ translateX: 36 }] } },
-  pop: { from: { opacity: 0, transform: [{ scale: 0.6 }] } },
+  pop: { from: { opacity: 0, transform: [{ scale: 0.85 }] } },
 } satisfies Record<string, CSSAnimationKeyframes>;
 
 /**
@@ -64,7 +64,7 @@ export function Appear(props: {
         props.style,
         !still && {
           animationName: arrivals[from],
-          animationDuration: from === 'side' ? 320 : 460,
+          animationDuration: from === 'side' ? 280 : 340,
           animationDelay: Math.min(index, LAST_STAGGERED) * STAGGER_MS,
           animationTimingFunction: from === 'pop' ? springy : settle,
           animationFillMode: 'backwards',

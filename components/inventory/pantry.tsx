@@ -6,7 +6,7 @@ import { Button } from '@/components/common/button';
 import { ChoiceChips } from '@/components/common/choice-chips';
 import { Disclosure } from '@/components/common/disclosure';
 import { EmptyState, ErrorState } from '@/components/common/feedback';
-import { Grid } from '@/components/common/grid';
+import { Grid, GRID_GAP, useGridColumns } from '@/components/common/grid';
 import { LoadingRows, Section } from '@/components/common/list';
 import {
   ingredientCategories,
@@ -28,6 +28,17 @@ const categoryOptions = [
   { value: 'all', label: 'Anything' } as const,
   ...ingredientCategoryOptions,
 ];
+/** From this many tiles to a line, places with little in them share one. */
+const SHARED_FROM = 6;
+
+/** How many tiles wide a place is. Never one, because its name needs the room. */
+const spanOf = (count: number, columns: number) =>
+  columns < SHARED_FROM ? columns : Math.min(Math.max(count, 2), columns);
+
+/** Rounded down, so places that fill a line exactly don't wrap. */
+const widthOf = (span: number, columns: number) =>
+  `${Math.floor((span / columns) * 10000) / 100}%` as const;
+
 const locations = Object.keys(storageLocations) as StorageLocation[];
 
 /** Everything in the kitchen as tiles, grouped by where it lives. */
@@ -49,6 +60,7 @@ export function Pantry(props: {
     sort,
   });
   const ingredients = query.data?.pages.flat() ?? [];
+  const columns = useGridColumns();
   const isFiltered = category !== 'all' || props.search !== '';
 
   return (
@@ -101,20 +113,25 @@ export function Pantry(props: {
           />
         </EmptyState>
       ) : (
-        locations.map((location) => {
-          const items = ingredients.filter((item) => item.storage_location === location);
-          if (items.length === 0) return null;
-          const { label } = storageLocations[location];
-          return (
-            <Section key={location} title={label} space="sm">
-              <Grid label={label}>
-                {items.map((item) => (
-                  <IngredientTile key={item.id} ingredient={item} today={today} />
-                ))}
-              </Grid>
-            </Section>
-          );
-        })
+        <View style={styles.places}>
+          {locations.map((location) => {
+            const items = ingredients.filter((item) => item.storage_location === location);
+            if (items.length === 0) return null;
+            const { label } = storageLocations[location];
+            const span = spanOf(items.length, columns);
+            return (
+              <View key={location} style={[styles.place, { width: widthOf(span, columns) }]}>
+                <Section title={label} space="sm">
+                  <Grid label={label} columns={span}>
+                    {items.map((item) => (
+                      <IngredientTile key={item.id} ingredient={item} today={today} />
+                    ))}
+                  </Grid>
+                </Section>
+              </View>
+            );
+          })}
+        </View>
       )}
       {!isFiltered && <MakeItLast foods={usableFoods(ingredients, today)} limit={6} />}
       {query.hasNextPage && (
@@ -137,6 +154,8 @@ export function Pantry(props: {
 }
 
 const styles = StyleSheet.create({
+  places: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -GRID_GAP / 2 },
+  place: { paddingHorizontal: GRID_GAP / 2 },
   loading: { marginTop: spacing.lg },
   more: { marginTop: spacing.xl, alignSelf: 'center' },
 });

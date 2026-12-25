@@ -71,6 +71,7 @@ has, and leave it out when there is nothing true to say.
 - `StartWithFood`: new recipes for what is due soonest. `AddTiles`: everyday things not at home or on the list.
 - An empty kitchen is `FoodToggles`: tap what you have. No amount or date is made up.
 - `WhatsIn`: everyday dishes from the foods you tap, from a fixed list, without AI.
+- On desktop, places in the kitchen with little in them share a line, and "Use first" shows in lines of four.
 - On desktop, tools and side lists stand beside the main column, never a single column with a blank half.
 - The front page is a stack of wide bands. What waits for the Claude key says "Coming soon" there, as in the
   tour. No reviews, awards or numbers we don't have.
@@ -103,6 +104,7 @@ Food and the chef feel alive, and controls answer the finger. The pieces are in
 - `squish` on `Touchable`: what stands by itself gives under the finger. Rows in a list only change color.
 - Celebrate rarely. Food flies up when a meal is finished, and nowhere else.
 - Quick: under half a second, and nobody ever waits for it. Movement never says something the words don't.
+- A press goes down in about a tenth of a second and springs back when let go.
 - With reduced motion everything stands still and changes at once. Check it both ways.
 
 ## The happy fridge

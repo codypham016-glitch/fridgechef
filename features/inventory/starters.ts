@@ -36,7 +36,17 @@ export function starterFields(name: string): IngredientFields {
 /** Everyday groceries that are neither at home nor on the list yet. */
 export function staplesToBuy(here: readonly string[], limit: number): string[] {
   const known = new Set(here.map(foodKey));
-  return [...starters, 'Butter', 'Yogurt', 'Bananas', 'Bread', 'Garlic', 'Rice']
+  return [
+    ...starters,
+    'Butter',
+    'Yogurt',
+    'Bananas',
+    'Garlic',
+    'Rice',
+    'Apples',
+    'Broccoli',
+    'Cucumber',
+  ]
     .filter((name) => !known.has(foodKey(name)))
     .slice(0, limit);
 }
