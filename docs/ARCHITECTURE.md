@@ -26,6 +26,12 @@ tabs. `auth/callback` and `reset-password` are always reachable because emails l
 stores link to them. On the web, a signed-out visitor at `/` sees `/welcome`. The legal texts in
 `features/legal/pages.ts` describe what the code does, so change them with it.
 
+**The tour** (`/tour`) is public too. It is drawn live from the theme and the app's own parts instead of being
+a recording, so a new look shows up in it. Everything in a picture follows from one clock
+(`components/tour/clock.tsx`), which makes pausing and jumping only a matter of setting the time. The
+chapters and their words are in `features/tour/chapters.ts`. Show only what the app does, and change the
+picture when a screen changes.
+
 **Email links carry a token hash,** so confirming on a phone works even if sign-up happened on a
 laptop. Supabase's default `?code=` links are handled too, but only in the same browser.
 

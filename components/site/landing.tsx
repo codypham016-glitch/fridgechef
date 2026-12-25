@@ -1,3 +1,4 @@
+import Play from 'lucide-react-native/icons/play';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
@@ -87,7 +88,15 @@ export function Landing() {
               <AppText color="onHeader" style={styles.lead}>
                 Keep track of your food, cook what needs using, and shop for only what is missing.
               </AppText>
-              <Button label="Create a free account" href="/signup" style={styles.start} />
+              <View style={styles.start}>
+                <Button label="Create a free account" href="/signup" />
+                <Button
+                  variant="secondary"
+                  label="Watch the tour"
+                  icon={<Play size={18} color={colors.ink} aria-hidden />}
+                  href="/tour"
+                />
+              </View>
             </View>
             <View style={styles.chef}>
               <ChefSays size={wide ? 250 : 170}>
@@ -153,7 +162,7 @@ const styles = StyleSheet.create({
   headline: { fontSize: 64, lineHeight: 64, letterSpacing: -1 },
   headlineSmall: { fontSize: 44, lineHeight: 45, letterSpacing: -0.6 },
   lead: { fontSize: 18, lineHeight: 27, maxWidth: 460 },
-  start: { alignSelf: 'flex-start' },
+  start: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   chef: { flex: 1, marginTop: spacing.xxl },
   counter: {
     marginTop: spacing.xl,

@@ -106,6 +106,7 @@ export default function ProfileScreen() {
 
       <Section title="About FridgeChef">
         <ListCard label="About FridgeChef">
+          <ListRow title="Watch the tour" href="/tour" />
           <ListRow title="About nutrition" href="/nutrition" />
           <ListRow title="Support" href="/support" />
           <ListRow title="Privacy policy" href="/privacy" />
