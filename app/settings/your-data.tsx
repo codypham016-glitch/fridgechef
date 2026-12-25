@@ -13,6 +13,7 @@ const parts: { title: string; lines: string[] }[] = [
     title: 'What we keep',
     lines: [
       'Your name, email, preferences, allergies, food goals, and the food, recipes, meals and lists you save.',
+      'If you sign in with Google, it tells us your name, email and the address of your profile picture. It learns that you use FridgeChef, but not what you save here.',
       'When something in the app breaks, a technical description of it, for about 90 days.',
       'Only your account can open them, photos included. The place where a photo was taken is removed before it is saved.',
     ],

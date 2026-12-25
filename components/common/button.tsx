@@ -1,4 +1,5 @@
 import type { Href } from 'expo-router';
+import type { ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
 import { colors, MIN_TOUCH_TARGET, radius, spacing } from '@/constants/theme';
@@ -14,6 +15,8 @@ type ButtonProps = {
   /** What it acts on, read aloud after the label when several buttons share one. */
   subject?: string;
   variant?: Variant;
+  /** Decorative, before the label. */
+  icon?: ReactNode;
   /** On the dark camera screen. */
   onDark?: boolean;
   /** Replaces the label while the action runs, and blocks repeat presses. */
@@ -38,6 +41,7 @@ export function Button({
   label,
   subject,
   variant = 'primary',
+  icon,
   onDark = false,
   loading = false,
   loadingLabel,
@@ -65,6 +69,7 @@ export function Button({
       pressedStyle={styles.active}
     >
       {loading && <ActivityIndicator size="small" color={colors[color]} aria-hidden />}
+      {!loading && icon}
       <AppText variant="strong" color={color} style={styles.label}>
         {text}
       </AppText>

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AuthLayout } from '@/components/account/auth-layout';
+import { GoogleSignIn } from '@/components/account/google-sign-in';
 import { ResendConfirmation } from '@/components/account/resend-confirmation';
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
@@ -79,6 +80,7 @@ export default function SignUpScreen() {
           onPress={form.submit}
         />
       </View>
+      <GoogleSignIn />
       <View style={styles.switch}>
         <AppText>Already have an account?</AppText>
         <Button variant="text" label="Sign in" href="/login" replace />
