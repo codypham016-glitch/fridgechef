@@ -100,6 +100,13 @@ Still to do:
   `scripts/data/nutrition-foods.txt`
 - Cooked and leftover food has no values. Raw ones would be wrong for it
 
+## 9. Happy fridge: done
+
+- The chef on Home reacts to what is in the kitchen, and cheers when food is used in time
+- A weekly rescue streak, kept by using up one thing by its date
+
+Ideas for later, not decided: hats and aprons to unlock by cooking, a weekly mystery ingredient, a mini-game.
+
 ## Known gaps
 
 - Reminders and background timers have only been tested against a stand-in for the phone. On Android 14 and

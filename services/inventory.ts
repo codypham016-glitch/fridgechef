@@ -121,6 +121,30 @@ export async function fetchIngredientsDatedBy(
   return data;
 }
 
+const DATED_FOOD_PAGE = 1000;
+
+export type DatedFoodRow = Pick<
+  Ingredient,
+  'name' | 'expiration_date' | 'consumed_at' | 'created_at'
+>;
+
+/** Food with a date that was used up or whose date has passed, for the rescue streak. */
+export async function fetchDatedFood(today: DateKey): Promise<DatedFoodRow[]> {
+  const rows: DatedFoodRow[] = [];
+  while (true) {
+    const { data, error } = await getSupabase()
+      .from('ingredients')
+      .select('name, expiration_date, consumed_at, created_at')
+      .not('expiration_date', 'is', null)
+      .or(`consumed_at.not.is.null,expiration_date.lt.${today}`)
+      .order('id')
+      .range(rows.length, rows.length + DATED_FOOD_PAGE - 1);
+    if (error) throw error;
+    rows.push(...data);
+    if (data.length < DATED_FOOD_PAGE) return rows;
+  }
+}
+
 /**
  * Creates an ingredient, or updates `existing`. A new photo is uploaded before the row is
  * written and the old one deleted after, so a failure never leaves a row without its photo.

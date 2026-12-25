@@ -96,6 +96,11 @@ kitchen each time it is shown. Amounts it can't compare say "check it's enough",
 doesn't count as something to cook with. Suggestions make room for newer ones, unless saved, planned,
 in a saved week or cooked.
 
+**The rescue streak is worked out, never stored.** `features/rescue/streak.ts` reads which dated food was used
+up and when, so undoing takes a rescue back. A rescue is food used up by its date while the app says to use
+it first, and one keeps a week. A week in which nothing came due changes nothing. Using food after its date
+never counts, and throwing it away never costs anything: a streak must not be a reason to eat old food.
+
 **The week shares one kitchen.** `features/planner/week.ts` goes through the planned meals in the order
 they are cooked and takes food away as it is used, soonest date first. Food whose date passes before a
 meal doesn't count for it. What is left over at the end is one list of what to buy.

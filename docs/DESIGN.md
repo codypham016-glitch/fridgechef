@@ -60,6 +60,13 @@ A badge in words: "today", "3 days left", "past date". Orange gets stronger as t
 means it has passed. A date never says food is safe or unsafe, so past-date food is kept apart from "Use
 first" and has no "Used it up" shortcut.
 
+## The happy fridge
+
+- The chef on Home reacts to the kitchen: cheering after a rescue today, worried about food for today or
+  tomorrow, happy otherwise. `features/rescue/chef-says.ts` has the words.
+- It rewards cooking and saving food. Never eating less, calories, or eating something past its date.
+- A missed week is a quiet gray mark. The chef never blames anyone.
+
 ## Words
 
 - Short and plain, as a person would say it: "half a loaf", "5 things to buy".
