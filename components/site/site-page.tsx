@@ -4,20 +4,21 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { Section } from '@/components/common/list';
-import { Logo } from '@/components/common/logo';
+import { HomeLogo } from '@/components/common/home-logo';
 import { Screen } from '@/components/common/screen';
 import { isWeb, spacing } from '@/constants/theme';
 import type { LegalSection } from '@/features/legal/pages';
 import { useClose } from '@/hooks/use-close';
+import { useHome } from '@/hooks/use-home';
 
 /** A page anyone can open, signed in or not: privacy, terms, support and account deletion. */
 export function SitePage(props: { title: string; intro?: string; children: ReactNode }) {
-  const close = useClose('/');
+  const close = useClose(useHome());
   return (
     <Screen>
       <View style={styles.top}>
         <Button variant="text" label="Back" onPress={close} />
-        <Logo width={104} />
+        <HomeLogo width={104} />
       </View>
       <AppText variant="title" headingLevel={1}>
         {props.title}

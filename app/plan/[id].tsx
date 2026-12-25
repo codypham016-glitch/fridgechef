@@ -45,8 +45,7 @@ export default function PlannedMealScreen() {
     );
   }
   return (
-    <Screen>
-      <Button variant="text" label="Back" onPress={close} />
+    <Screen onBack={close}>
       {meal.data ? (
         <MealForm key={meal.data.id} meal={meal.data} onDone={close} />
       ) : meal.isLoadingError ? (

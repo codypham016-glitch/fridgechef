@@ -43,8 +43,7 @@ export default function AskScreen() {
   const failed = recipe.isError && !recipe.data;
 
   return (
-    <Screen>
-      <Button variant="text" label="Back" onPress={close} />
+    <Screen onBack={close}>
       <AppText variant="title" headingLevel={1} style={styles.title}>
         Ask a question
       </AppText>

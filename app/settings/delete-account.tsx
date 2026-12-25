@@ -33,7 +33,7 @@ export default function DeleteAccountScreen() {
   }
 
   return (
-    <Screen>
+    <Screen onBack={close}>
       <AppText variant="title" headingLevel={1}>
         Delete account
       </AppText>

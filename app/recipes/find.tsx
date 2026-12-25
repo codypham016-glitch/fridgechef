@@ -52,7 +52,7 @@ export default function FindRecipesScreen() {
   const foods = stock.data && usableFoods(stock.data, today);
 
   return (
-    <Screen>
+    <Screen onBack={close}>
       <AppText variant="title" headingLevel={1} style={styles.title}>
         Find recipes
       </AppText>

@@ -35,7 +35,7 @@ export default function ShoppingItemScreen() {
   if (!item && found) setItem(found);
 
   return (
-    <Screen>
+    <Screen onBack={close}>
       {item ? (
         <ItemForm item={item} onDone={close} />
       ) : query.isPending ? (

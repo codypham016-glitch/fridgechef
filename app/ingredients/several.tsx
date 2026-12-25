@@ -54,7 +54,7 @@ export default function AddSeveralScreen() {
   };
 
   return (
-    <Screen>
+    <Screen onBack={suggested ? () => setSuggested(null) : close}>
       <AppText variant="title" headingLevel={1} style={styles.title}>
         {suggested ? 'Check the list' : 'Add several'}
       </AppText>

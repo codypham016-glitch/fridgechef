@@ -1,5 +1,4 @@
 import Check from 'lucide-react-native/icons/check';
-import ShoppingBasket from 'lucide-react-native/icons/shopping-basket';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -11,6 +10,8 @@ import { colors, radius, spacing } from '@/constants/theme';
 import { categoryOf, type Starter } from '@/features/inventory/starters';
 import { dishesFrom, type DishIdea } from '@/features/site/dishes';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
+
+import { ToBuy } from './to-buy';
 
 /** Tap foods, and see which everyday dishes they make. Works without an account and without AI. */
 export function WhatsIn({ start }: { start: readonly Starter[] }) {
@@ -39,7 +40,6 @@ export function WhatsIn({ start }: { start: readonly Starter[] }) {
 
 function Dish({ idea: { title, needs, missing } }: { idea: DishIdea }) {
   const ready = missing.length === 0;
-  const Icon = ready ? Check : ShoppingBasket;
   return (
     <View style={styles.dish}>
       <View style={styles.foods}>
@@ -56,17 +56,19 @@ function Dish({ idea: { title, needs, missing } }: { idea: DishIdea }) {
       </View>
       <View style={styles.text}>
         <AppText variant="heading">{title}</AppText>
-        <View style={styles.line}>
-          <Icon
-            size={18}
-            strokeWidth={2.6}
-            color={ready ? colors.leaf : colors.inkSoft}
-            aria-hidden
+        {ready ? (
+          <View style={styles.line}>
+            <Check size={18} strokeWidth={2.6} color={colors.leaf} aria-hidden />
+            <AppText variant="strong" color="leaf" style={styles.fill}>
+              You have everything
+            </AppText>
+          </View>
+        ) : (
+          <ToBuy
+            foods={missing.map((name) => ({ name, category: categoryOf(name) }))}
+            text={`To buy: ${missing.join(' and ').toLowerCase()}`}
           />
-          <AppText variant="strong" color={ready ? 'leaf' : 'ink'} style={styles.fill}>
-            {ready ? 'You have everything' : `To buy: ${missing.join(' and ').toLowerCase()}`}
-          </AppText>
-        </View>
+        )}
       </View>
     </View>
   );
