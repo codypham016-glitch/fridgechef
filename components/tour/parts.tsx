@@ -11,9 +11,11 @@ import { usePassed, useTrack } from './clock';
 export const SCREEN = { width: 340, height: 400 } as const;
 /** How much of the chef shows above a screen: down to the smile. */
 const PEEK = 78;
+/** Room above the chef for its hops, which the edge of the page would cut off. */
+const HOP = 30;
 
 /** Every picture is drawn at this size, then scaled to the room there is. */
-export const STAGE = { width: SCREEN.width, height: SCREEN.height + PEEK } as const;
+export const STAGE = { width: SCREEN.width, height: SCREEN.height + PEEK + HOP } as const;
 
 /** How the chef feels from each moment on. */
 export type Moods = readonly (readonly [at: number, mood: ChefMood])[];
@@ -92,7 +94,7 @@ export const ComingSoon = () => (
 
 const styles = StyleSheet.create({
   stage: { width: STAGE.width, height: STAGE.height, justifyContent: 'flex-end' },
-  chef: { position: 'absolute', top: -2, right: 24 },
+  chef: { position: 'absolute', top: HOP - 2, right: 24 },
   screen: {
     ...floatShadow,
     width: STAGE.width,
