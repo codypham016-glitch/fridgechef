@@ -12,7 +12,12 @@ import type { Aisle } from '@/services/shopping';
  * - Brands are names only, for the ones that sell that kind of food in the United States. No logos and
  *   no package artwork. The list is a shortcut: people can write any other brand.
  */
-export type GrocerySet = { brands?: string; same?: true | string; place?: StorageLocation; items: string };
+export type GrocerySet = {
+  brands?: string;
+  same?: true | string;
+  place?: StorageLocation;
+  items: string;
+};
 export type GroceryFood = {
   name: string;
   aisle: Aisle;
