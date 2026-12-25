@@ -74,6 +74,6 @@ const styles = StyleSheet.create({
   link: { flexGrow: 1 },
   active: { opacity: 0.9 },
   badge: { position: 'absolute', top: spacing.sm, left: spacing.sm, right: spacing.sm },
-  text: { paddingHorizontal: spacing.md, paddingBottom: spacing.md, gap: 2 },
-  name: { fontFamily: fonts.display, fontSize: 17, lineHeight: 20 },
+  text: { paddingHorizontal: spacing.sm + 2, paddingBottom: spacing.md, gap: 2 },
+  name: { fontFamily: fonts.display, fontSize: 16, lineHeight: 19 },
 });

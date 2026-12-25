@@ -15,12 +15,14 @@ import {
   storageLocations,
 } from '@/features/inventory/options';
 import { spacing } from '@/constants/theme';
+import { usableFoods } from '@/features/inventory/freshness';
 import { useIngredients } from '@/features/inventory/queries';
 import type { IngredientCategory, IngredientSort, StorageLocation } from '@/services/inventory';
 import type { DateKey } from '@/utils/dates';
 import { requestErrorMessage } from '@/utils/errors';
 
 import { IngredientTile } from './ingredient-tile';
+import { MakeItLast } from './make-it-last';
 
 const categoryOptions = [
   { value: 'all', label: 'Anything' } as const,
@@ -114,6 +116,7 @@ export function Pantry(props: {
           );
         })
       )}
+      {!isFiltered && <MakeItLast foods={usableFoods(ingredients, today)} limit={6} />}
       {query.hasNextPage && (
         <Button
           variant="secondary"

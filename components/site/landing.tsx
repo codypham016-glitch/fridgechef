@@ -1,6 +1,6 @@
 import Play from 'lucide-react-native/icons/play';
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
@@ -8,11 +8,17 @@ import { ChefSays } from '@/components/common/chef';
 import { Appear, Fidget } from '@/components/common/motion';
 import { Logo } from '@/components/common/logo';
 import { FoodDrawing } from '@/components/inventory/food-drawing';
-import { FoodPicture } from '@/components/inventory/food-picture';
-import { colors, layout, radius, spacing } from '@/constants/theme';
+import { TipCards } from '@/components/inventory/make-it-last';
+import { WhatsIn } from '@/components/recipes/whats-in';
+import { ComingSoon } from '@/components/tour/parts';
+import { colors, foodColors, layout, radius, spacing } from '@/constants/theme';
+import { keepingTip } from '@/features/inventory/keeping';
+import { categoryOf } from '@/features/inventory/starters';
+import { chapters, isComingSoon } from '@/features/tour/chapters';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 
-import { SiteLinks } from './site-page';
+import { MovingPicture } from './moving-picture';
+import { SiteFooter } from './site-footer';
 
 /** The food on the counter, under the chef. */
 const parade = [
@@ -26,46 +32,56 @@ const parade = [
   { drawing: 'lemon', mood: 'happy' },
 ] as const;
 
-/** Each claim is something the app does today. */
+/** Each claim is something the app does today, or is marked as coming soon. */
 const jobs = [
   {
-    title: 'Know what you have',
-    text: 'Add food by typing, scanning a barcode or photographing the shelf. See what to use first.',
-    food: ['Milk', 'dairy'],
+    chapter: 'kitchen',
+    title: 'Know what to use first',
+    text: 'Type your food in or scan the barcode. What is closest to its date moves to the top.',
   },
   {
+    chapter: 'shopping',
+    title: 'Shop by aisle',
+    text: 'Your list sorts itself. What you buy goes straight into your kitchen.',
+  },
+  {
+    chapter: 'recipes',
     title: 'Cook what is there',
-    text: 'Get recipe ideas from your own kitchen, with what you have and what is missing.',
-    food: ['Pasta', 'pasta'],
+    text: 'Recipe ideas from your own kitchen, with what you have and what is missing.',
   },
   {
+    chapter: 'week',
     title: 'Plan the week',
-    text: 'Put meals on days, or let AI fill the empty ones. The food you have is shared out over the week.',
-    food: ['Carrot', 'vegetables'],
-  },
-  {
-    title: 'Buy only the rest',
-    text: 'One tap puts everything the week lacks on a list, sorted by aisle.',
-    food: ['Lemon', 'fruits'],
+    text: 'Put meals on days. One tap puts everything the week lacks on your list.',
   },
 ] as const;
 
-const facts = [
-  ['Free', 'No purchases and no ads.'],
+const keeping = (
+  ['Strawberries', 'Spinach', 'Tomatoes', 'Milk', 'Mushrooms', 'Carrots'] as const
+).map((name) => ({
+  food: { name, category: categoryOf(name) },
+  tip: keepingTip(name)!,
+}));
+
+const questions = [
+  ['What does it cost?', 'Nothing. No purchases and no ads.'],
   [
-    'Allergies come first',
+    'What about allergies?',
     'Every AI recipe is checked against the allergies and diet you enter. The check goes by ingredient names, so always read labels too.',
   ],
   [
-    'AI is your choice',
-    'Nothing goes to an AI service until you allow it. The kitchen, lists and planner work without it.',
+    'Do I have to use AI?',
+    'No. Nothing goes to an AI service until you allow it. The kitchen and shopping list work without it.',
   ],
-  ['Works without signal', 'Keep cooking, and cross off your list in the store.'],
+  ['Does it work in the store?', 'Yes, also without signal. Keep crossing off your list.'],
 ] as const;
 
 /** The website's front page, for people without an account. */
 export function Landing() {
-  const wide = useBreakpoint() !== 'mobile';
+  const { width } = useWindowDimensions();
+  const size = useBreakpoint();
+  const wide = size !== 'mobile';
+  const chef = size === 'desktop' ? 250 : wide ? 170 : width < 350 ? 120 : 170;
   return (
     <ScrollView role="main" style={styles.page}>
       <View style={styles.hero}>
@@ -77,12 +93,12 @@ export function Landing() {
             <Button variant="text" label="Sign in" href="/login" />
           </View>
           <View style={wide && styles.heroRow}>
-            <View style={styles.pitch}>
+            <View style={[styles.pitch, wide && styles.fill]}>
               <AppText
                 variant="title"
                 color="onHeader"
                 headingLevel={1}
-                style={wide ? styles.headline : styles.headlineSmall}
+                style={size === 'desktop' ? styles.headline : styles.headlineSmall}
               >
                 Your fridge just learned to cook.
               </AppText>
@@ -99,8 +115,8 @@ export function Landing() {
                 />
               </View>
             </View>
-            <View style={styles.chef}>
-              <ChefSays size={wide ? 250 : 170}>
+            <View style={[styles.chef, wide && styles.fill]}>
+              <ChefSays size={chef}>
                 <AppText variant="heading">Eggs, cheddar, spinach. I see an omelette.</AppText>
               </ChefSays>
             </View>
@@ -111,39 +127,98 @@ export function Landing() {
           {parade.slice(0, wide ? parade.length : 4).map(({ drawing, mood }, index) => (
             <Appear key={drawing} from="pop" index={index}>
               <Fidget move="hop" index={index}>
-                <FoodDrawing drawing={drawing} mood={mood} size={wide ? 112 : 78} />
+                <FoodDrawing
+                  drawing={drawing}
+                  mood={mood}
+                  size={size === 'desktop' ? 112 : wide ? 84 : width < 350 ? 62 : 78}
+                />
               </Fidget>
             </Appear>
           ))}
         </View>
       </View>
-      <View style={styles.sheet}>
+      <Band title="What's in your fridge?" text="Tap what you have and see what it could become.">
+        <WhatsIn start={['Eggs', 'Cheddar', 'Spinach']} />
+      </Band>
+      <Band title="Your whole kitchen, working together" tint={colors.raised}>
+        <View style={styles.jobs}>
+          {jobs.map((job) => (
+            <Job key={job.chapter} job={job} />
+          ))}
+        </View>
+      </Band>
+      <Band title="Make it last" text="A few ways to keep food fresh for longer.">
+        <TipCards tips={keeping} />
+      </Band>
+      <Band title="Good to know" tint={colors.raised}>
+        <View style={styles.questions}>
+          {questions.map(([title, text]) => (
+            <View key={title} style={[styles.question, wide && styles.half]}>
+              <AppText variant="heading">{title}</AppText>
+              <AppText>{text}</AppText>
+            </View>
+          ))}
+        </View>
+      </Band>
+      <View style={styles.end}>
         <Column>
-          <View style={styles.jobs}>
-            {jobs.map(({ title, text, food }) => (
-              <View key={title} style={[styles.job, wide && styles.half]}>
-                <FoodPicture name={food[0]} category={food[1]} size={76} mood="happy" />
-                <View style={styles.jobText}>
-                  <AppText variant="heading" headingLevel={2}>
-                    {title}
-                  </AppText>
-                  <AppText>{text}</AppText>
-                </View>
-              </View>
-            ))}
+          <View style={styles.endRow}>
+            <AppText variant="title" color="onHeader" headingLevel={2} style={styles.endTitle}>
+              Open your fridge. Start with three things.
+            </AppText>
+            <Button label="Create a free account" href="/signup" />
           </View>
-          <View style={styles.facts}>
-            {facts.map(([title, text]) => (
-              <View key={title} style={[styles.fact, wide && styles.half]}>
-                <AppText variant="strong">{title}</AppText>
-                <AppText>{text}</AppText>
-              </View>
-            ))}
-          </View>
-          <SiteLinks />
         </Column>
       </View>
+      <SiteFooter />
     </ScrollView>
+  );
+}
+
+/** A part of the page, as wide as the window, in a color of its own. */
+function Band(props: { title: string; text?: string; tint?: string; children: ReactNode }) {
+  return (
+    <View
+      role="region"
+      aria-label={props.title}
+      style={[styles.band, props.tint && { backgroundColor: props.tint }]}
+    >
+      <Column>
+        <View style={styles.bandTitle}>
+          <AppText variant="title" headingLevel={2}>
+            {props.title}
+          </AppText>
+          {props.text && <AppText style={styles.lead}>{props.text}</AppText>}
+        </View>
+        {props.children}
+      </Column>
+    </View>
+  );
+}
+
+function Job({ job }: { job: (typeof jobs)[number] }) {
+  const { width } = useWindowDimensions();
+  const chapter = chapters.find(({ id }) => id === job.chapter)!;
+  const wide = width >= 700;
+  const desktop = useBreakpoint() === 'desktop';
+  return (
+    <View
+      style={[
+        styles.job,
+        { backgroundColor: foodColors[chapter.backdrop].tile },
+        wide && styles.jobRow,
+        desktop && styles.half,
+      ]}
+    >
+      <View style={[styles.jobText, wide && styles.fill]}>
+        {isComingSoon(chapter) && <ComingSoon />}
+        <AppText variant="title" headingLevel={2} style={styles.jobTitle}>
+          {job.title}
+        </AppText>
+        <AppText>{job.text}</AppText>
+      </View>
+      <MovingPicture chapter={job.chapter} label={job.title} scale={0.78} />
+    </View>
   );
 }
 
@@ -163,12 +238,12 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   logo: { padding: spacing.sm, borderRadius: radius.card, backgroundColor: colors.white },
   heroRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxl },
-  pitch: { flex: 1, marginTop: spacing.xxl, gap: spacing.lg },
+  pitch: { marginTop: spacing.xxl, gap: spacing.lg },
   headline: { fontSize: 64, lineHeight: 64, letterSpacing: -1 },
   headlineSmall: { fontSize: 44, lineHeight: 45, letterSpacing: -0.6 },
   lead: { fontSize: 18, lineHeight: 27, maxWidth: 460 },
   start: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  chef: { flex: 1, marginTop: spacing.xxl },
+  chef: { marginTop: spacing.xxl },
   counter: {
     marginTop: spacing.xl,
     paddingHorizontal: spacing.lg,
@@ -185,18 +260,30 @@ const styles = StyleSheet.create({
     bottom: 0,
     backgroundColor: colors.forest,
   },
-  sheet: { paddingVertical: spacing.xxl, backgroundColor: colors.paper },
+  band: { paddingVertical: spacing.xxxl + spacing.md, backgroundColor: colors.paper },
+  bandTitle: { marginBottom: spacing.xl, gap: spacing.xs },
   jobs: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg },
   job: {
     width: '100%',
-    flexDirection: 'row',
-    gap: spacing.lg,
-    padding: spacing.lg,
-    borderRadius: radius.card,
-    backgroundColor: colors.raised,
+    alignItems: 'center',
+    gap: spacing.xl,
+    padding: spacing.xl,
+    borderRadius: radius.sheet,
   },
+  jobRow: { flexDirection: 'row' },
   half: { width: '48%', flexGrow: 1 },
-  jobText: { flex: 1, gap: spacing.xs },
-  facts: { marginTop: spacing.xxl, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg },
-  fact: { width: '100%', gap: spacing.xs },
+  jobText: { gap: spacing.sm },
+  jobTitle: { fontSize: 28, lineHeight: 31 },
+  fill: { flex: 1 },
+  questions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xl },
+  question: { width: '100%', gap: spacing.xs },
+  end: { paddingVertical: spacing.xxxl, backgroundColor: colors.header },
+  endRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.xl,
+  },
+  endTitle: { flexShrink: 1 },
 });

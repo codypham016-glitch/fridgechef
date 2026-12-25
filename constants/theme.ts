@@ -119,7 +119,7 @@ export const radius = { control: 16, card: 24, sheet: 32, pill: 999 } as const;
 
 export const breakpoints = { tablet: 768, desktop: 1100 } as const;
 
-export const layout = { form: 560, page: 1040, sidebar: 224, rail: 96 } as const;
+export const layout = { form: 560, page: 1200, sidebar: 224, rail: 96 } as const;
 
 export const MIN_TOUCH_TARGET = 44;
 

@@ -11,7 +11,7 @@ test('someone signs up, confirms their email and sets up their kitchen', async (
   const { page, faults } = await visitor();
   const email = `new-${randomUUID().slice(0, 8)}@example.test`;
   await page.goto(APP);
-  await page.getByRole('link', { name: 'Create a free account' }).click();
+  await page.getByRole('link', { name: 'Create a free account' }).first().click();
   await page.getByLabel('Your name').fill('Sam');
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
