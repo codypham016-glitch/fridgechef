@@ -45,6 +45,7 @@ export function LegalText({ sections }: { sections: readonly LegalSection[] }) {
 export function SiteLinks() {
   return (
     <View role={isWeb ? 'contentinfo' : undefined} style={styles.links}>
+      <Button variant="text" label="Tour" href="/tour" />
       <Button variant="text" label="Privacy" href="/privacy" />
       <Button variant="text" label="Terms" href="/terms" />
       <Button variant="text" label="Support" href="/support" />

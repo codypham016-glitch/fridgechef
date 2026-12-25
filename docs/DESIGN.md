@@ -2,26 +2,39 @@
 
 How FridgeChef looks and reads. Read it before building or changing a screen. It replaces the earlier
 "kitchen ledger" direction: the product owner chose the apps in [REFERENCES.md](REFERENCES.md) as the
-visual reference, and gave us the logo.
+visual reference, gave us the logo, and picked the "Little chef" look.
 
 ## The idea
 
 A real grocery app, not a dashboard. Food is always shown as a picture with its name, and the next thing
-to do with it is one tap away. A deep green header holds the title and tools. The content sits on a light
-sheet that curves up over it.
+to do with it is one tap away. A sunny yellow header holds the title and tools. The content sits on a
+light sheet that curves up over it. The little fridge from the logo is a character who talks you through
+your food, and the food itself has faces.
+
+## The chef
+
+- `Chef` and `ChefSays` in `components/common/chef.tsx`. One chef on a screen, never two.
+- Four moods. `happy`: every day. `cheering`: something went well. `worried`: food to use very soon, or
+  something that didn't work. `sleepy`: nothing to do yet.
+- It says one short, useful thing, always in words. The drawing is decorative for screen readers.
+- It belongs in greetings, empty screens and finished meals. Not in lists, forms or error messages about
+  someone's account.
+- It never jokes about food that is past its date, and never says food is safe.
 
 ## Logo
 
 - `assets/brand/logo.webp` is the original. Everything in `assets/images` is cut from it. Don't redraw or
   recolor it.
-- Always on white or off-white, also in the dark scheme. Its lettering is dark green and disappears on the green header.
+- Always on white or off-white, also in the dark scheme. Its lettering is dark green and disappears on dark green.
 - `Logo` where the name can be read, from about 130 wide. `LogoMark` in smaller places.
 
 ## Color
 
 Tokens are in `constants/theme.ts`, and `__tests__/theme.test.ts` checks their contrast.
 
-- **Forest**: headers, the main button, whatever is selected. Not headings, not cards.
+- **Sunny header**: `header`, yellow by day and deep green in the dark. Text and controls on it use
+  `onHeader`, `headerSoft`, `headerLift` and `onHeaderLift`. The current tab uses it too.
+- **Forest**: the main button, whatever is selected. Not headings, not cards.
 - **Orange**: adding food, and food to use soon. The text on it is ink, never white.
 - **Clay**: past its date, errors, throwing away. Nothing else.
 - **Paper, white, neutral**: the page, the groups on it, and pressed rows.
@@ -33,15 +46,15 @@ Tokens are in `constants/theme.ts`, and `__tests__/theme.test.ts` checks their c
 
 ## Type
 
-Figtree, in three weights. Bold for titles and headings, semibold for names and labels, regular for the
-rest. Sizes come from `typography`. Inputs are at least 16px, so iOS doesn't zoom in on them.
+Gabarito ExtraBold for titles, headings and buttons. Figtree for everything else: semibold for names and
+labels, regular for the rest. Sizes come from `typography`. Inputs are at least 16px, so iOS doesn't zoom in on them.
 
 ## Layout
 
-- **Tab screens** use `TabScreen`: green header, light sheet. **Forms and details** use `Screen`: a plain
+- **Tab screens** use `TabScreen`: colored header, light sheet. Home puts the chef in its `hero`. **Forms and details** use `Screen`: a plain
   page, one column.
 - White groups hold lists. A card never holds another card.
-- Three radii: 12 for controls, 16 for groups, 24 for the sheet. Pills for tabs, chips and badges.
+- Three radii: 16 for controls, 24 for groups, 32 for the sheet. Pills for tabs, chips and badges.
 - One shadow, on what floats: the + button and the toast.
 - Food appears as tiles in Kitchen, a sideways row on Home and rows in Shopping. Give a new screen the
   shape its job needs, not the shape of the last one.
@@ -51,6 +64,9 @@ rest. Sizes come from `typography`. Inputs are at least 16px, so iOS doesn't zoo
 
 - `FoodPicture` draws the food by name. With no true match it shows the category's icon. Never a
   similar food: a wrong picture is worse than none.
+- The drawings are colored in, with a dark ink outline. `FoodDrawing` adds a face when it gets a mood and
+  `constants/food-faces.ts` has a place for one: happy, or worried when the food is due very soon. Food
+  past its date gets no face, and neither do small list pictures.
 - Your own photo comes first on an ingredient's page.
 - Lucide for every other icon. No emoji.
 

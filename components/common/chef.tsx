@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 
-import { chefColors, colors, radius, spacing } from '@/constants/theme';
+import { chefColors, colors, isDark, radius, spacing } from '@/constants/theme';
 
 const RATIO = 240 / 200;
 
@@ -23,7 +23,7 @@ export function Chef({ size, mood = 'happy' }: { size: number; mood?: ChefMood }
     <View aria-hidden style={{ width: size, height: size * RATIO, flexShrink: 0 }}>
       <Svg width="100%" height="100%" viewBox="0 0 200 240">
         <G stroke={INK} strokeWidth={5} strokeLinejoin="round" strokeLinecap="round" fill="none">
-          <Path d="M76 212v18M124 212v18" strokeWidth={12} />
+          <Path d="M76 212v18M124 212v18" strokeWidth={12} stroke={LIMB} />
           <Arms mood={mood} />
           <Rect x={48} y={72} width={104} height={142} rx={24} fill={chefColors.door} />
           <Path
@@ -46,23 +46,30 @@ export function Chef({ size, mood = 'happy' }: { size: number; mood?: ChefMood }
 }
 
 const INK = chefColors.ink;
+/** Arms and legs stand on the page itself, where ink disappears in the dark. */
+const LIMB = isDark ? chefColors.door : INK;
 
 function Arms({ mood }: { mood: ChefMood }) {
   if (mood === 'sleepy') {
-    return <Path d="M50 138c-14 8-18 24-14 40M150 138c14 8 18 24 14 40" strokeWidth={10} />;
+    return (
+      <Path d="M50 138c-14 8-18 24-14 40M150 138c14 8 18 24 14 40" strokeWidth={10} stroke={LIMB} />
+    );
   }
   if (mood === 'worried') {
     // Both hands to the cheeks.
-    return <Path d="M50 160c-24 2-32-14-22-34M150 160c24 2 32-14 22-34" strokeWidth={10} />;
+    return (
+      <Path d="M50 160c-24 2-32-14-22-34M150 160c24 2 32-14 22-34" strokeWidth={10} stroke={LIMB} />
+    );
   }
   return (
     <>
       <Path
         d={mood === 'cheering' ? 'M50 136c-18-4-28-20-28-40' : 'M50 140c-20 4-30 18-32 34'}
         strokeWidth={10}
+        stroke={LIMB}
       />
-      <Path d="M150 136c18-4 28-20 28-38" strokeWidth={10} />
-      <Path d="M178 98l4-44" strokeWidth={7} />
+      <Path d="M150 136c18-4 28-20 28-38" strokeWidth={10} stroke={LIMB} />
+      <Path d="M178 98l4-44" strokeWidth={7} stroke={LIMB} />
       <Path d="M170 20h26l-3 36h-20z" fill={chefColors.scarf} />
     </>
   );
@@ -109,11 +116,13 @@ export function ChefSays(props: {
   children: ReactNode;
 }) {
   const { mood, size = 132, children } = props;
+  // Large text needs the full width, so the chef moves below it.
+  const stacked = useWindowDimensions().fontScale > 1.3;
   return (
-    <View style={styles.row}>
-      <View style={styles.bubble}>
+    <View style={stacked ? styles.stack : styles.row}>
+      <View style={[styles.bubble, !stacked && styles.beside]}>
         {children}
-        <View style={styles.tail}>
+        <View style={[styles.tail, stacked && styles.hidden]}>
           <Svg width={18} height={22} viewBox="0 0 18 22">
             <Path d="M0 0L18 13L0 22z" fill={colors.raised} />
           </Svg>
@@ -126,9 +135,10 @@ export function ChefSays(props: {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  stack: { alignItems: 'flex-start', gap: spacing.md },
+  beside: { flex: 1, minWidth: 0 },
+  hidden: { display: 'none' },
   bubble: {
-    flex: 1,
-    minWidth: 0,
     maxWidth: 460,
     padding: spacing.lg,
     gap: spacing.xs,

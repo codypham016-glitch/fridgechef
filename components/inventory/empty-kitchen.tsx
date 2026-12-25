@@ -30,6 +30,7 @@ export function EmptyKitchen() {
       <View style={styles.actions}>
         <Button label="Add ingredient" href="/ingredients/new" />
         <Button variant="secondary" label="Add several" href="/ingredients/several" />
+        <Button variant="text" label="Watch the tour" href="/tour" />
       </View>
     </View>
   );
