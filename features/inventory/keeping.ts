@@ -45,9 +45,13 @@ const tips: readonly { foods: string; text: string }[] = [
   { foods: 'Lemons, Limes', text: 'Loose in the crisper drawer.' },
 ];
 
+/** Named after a food above, but kept in another way. */
+const UNLIKE =
+  'Apple butter, Cookie butter, Cashew butter, Sunflower seed butter, Condensed milk, Evaporated milk, Malted milk, Chocolate milk, Strawberry milk, Rice milk, Cashew milk, Pea milk, Macadamia milk, Garlic bread, Breath mints, Peeled garlic, Minced garlic, Fruit salad';
+
 const byFood = new Map<string, string | null>([
   // The rest have none, so that "peanut butter" isn't taken for butter.
-  ...commonFoods.map((food) => [foodKey(food), null] as const),
+  ...[...commonFoods, ...UNLIKE.split(', ')].map((food) => [foodKey(food), null] as const),
   ...tips.flatMap(({ foods, text }) =>
     foods.split(', ').map((food) => [foodKey(food), text] as const),
   ),

@@ -55,6 +55,37 @@ test('an empty kitchen is filled with a few taps', async () => {
   assert.deepEqual(faults, []);
 });
 
+test('groceries are picked by type and brand, for the kitchen and for the list', async () => {
+  const person = await createPerson();
+  const { page, faults } = await signedIn(person);
+  await page.goto(`${APP}/groceries`);
+  await page.getByRole('checkbox', { name: 'Whole milk', exact: true }).click();
+  await page.getByRole('radio', { name: 'Hood', exact: true }).click();
+  await page.getByLabel('Search groceries and brands').fill('oatly');
+  await page.getByRole('checkbox', { name: 'Oat milk, Oatly' }).click();
+  await page.getByRole('button', { name: 'Add 2 items' }).dblclick();
+  await page.getByText('2 items added to your kitchen').waitFor();
+  const added = await rows('ingredients', person.id);
+  assert.deepEqual(added.map(({ name, brand }) => `${brand} ${name}`).sort(), [
+    'Hood Whole milk',
+    'Oatly Oat milk',
+  ]);
+
+  await page.goto(`${APP}/groceries?to=shopping`);
+  await page.getByRole('radio', { name: 'Vegetables' }).click();
+  await page.getByRole('checkbox', { name: 'Roma tomatoes' }).click();
+  await page.getByLabel('Search groceries and brands').fill('oatly');
+  await page.getByRole('checkbox', { name: 'Oat milk, Oatly' }).click();
+  await page.getByRole('button', { name: 'Add 2 items' }).dblclick();
+  await page.getByText('2 items added to your list').waitFor();
+  const listed = await rows('shopping_items', person.id);
+  assert.deepEqual(listed.map((item) => `${item.category}: ${item.ingredient_name}`).sort(), [
+    'dairy: Oatly oat milk',
+    'produce: Roma tomatoes',
+  ]);
+  assert.deepEqual(faults, []);
+});
+
 test('using food in time cheers up the fridge and starts a streak, and undoing takes it back', async () => {
   const person = await createPerson();
   await fillKitchen(person.id);

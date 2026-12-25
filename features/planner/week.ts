@@ -1,6 +1,12 @@
 import { z } from 'zod';
 
-import { matchKey, matchRecipe, STAPLES, type MatchedIngredient } from '@/features/recipes/match';
+import {
+  matchKey,
+  matchKeys,
+  matchRecipe,
+  STAPLES,
+  type MatchedIngredient,
+} from '@/features/recipes/match';
 import { fromBase, toBase } from '@/features/recipes/units';
 import { classifyFood } from '@/features/shopping/foods';
 import type { MealType, PlannedMeal } from '@/services/planner';
@@ -62,7 +68,7 @@ export type WeekMatch = {
   shared: { name: string; meals: number }[];
 };
 
-type Lot = { key: string; expires: DateKey | null; kind: string | null; left: number };
+type Lot = { keys: readonly string[]; expires: DateKey | null; kind: string | null; left: number };
 
 /**
  * Shares the kitchen out over the coming meals, in the order they are cooked. Food used on Monday is
@@ -79,7 +85,7 @@ export function matchWeek(
     .map((item) => {
       const base = item.quantity === null ? null : toBase(item.quantity, item.unit);
       return {
-        key: matchKey(item.name),
+        keys: matchKeys(item.name),
         expires: item.expiration_date,
         kind: base?.kind ?? null,
         left: base?.amount ?? 0,
@@ -136,7 +142,9 @@ export function matchWeek(
  * is lacking but nobody can say how much.
  */
 function takeFrom(lots: Lot[], key: string, item: MatchedIngredient, date: DateKey): number | null {
-  const usable = lots.filter((lot) => lot.key === key && (!lot.expires || lot.expires >= date));
+  const usable = lots.filter(
+    (lot) => lot.keys.includes(key) && (!lot.expires || lot.expires >= date),
+  );
   if (usable.length === 0) return item.needed;
   if (item.needed === null)
     return usable.some((lot) => lot.kind === null || lot.left > 0) ? 0 : null;

@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/common/app-text';
 import { Appear } from '@/components/common/motion';
 import { Touchable } from '@/components/common/touchable';
-import { foodLooks, FoodPicture } from '@/components/inventory/food-picture';
+import { FoodPicture, tileColor } from '@/components/inventory/food-picture';
 import { colors, fonts, radius, spacing } from '@/constants/theme';
 import { categoryOf } from '@/features/inventory/starters';
 
@@ -31,7 +31,7 @@ export function AddTiles(props: {
             accessibilityRole="button"
             accessibilityLabel={`Add ${name}`}
             onPress={() => props.onAdd(name)}
-            baseStyle={[styles.tile, { backgroundColor: foodLooks[categoryOf(name)].color.tile }]}
+            baseStyle={[styles.tile, { backgroundColor: tileColor(name, categoryOf(name)) }]}
             hoverStyle={styles.active}
             pressedStyle={styles.active}
           >

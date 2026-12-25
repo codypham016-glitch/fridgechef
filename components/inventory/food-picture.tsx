@@ -18,7 +18,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Fidget } from '@/components/common/motion';
 import { foodColors, radius } from '@/constants/theme';
-import { findDrawing } from '@/features/inventory/food-picture';
+import { findDrawing, tintOf } from '@/features/inventory/food-picture';
 import type { IngredientCategory } from '@/services/inventory';
 
 import { FoodDrawing, type FoodMood } from './food-drawing';
@@ -45,6 +45,12 @@ export const foodLooks: Record<
   other: { color: foodColors.gray, icon: Package },
 };
 
+/** The tile a food lies on, in its own color, or that of its category when it has none. */
+export function tileColor(name: string, category: IngredientCategory): string {
+  const tint = tintOf(name);
+  return tint ? foodColors[tint].tile : foodLooks[category].color.tile;
+}
+
 /**
  * The food itself when it can be drawn, or its category. Decorative: the name is always beside it.
  * Give it a `size` for a square, or leave that out to fill the parent's width.
@@ -68,7 +74,7 @@ export function FoodPicture(props: {
       aria-hidden
       style={[
         styles.tile,
-        { backgroundColor: color.tile },
+        { backgroundColor: tileColor(name, props.category) },
         size ? { width: size, height: size, borderRadius: radius.control } : styles.wide,
         props.badged && styles.badged,
       ]}

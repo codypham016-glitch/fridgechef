@@ -5,12 +5,13 @@ import { AppText } from '@/components/common/app-text';
 import { Touchable } from '@/components/common/touchable';
 import { fonts, radius, spacing } from '@/constants/theme';
 import { freshnessStatus } from '@/features/inventory/freshness';
+import { nameAndBrand } from '@/features/inventory/ingredient-form';
 import { formatQuantity } from '@/features/inventory/quantity';
 import type { Ingredient } from '@/services/inventory';
 import type { DateKey } from '@/utils/dates';
 
 import { DateMark } from './date-mark';
-import { foodLooks, FoodPicture } from './food-picture';
+import { FoodPicture, tileColor } from './food-picture';
 
 /** An ingredient at a glance: its picture, how long it has, and how much there is. */
 export function IngredientTile(props: {
@@ -20,7 +21,8 @@ export function IngredientTile(props: {
   action?: ReactNode;
 }) {
   const { ingredient, today } = props;
-  const { name, expiration_date: date } = ingredient;
+  const { expiration_date: date } = ingredient;
+  const { name, brand } = nameAndBrand(ingredient);
   const status = date && freshnessStatus(date, today);
   // Food past its date gets no face: what to do with it is for people to decide.
   const mood = status === 'past' ? undefined : status === 'approaching' ? 'worried' : 'happy';
@@ -28,7 +30,7 @@ export function IngredientTile(props: {
   return (
     <View
       role="listitem"
-      style={[styles.tile, { backgroundColor: foodLooks[ingredient.category].color.tile }]}
+      style={[styles.tile, { backgroundColor: tileColor(name, ingredient.category) }]}
     >
       <Touchable
         squish
@@ -47,6 +49,11 @@ export function IngredientTile(props: {
           <AppText variant="strong" numberOfLines={2} style={styles.name}>
             {name}
           </AppText>
+          {brand && (
+            <AppText variant="fine" color="ink" numberOfLines={1}>
+              {brand}
+            </AppText>
+          )}
           {quantity && (
             <AppText variant="label" color="ink">
               {quantity}

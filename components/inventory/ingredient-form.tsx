@@ -11,6 +11,7 @@ import { ErrorNote } from '@/components/common/feedback';
 import { Section } from '@/components/common/list';
 import { TextField } from '@/components/common/text-field';
 import { spacing } from '@/constants/theme';
+import { brandsFor } from '@/features/groceries/catalog';
 import {
   draftSchema,
   emptyIngredient,
@@ -75,6 +76,7 @@ export function IngredientForm(props: {
       return known.success;
     },
   });
+  const brands = brandsFor(values.name, 6);
   const hasErrors = Object.values(errors).some(Boolean);
 
   function changeExpirationDate(date: string) {
@@ -107,6 +109,15 @@ export function IngredientForm(props: {
             onChangeText={(value) => set('brand', value)}
             error={errors.brand}
           />
+          {values.brand === '' && brands.length > 0 && (
+            <ChoiceChips
+              hideLabel
+              label="Common brands"
+              options={brands.map((brand) => ({ value: brand, label: brand }))}
+              value={null}
+              onChange={(brand) => set('brand', brand)}
+            />
+          )}
         </View>
       </Section>
 

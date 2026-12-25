@@ -157,6 +157,12 @@ export default function ShoppingScreen() {
                   names={staples}
                   onAdd={addName}
                 />
+                <Button
+                  variant="secondary"
+                  label="Browse all groceries"
+                  href={{ pathname: '/groceries', params: { to: 'shopping' } }}
+                  style={styles.browse}
+                />
               </Section>
             )}
           </View>
@@ -241,6 +247,7 @@ const styles = StyleSheet.create({
   side: { flex: 2, minWidth: 0, gap: spacing.xl },
   below: { marginTop: spacing.xl, gap: spacing.xl },
   error: { marginBottom: spacing.lg },
+  browse: { alignSelf: 'flex-start', marginTop: spacing.lg },
   total: { marginTop: spacing.xl },
   crossedOff: {
     marginTop: spacing.xl,

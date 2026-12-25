@@ -1,8 +1,9 @@
 import { formatQuantity, toSingularUnit } from '@/features/inventory/quantity';
+import { foodKeyOf, searchGroceries, withBrand } from '@/features/groceries/catalog';
 import type { IngredientCategory, StorageLocation } from '@/services/inventory';
 import type { Aisle, PastItem, ShoppingItem, StockItem } from '@/services/shopping';
 
-import { classifyFood, commonFoods, foodKey, kindForAisle, type FoodKind } from './foods';
+import { allFoods, classifyFood, foodKey, kindForAisle, type FoodKind } from './foods';
 import { aisles } from './options';
 
 const SUGGESTION_LIMIT = 5;
@@ -59,15 +60,21 @@ export function suggestItems(
 ): string[] {
   const start = typed.trim().toLowerCase();
   if (start === '') return [];
+  const branded = searchGroceries(typed, { onlyFood: false }).flatMap(({ grocery, brand }) =>
+    brand ? [withBrand(grocery.name, brand)] : [],
+  );
   const needed = known.list.filter((item) => !item.is_purchased);
   const names = without(needed, [
     ...known.purchases.map((item) => item.name),
     ...known.stock.map((item) => item.name),
-    ...commonFoods,
+    ...allFoods,
+    // Only what has a brand in it: "oat" already found the rest.
+    ...branded,
   ]).filter((name) => name.toLowerCase() !== start);
   const first = names.filter((name) => name.toLowerCase().startsWith(start));
   const later = names.filter(
-    (name) => !first.includes(name) && name.toLowerCase().includes(` ${start}`),
+    (name) =>
+      !first.includes(name) && (name.toLowerCase().includes(` ${start}`) || branded.includes(name)),
   );
   return [...first, ...later].slice(0, SUGGESTION_LIMIT);
 }
@@ -100,8 +107,8 @@ function without(list: readonly ShoppingItem[], names: readonly string[]): strin
 
 /** What the kitchen already holds of something on the list, in words. Null when none. */
 export function describeStock(name: string, stock: readonly StockItem[]): string | null {
-  const key = foodKey(name);
-  const here = stock.filter((item) => item.consumed_at === null && foodKey(item.name) === key);
+  const key = foodKeyOf(name);
+  const here = stock.filter((item) => item.consumed_at === null && foodKeyOf(item.name) === key);
   if (here.length === 0) return null;
 
   const totals = new Map<string, { quantity: number; unit: string | null }>();
@@ -128,8 +135,8 @@ export function suggestPlace(
   item: Pick<ShoppingItem, 'ingredient_name' | 'unit' | 'category'>,
   stock: readonly StockItem[],
 ): { place: StorageLocation | null; category: IngredientCategory } {
-  const key = foodKey(item.ingredient_name);
-  const before = stock.find((owned) => foodKey(owned.name) === key);
+  const key = foodKeyOf(item.ingredient_name);
+  const before = stock.find((owned) => foodKeyOf(owned.name) === key);
   if (before) return { place: before.storage_location, category: before.category };
   return kindOf(item);
 }

@@ -8,7 +8,7 @@ import { keepingTips } from '@/features/inventory/keeping';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import type { IngredientCategory } from '@/services/inventory';
 
-import { foodLooks, FoodPicture } from './food-picture';
+import { FoodPicture, tileColor } from './food-picture';
 
 type Food = { name: string; category: IngredientCategory };
 
@@ -36,7 +36,7 @@ export function TipCards({ tips }: { tips: readonly { food: Food; tip: string }[
         >
           <View
             role="listitem"
-            style={[styles.card, { backgroundColor: foodLooks[food.category].color.tile }]}
+            style={[styles.card, { backgroundColor: tileColor(food.name, food.category) }]}
           >
             <FoodPicture name={food.name} category={food.category} size={84} />
             <View style={styles.text}>

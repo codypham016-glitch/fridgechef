@@ -13,7 +13,7 @@ import { TextField } from '@/components/common/text-field';
 import { Touchable } from '@/components/common/touchable';
 import { colors, MIN_TOUCH_TARGET, radius, spacing } from '@/constants/theme';
 import { helpErrorMessage, useAskHelp } from '@/features/cooking/queries';
-import { matchKey, matchRecipe } from '@/features/recipes/match';
+import { matchKey, matchKeys, matchRecipe } from '@/features/recipes/match';
 import { useRecipe } from '@/features/recipes/queries';
 import { useStock } from '@/features/shopping/queries';
 import { useBusy } from '@/hooks/use-busy';
@@ -174,7 +174,7 @@ function Answer(props: {
 }) {
   const { answer } = props;
   const atHome = new Set(
-    props.stock.filter((item) => item.consumed_at === null).map((item) => matchKey(item.name)),
+    props.stock.filter((item) => item.consumed_at === null).flatMap((item) => matchKeys(item.name)),
   );
   return (
     <View style={styles.answer}>

@@ -1,8 +1,10 @@
 import { foodDrawings, type FoodDrawing } from '@/constants/food-drawings';
-import { foodKey } from '@/features/shopping/foods';
+import type { ArtColor, FoodArt } from '@/constants/food-art';
+import { drawingTints, type FoodTint } from '@/constants/food-tints';
+import { foodKey, groceries, shelves } from '@/features/groceries/catalog';
 
 /** Everyday names for foods that are drawn under another name. */
-const alsoCalled: Record<string, FoodDrawing> = {
+const alsoCalled: Record<string, string> = {
   pea: 'snap pea',
   'green onion': 'scallion',
   shallot: 'onion',
@@ -44,18 +46,96 @@ const alsoCalled: Record<string, FoodDrawing> = {
   broth: 'chicken broth',
   stock: 'chicken broth',
   yeast: 'active dry yeast',
+  'curry leave': 'curry leaf',
+  bun: 'burger bun',
+  roll: 'dinner roll',
+  'sushi roll': 'sushi',
+  tortilla: 'flour tortilla',
+  muffin: 'blueberry muffin',
+  oatmeal: 'instant oatmeal',
+  jam: 'strawberry jam',
+  popcorn: 'butter popcorn',
+  detergent: 'laundry detergent',
+  foil: 'aluminum foil',
+  'whole carrot': 'carrot',
+  'beefsteak tomato': 'tomato',
+  'yellow onion': 'onion',
+  'garlic bulb': 'garlic',
+  'red bell pepper': 'bell pepper',
+  'thai chily': 'chili pepper',
+  'iceberg lettuce': 'lettuce',
+  'green cabbage': 'cabbage',
+  'cremini mushroom': 'mushroom',
+  'celery root': 'celeriac',
+  'corn on the cob': 'corn',
+  'new york strip steak': 'steak beef',
+  'fingerling potato': 'potato',
 };
 
+const art = new Map(groceries.flatMap(({ key, art }) => (art ? [[key, art] as const] : [])));
+/** Foods without a drawing under their own name borrow one of their types': "Bread" shows a slice. */
+const stands = new Map(
+  shelves.flatMap(({ foods }) =>
+    foods.map(({ name, picture, types }) => [
+      foodKey(name),
+      foodKey(picture === name ? types[0]!.name : picture),
+    ]),
+  ),
+);
+
+/** One of the drawings from the collection, by name, or one of FridgeChef's own. */
+export type FoodLook = FoodDrawing | FoodArt;
+
+function lookOf(key: string): FoodLook | null {
+  const own = art.get(key);
+  if (own) return own;
+  if (Object.hasOwn(foodDrawings, key)) return key as FoodDrawing;
+  return Object.hasOwn(alsoCalled, key) ? lookOf(alsoCalled[key]!) : null;
+}
+
 /**
- * The drawing for a food, or null when there is no true match. English names end with what the
- * thing is, so "organic baby spinach" is spinach, but "chicken nuggets" gets no chicken.
+ * The picture of a food, or null when there is no true match. English names end with what the
+ * thing is, so "organic baby spinach" is spinach, but "chicken casserole" gets no chicken.
  */
-export function findDrawing(name: string): FoodDrawing | null {
+export function findDrawing(name: string): FoodLook | null {
   const words = foodKey(name).split(' ');
   for (let start = 0; start < words.length; start++) {
     const key = words.slice(start).join(' ');
-    if (Object.hasOwn(foodDrawings, key)) return key as FoodDrawing;
-    if (Object.hasOwn(alsoCalled, key)) return alsoCalled[key]!;
+    const found = lookOf(key) ?? lookOf(stands.get(key) ?? '');
+    if (found) return found;
   }
   return null;
+}
+
+/** Tiles for the colors of FridgeChef's own drawings. White and gray say nothing. */
+const artTints: Partial<Record<ArtColor, FoodTint>> = {
+  red: 'rose',
+  rose: 'rose',
+  pink: 'rose',
+  blush: 'rose',
+  plum: 'rose',
+  lilac: 'rose',
+  orange: 'peach',
+  apricot: 'peach',
+  sand: 'peach',
+  brown: 'peach',
+  cocoa: 'peach',
+  yellow: 'butter',
+  butter: 'butter',
+  green: 'green',
+  forest: 'green',
+  lime: 'green',
+  mint: 'green',
+  teal: 'green',
+  sky: 'blue',
+  blue: 'blue',
+  navy: 'blue',
+};
+
+/** The tile that suits a food's picture, or null when its category should decide. */
+export function tintOf(name: string): FoodTint | null {
+  const look = findDrawing(name);
+  if (look === null) return null;
+  if (typeof look === 'string') return drawingTints.get(look) ?? null;
+  return artTints[look.a] ?? artTints[look.b] ?? null;
 }

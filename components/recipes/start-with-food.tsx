@@ -5,7 +5,7 @@ import { Grid } from '@/components/common/grid';
 import { Section } from '@/components/common/list';
 import { Touchable } from '@/components/common/touchable';
 import { DateMark } from '@/components/inventory/date-mark';
-import { foodLooks, FoodPicture } from '@/components/inventory/food-picture';
+import { FoodPicture, tileColor } from '@/components/inventory/food-picture';
 import { fonts, radius, spacing } from '@/constants/theme';
 import { usableFoods } from '@/features/inventory/freshness';
 import type { StockItem } from '@/services/shopping';
@@ -24,7 +24,7 @@ export function StartWithFood({ stock, today }: { stock: readonly StockItem[]; t
           <View
             key={id}
             role="listitem"
-            style={[styles.tile, { backgroundColor: foodLooks[category].color.tile }]}
+            style={[styles.tile, { backgroundColor: tileColor(name, category) }]}
           >
             <Touchable
               squish

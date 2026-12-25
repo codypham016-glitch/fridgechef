@@ -1,6 +1,6 @@
 import type { IngredientCategory, StorageLocation } from '@/services/inventory';
 import type { Aisle } from '@/services/shopping';
-import { singularWord } from '@/supabase/functions/_shared/food-rules';
+import { foodKey, groceries } from '@/features/groceries/catalog';
 
 export type FoodKind = {
   aisle: Aisle;
@@ -138,16 +138,29 @@ const groups: readonly (FoodKind & { names: string })[] = [
   },
 ];
 
-/** The same for "Tomatoes", "tomato" and " TOMATO ", so lists, history and kitchen can be compared. */
-export function foodKey(name: string): string {
-  return name.trim().toLowerCase().split(/\s+/).map(singularWord).join(' ');
-}
+export { foodKey };
 
-const foods = groups.flatMap(({ names, ...kind }) =>
+const everyday = groups.flatMap(({ names, ...kind }) =>
   names.split(', ').map((name) => ({ name, words: foodKey(name).split(' '), kind })),
 );
+const everydayKeys = new Set(everyday.map(({ words }) => words.join(' ')));
 
-export const commonFoods: readonly string[] = foods.map((food) => food.name);
+/** Everyday names first, then every type in the grocery list, such as "Whole milk". */
+const foods = [
+  ...everyday,
+  ...groceries
+    .filter(({ key }) => !everydayKeys.has(key))
+    .map(({ name, key, aisle, category, place }) => ({
+      name,
+      words: key.split(' '),
+      kind: { aisle, category, place } satisfies FoodKind,
+    })),
+];
+
+/** Everyday foods by their plain names. */
+export const commonFoods: readonly string[] = everyday.map((food) => food.name);
+/** Those, and all their types. */
+export const allFoods: readonly string[] = foods.map((food) => food.name);
 
 const CANS = ['can', 'tin', 'jar'];
 /** Where something in an aisle is usually kept, when nothing else is known about it. */

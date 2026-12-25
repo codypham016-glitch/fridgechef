@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { splitBrand } from '@/features/groceries/catalog';
 import type { Ingredient, IngredientFields } from '@/services/inventory';
 import { isDateKey } from '@/utils/dates';
 
@@ -79,10 +80,15 @@ export const emptyIngredient: IngredientValues = {
   notes: '',
 };
 
+/** A shopping list has one line for both, so food put away from it can have its brand in its name. */
+export const nameAndBrand = ({ name, brand }: Pick<Ingredient, 'name' | 'brand'>) =>
+  brand ? { name, brand } : splitBrand(name);
+
 export function toIngredientValues(ingredient: Ingredient): IngredientValues {
+  const { name, brand } = nameAndBrand(ingredient);
   return {
-    name: ingredient.name,
-    brand: ingredient.brand ?? '',
+    name,
+    brand: brand ?? '',
     barcode: ingredient.barcode ?? '',
     location: ingredient.storage_location,
     category: ingredient.category,

@@ -39,7 +39,8 @@ Tokens are in `constants/theme.ts`, and `__tests__/theme.test.ts` checks their c
 - **Orange**: adding food, and food to use soon. The text on it is ink, never white.
 - **Clay**: past its date, errors, throwing away. Nothing else.
 - **Paper, white, neutral**: the page, the groups on it, and pressed rows.
-- **Food colors**: the tile behind a food picture, one per kind of food. They carry no other meaning.
+- **Food colors**: the tile behind a food picture, in the food's own color, or one per kind of food when
+  the picture has no clear color. They carry no other meaning. Use `tileColor`.
 - **Dark**: follows the device, read when the app opens. `forest`, `orange` and `clay` are fills and stay the
   same. As text or icons on the page, use `leaf`, `ink` and `rust`. Text on a fill is `white` or `night`,
   never `ink`, which turns light. The logo gets a white plate.
@@ -83,6 +84,10 @@ has, and leave it out when there is nothing true to say.
 - The drawings are colored in, with a dark ink outline. `FoodDrawing` adds a face when it gets a mood and
   `constants/food-faces.ts` has a place for one: happy, or worried when the food is due very soon. Food
   past its date gets no face, and neither do small list pictures.
+- No two types of a food look the same, and a test checks that. Whole milk and oat milk are different
+  packages. Our own drawings are in `constants/food-art.ts`: a shape, two colors and a sign of what is inside.
+- Brands are words, never pictures. Don't copy a logo or a package, and don't dress a drawing in a brand's
+  colors. The page with brands says that the names belong to their owners.
 - Your own photo comes first on an ingredient's page.
 - Lucide for every other icon. No emoji.
 

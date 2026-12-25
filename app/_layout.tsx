@@ -92,6 +92,7 @@ function RootNavigator() {
       >
         <Stack.Protected guard={home === '(tabs)'} redirectTo={entrance}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="groceries" options={{ title: 'Browse groceries' }} />
           <Stack.Screen
             name="ingredients/new"
             options={{ presentation: 'modal', title: 'Add ingredient' }}
