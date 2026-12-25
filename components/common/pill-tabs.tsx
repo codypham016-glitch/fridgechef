@@ -1,6 +1,6 @@
 import { ScrollView, StyleSheet } from 'react-native';
 
-import { colors, isDark, MIN_TOUCH_TARGET, radius, spacing } from '@/constants/theme';
+import { colors, MIN_TOUCH_TARGET, radius, spacing } from '@/constants/theme';
 
 import { AppText } from './app-text';
 import { Touchable } from './touchable';
@@ -32,9 +32,7 @@ export function PillTabs<V extends string>(props: {
             ? 'white'
             : 'ink'
           : selected
-            ? isDark
-              ? 'night'
-              : 'white'
+            ? 'white'
             : 'onHeaderLift';
         return (
           <Touchable
@@ -75,7 +73,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.headerLift,
   },
-  selected: { backgroundColor: isDark ? colors.orange : colors.forest },
+  selected: { backgroundColor: colors.forest },
   pillOnSheet: { backgroundColor: colors.raised, borderWidth: 1, borderColor: colors.edge },
   selectedOnSheet: { backgroundColor: colors.forest, borderColor: colors.forest },
   hover: { opacity: 0.85 },

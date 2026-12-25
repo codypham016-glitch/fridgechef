@@ -14,7 +14,7 @@ import { ScreenBoundary } from '@/components/common/screen-boundary';
 import { ToastProvider } from '@/components/common/toast';
 import { TimerAlert } from '@/components/cooking/timers';
 import { ReminderSync } from '@/components/reminders/reminder-sync';
-import { colors, isDark, isWeb } from '@/constants/theme';
+import { colors, isWeb } from '@/constants/theme';
 import { AuthProvider } from '@/features/auth/auth-provider';
 import { useAccountStatus } from '@/features/auth/use-account';
 import { CookingProvider } from '@/features/cooking/cooking-provider';
@@ -37,7 +37,7 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <StatusBar style="dark" />
       {!fontsReady ? (
         <LaunchScreen />
       ) : missingEnv.length > 0 ? (

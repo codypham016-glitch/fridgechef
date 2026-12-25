@@ -1,4 +1,4 @@
-import type { lightFoodColors } from '@/constants/theme';
+import type { foodColors } from '@/constants/theme';
 
 /**
  * Whether the AI features answer on the live website. They wait for the Claude key (README, "AI
@@ -31,7 +31,7 @@ export type Chapter = {
   ms: number;
   /** Cannot be used without AI. Recipes come only from there, and so does what is made of them. */
   needsAi?: boolean;
-  backdrop: keyof typeof lightFoodColors;
+  backdrop: keyof typeof foodColors;
 };
 
 export const chapters: readonly Chapter[] = [

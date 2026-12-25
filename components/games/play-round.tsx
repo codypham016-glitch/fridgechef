@@ -278,7 +278,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
-  /** The game looks the same in both schemes, so what lies on it keeps its dark text. */
   ink: { color: chefColors.ink },
   white: { color: colors.white },
   center: { textAlign: 'center' },

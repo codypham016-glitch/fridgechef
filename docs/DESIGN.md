@@ -28,7 +28,7 @@ your food, and the food itself has faces.
 ## Games
 
 - One fixed scene, the chef's kitchen, in `components/games/kitchen-scene.tsx`. It has its own colors in
-  `constants/game-art.ts`, the same in both schemes, with the ink outline of everything else.
+  `constants/game-art.ts`, with the ink outline of everything else.
 - Cute through simple, round shapes, dots for eyes and one clear expression. Everything is drawn by us. No
   characters, names or sounds that remind of a brand or another game.
 - Fresh food smiles. Mold is told by its fuzzy shape, stink lines and a grumpy face, not only by green. This
@@ -44,14 +44,14 @@ your food, and the food itself has faces.
 
 - `assets/brand/logo.webp` is the original. Everything in `assets/images` is cut from it. Don't redraw or
   recolor it.
-- Always on white or off-white, also in the dark scheme. Its lettering is dark green and disappears on dark green.
+- Always on white or off-white. Its lettering is dark green and disappears on dark green.
 - `Logo` where the name can be read, from about 130 wide. `LogoMark` in smaller places.
 
 ## Color
 
 Tokens are in `constants/theme.ts`, and `__tests__/theme.test.ts` checks their contrast.
 
-- **Sunny header**: `header`, yellow by day and deep green in the dark. Text and controls on it use
+- **Sunny header**: `header`, yellow. Text and controls on it use
   `onHeader`, `headerSoft`, `headerLift` and `onHeaderLift`. The current tab uses it too.
 - **Forest**: the main button, whatever is selected. Not headings, not cards.
 - **Orange**: adding food, and food to use soon. The text on it is ink, never white.
@@ -59,9 +59,8 @@ Tokens are in `constants/theme.ts`, and `__tests__/theme.test.ts` checks their c
 - **Paper, white, neutral**: the page, the groups on it, and pressed rows.
 - **Food colors**: the tile behind a food picture, in the food's own color, or one per kind of food when
   the picture has no clear color. They carry no other meaning. Use `tileColor`.
-- **Dark**: follows the device, read when the app opens. `forest`, `orange` and `clay` are fills and stay the
-  same. As text or icons on the page, use `leaf`, `ink` and `rust`. Text on a fill is `white` or `night`,
-  never `ink`, which turns light. The logo gets a white plate.
+- **Light only**: the product owner prefers the light colors, so the app looks the same on a device set to dark. Don't add
+  a dark palette. As text or icons on the page, use `leaf`, `ink` and `rust`. Text on a fill is `white` or `night`.
 - No gradients. No purple.
 
 ## Type

@@ -1,10 +1,10 @@
-import { Appearance, Platform, type TextStyle } from 'react-native';
+import { Platform, type TextStyle } from 'react-native';
 
 /**
- * The palettes in docs/DESIGN.md. Text pairs are checked for contrast in __tests__/theme.test.ts.
+ * The palette in docs/DESIGN.md: light, whatever the device is set to. Text pairs are checked for contrast in __tests__/theme.test.ts.
  * `forest`, `orange` and `clay` are fills. As text or icons on the page they are `leaf`, `ink` and `rust`.
  */
-export const lightColors = {
+export const colors = {
   /** The page. */
   paper: '#FFF8E6',
   /** Cards, tiles and inputs. */
@@ -26,10 +26,10 @@ export const lightColors = {
   forestSoft: '#DDEFE0',
   /** Controls on forest. */
   forestLift: '#2F6B49',
-  /** Text on forest, clay and the camera, in both schemes. */
+  /** Text on forest, clay and the camera. */
   white: '#FFFFFF',
 
-  /** The header of the main sections, and what lies on it. Sunny by day, forest in the dark. */
+  /** The header of the main sections, and what lies on it. */
   header: '#FFD45E',
   onHeader: '#17352A',
   headerSoft: '#4F4313',
@@ -38,7 +38,7 @@ export const lightColors = {
 
   /** Warm orange, for adding things and for food to use soon. */
   orange: '#F5962F',
-  /** Text on orange, and the page behind the camera, in both schemes. */
+  /** Text on orange, and the page behind the camera. */
   night: '#17352A',
   orangeTint: '#FFDDAE',
   clay: '#A8392A',
@@ -50,32 +50,11 @@ export const lightColors = {
   scrim: 'rgba(23, 53, 42, 0.78)',
 };
 
-export const darkColors: typeof lightColors = {
-  ...lightColors,
-  paper: '#141813',
-  raised: '#1F251E',
-  neutral: '#2B322A',
-  ink: '#ECEFE8',
-  inkSoft: '#A9B2A6',
-  rule: '#333B31',
-  edge: '#7C857A',
-  leaf: '#C2EACB',
-  forestTint: '#263D2B',
-  orangeTint: '#5A3A14',
-  rust: '#F2A093',
-  clayTint: '#4A211B',
-  header: '#1E4A2F',
-  onHeader: '#FFFFFF',
-  headerSoft: '#C9DDC8',
-  headerLift: '#2F6041',
-  onHeaderLift: '#FFFFFF',
-};
-
 /**
  * Behind pictures of food: a tile, and a line for its stand-in icon, one pair per kind. They carry no
- * other meaning. The drawings bring their own colors, so the dark tiles stay light enough for them.
+ * other meaning.
  */
-export const lightFoodColors = {
+export const foodColors = {
   green: { tile: '#D9F0C9', line: '#2F6B2B' },
   peach: { tile: '#FFDFC6', line: '#A84510' },
   rose: { tile: '#FFDAD2', line: '#A33A35' },
@@ -84,16 +63,7 @@ export const lightFoodColors = {
   gray: { tile: '#E9ECE4', line: '#50635A' },
 };
 
-export const darkFoodColors: typeof lightFoodColors = {
-  green: { tile: '#44633F', line: '#CDEBC2' },
-  peach: { tile: '#74503A', line: '#FFD9BF' },
-  rose: { tile: '#744843', line: '#FFD2CB' },
-  butter: { tile: '#6A5A2C', line: '#FBE7AE' },
-  blue: { tile: '#3F5E71', line: '#CBE6F7' },
-  gray: { tile: '#525C54', line: '#E3E8E0' },
-};
-
-/** The chef in components/common/chef.tsx. The same in both schemes. */
+/** The chef in components/common/chef.tsx. */
 export const chefColors = {
   ink: '#17352A',
   door: '#3FA564',
@@ -104,14 +74,6 @@ export const chefColors = {
   mouth: '#FF7A5C',
   cheek: '#FF9F8A',
 };
-
-/**
- * Follows the device. Read once, when the app opens: styles are made then, and a change halfway
- * would leave half of them behind. A change shows the next time the app opens.
- */
-export const isDark = Appearance.getColorScheme() === 'dark';
-export const colors = isDark ? darkColors : lightColors;
-export const foodColors = isDark ? darkFoodColors : lightFoodColors;
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
 
