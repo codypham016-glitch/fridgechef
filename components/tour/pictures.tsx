@@ -3,16 +3,23 @@ import ScanBarcode from 'lucide-react-native/icons/scan-barcode';
 import Camera from 'lucide-react-native/icons/camera';
 import TimerIcon from 'lucide-react-native/icons/timer';
 import type { ReactNode } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import { Animated, Easing, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
 import { Chef, type ChefMood } from '@/components/common/chef';
 import { CheckMark } from '@/components/common/check-mark';
 import { DateMark } from '@/components/inventory/date-mark';
 import { FoodPicture } from '@/components/inventory/food-picture';
+import { GiftBox, GiftPicture } from '@/components/games/gift-picture';
+import { KitchenScene } from '@/components/games/kitchen-scene';
+import { CATCHER, ChefWithBasket, GamePiece } from '@/components/games/pieces';
 import { RescueStreakCard } from '@/components/rescue/rescue-streak';
+import { gameColors } from '@/constants/game-art';
 import { colors, fonts, radius, spacing } from '@/constants/theme';
 import { formatClock } from '@/features/cooking/session';
+import { FIELD, FLOOR_Y, RIM_Y, type Drop } from '@/features/games/fridge-catch';
+import { giftName } from '@/features/games/gifts';
+import { seasonOf } from '@/features/games/seasons';
 import { fridgeMood } from '@/features/rescue/chef-says';
 import { weekStart, type RescueStreak } from '@/features/rescue/streak';
 import { AI_IS_ON, type ChapterId } from '@/features/tour/chapters';
@@ -530,6 +537,111 @@ function Group({ group, at }: { group: (typeof groups)[number]; at: number }) {
   );
 }
 
+/** The field of the game is drawn as wide as the screen, and only its lower part shows. */
+const FIELD_SCALE = STAGE.width / FIELD.width;
+const GAME_CHEF = 96 * FIELD_SCALE;
+const PIECE = 52;
+const FALL_MS = 900;
+const OPEN_AT = 6300;
+type Fall = { piece: Pick<Drop, 'kind' | 'food'>; x: number; lands: number; points?: number };
+
+/** Fridge Catch: a few catches, one mold dodged, then the gift of the day. */
+function Game() {
+  const { today } = useNow();
+  const season = seasonOf(today);
+  const falls: readonly Fall[] = [
+    { piece: { kind: 'fresh', food: season.foods[0]! }, x: 110, lands: 1500, points: 10 },
+    { piece: { kind: 'fresh', food: season.foods[7]! }, x: 250, lands: 2500, points: 10 },
+    { piece: { kind: 'moldy', food: 'moldy cheese' }, x: 90, lands: 3300 },
+    { piece: { kind: 'treat', food: season.treats[0]! }, x: 190, lands: 4200, points: 30 },
+  ];
+  const catches = falls.filter((fall) => fall.points !== undefined);
+  const caught = usePassed(catches.map(({ lands }) => lands));
+  const calm = usePassed(catches.map(({ lands }) => lands + 600));
+  const score = catches.slice(0, caught).reduce((sum, { points = 0 }) => sum + points, 0);
+  const opened = useAfter(OPEN_AT);
+  const chefX = useTrack(
+    [700, 1400, 1700, 2400, 3400, 4100, 4500, 5100],
+    [180, 110, 110, 250, 250, 190, 190, 262].map((x) => x * FIELD_SCALE - GAME_CHEF / 2),
+  );
+  return (
+    <MiniScreen
+      title="Fridge Catch"
+      chefInside
+      tool={
+        <AppText variant="heading" color="onHeader">
+          {score}
+        </AppText>
+      }
+    >
+      <View style={styles.game}>
+        <View style={styles.field}>
+          <KitchenScene
+            width={STAGE.width}
+            season={season.id}
+            decorations={opened ? ['tree'] : []}
+          />
+          {falls.map((fall) => (
+            <Falling key={fall.lands} {...fall} />
+          ))}
+          <Animated.View style={[styles.gameChef, { transform: [{ translateX: chefX }] }]}>
+            <ChefWithBasket
+              size={GAME_CHEF}
+              mood={caught > calm || opened ? 'cheering' : 'happy'}
+              outfit={season.outfit}
+            />
+          </Animated.View>
+          {catches.map(({ x, lands, points }) => (
+            <Enter
+              key={lands}
+              at={lands}
+              until={lands + 500}
+              style={[styles.points, { left: x * FIELD_SCALE - 30 }]}
+            >
+              <MiniButton look="quiet" label={`+${points}`} />
+            </Enter>
+          ))}
+        </View>
+        <Enter at={5000} from="down" style={styles.gift}>
+          {opened ? <GiftPicture id="tree" size={60} /> : <GiftBox size={60} />}
+          <View style={styles.fill}>
+            <AppText variant="strong">{opened ? giftName('tree') : "Today's gift"}</AppText>
+            {opened ? (
+              <AppText variant="label">It&apos;s in your chef&apos;s kitchen now.</AppText>
+            ) : (
+              <Tapped at={OPEN_AT} style={styles.openGift}>
+                <MiniButton look="accent" label="Open gift" />
+              </Tapped>
+            )}
+          </View>
+        </Enter>
+      </View>
+    </MiniScreen>
+  );
+}
+
+/** Falls into the basket, or past it to the floor. */
+function Falling({ piece, x, lands, points }: Fall) {
+  const isCaught = points !== undefined;
+  const end = isCaught ? lands : lands + 220;
+  const y = useTrack(
+    [lands - FALL_MS, end],
+    [200, isCaught ? RIM_Y : FLOOR_Y].map((at) => at * FIELD_SCALE - PIECE / 2),
+    Easing.in(Easing.quad),
+  );
+  const shown = useTrack([lands - FALL_MS - 1, lands - FALL_MS, end, end + 60], [0, 1, 1, 0]);
+  return (
+    <Animated.View
+      style={[
+        styles.falling,
+        { left: x * FIELD_SCALE - PIECE / 2, opacity: shown, transform: [{ translateY: y }] },
+      ]}
+    >
+      <GamePiece piece={piece} size={PIECE} />
+    </Animated.View>
+  );
+}
+
 function Yours() {
   const rows: readonly (readonly [string, ReactNode])[] = [
     ['Allergies', 'Peanuts'],
@@ -570,6 +682,7 @@ export const pictures: Record<ChapterId, () => ReactNode> = {
   shopping: Shopping,
   cooking: Cooking,
   insights: Insights,
+  game: Game,
   yours: Yours,
   end: () => <ChefAndFood quick mood="cheering" />,
 };
@@ -745,6 +858,38 @@ const styles = StyleSheet.create({
   },
   bar: { width: '100%', height: '100%', borderRadius: radius.pill, backgroundColor: colors.leaf },
   idea: { marginTop: spacing.lg, padding: spacing.md, gap: 2 },
+
+  game: {
+    // The scene fills the sheet up to its edges.
+    flex: 1,
+    margin: -spacing.lg,
+    borderTopLeftRadius: radius.sheet,
+    borderTopRightRadius: radius.sheet,
+    overflow: 'hidden',
+    backgroundColor: gameColors.wall,
+  },
+  field: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  gameChef: {
+    position: 'absolute',
+    left: 0,
+    top: (FIELD.height - 16) * FIELD_SCALE - (GAME_CHEF * CATCHER.height) / CATCHER.width,
+  },
+  falling: { position: 'absolute', top: 0 },
+  points: { position: 'absolute', top: (RIM_Y - 80) * FIELD_SCALE, width: 60 },
+  gift: {
+    position: 'absolute',
+    top: spacing.md,
+    left: spacing.md,
+    right: spacing.md,
+    minHeight: 92,
+    padding: spacing.md,
+    borderRadius: radius.card,
+    backgroundColor: colors.raised,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  openGift: { alignSelf: 'flex-start', marginTop: spacing.xs },
 
   setting: {
     minHeight: 50,
