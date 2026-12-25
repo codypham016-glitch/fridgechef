@@ -18,8 +18,7 @@ export default function AiSettingsScreen() {
   const close = useClose('/profile');
 
   return (
-    <Screen>
-      <Button variant="text" label="Back" onPress={close} />
+    <Screen onBack={close}>
       <AppText variant="title" headingLevel={1} style={styles.title}>
         AI features
       </AppText>

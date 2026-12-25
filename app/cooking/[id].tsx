@@ -62,8 +62,7 @@ function StartCooking({ id }: { id: string }) {
   }
   const data = recipe.data;
   return (
-    <Screen>
-      <Button variant="text" label="Back" onPress={close} />
+    <Screen onBack={close}>
       {data ? (
         <View style={styles.begin}>
           <AppText variant="title" headingLevel={1}>

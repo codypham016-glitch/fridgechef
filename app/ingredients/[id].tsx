@@ -67,7 +67,7 @@ export default function IngredientScreen() {
   if (editing) {
     return (
       // A new page, so it starts at the top.
-      <Screen key="edit">
+      <Screen key="edit" onBack={() => setEditing(false)}>
         <AppText variant="title" headingLevel={1}>
           Edit {query.data.name}
         </AppText>
@@ -83,17 +83,17 @@ export default function IngredientScreen() {
     );
   }
   return (
-    <Screen key="record">
-      <IngredientRecord ingredient={query.data} onEdit={() => setEditing(true)} onDone={close} />
+    <Screen
+      key="record"
+      onBack={close}
+      actions={<Button variant="text" label="Edit" onPress={() => setEditing(true)} />}
+    >
+      <IngredientRecord ingredient={query.data} onDone={close} />
     </Screen>
   );
 }
 
-function IngredientRecord(props: {
-  ingredient: Ingredient;
-  onEdit: () => void;
-  onDone: () => void;
-}) {
+function IngredientRecord(props: { ingredient: Ingredient; onDone: () => void }) {
   const { ingredient } = props;
   const { today } = useNow();
   const { expiration_date: date, expiration_date_type: dateSource } = ingredient;
@@ -106,10 +106,6 @@ function IngredientRecord(props: {
 
   return (
     <>
-      <View style={styles.top}>
-        <Button variant="text" label="Back" onPress={props.onDone} />
-        <Button variant="text" label="Edit" onPress={props.onEdit} style={styles.edit} />
-      </View>
       {ingredient.image_url ? (
         <IngredientPhoto photo={{ savedPath: ingredient.image_url }} subject={ingredient.name} />
       ) : (
@@ -179,8 +175,6 @@ function IngredientRecord(props: {
 const styles = StyleSheet.create({
   missing: { marginTop: spacing.xxl },
   start: { alignSelf: 'flex-start', marginTop: spacing.lg },
-  top: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.sm },
-  edit: { justifyContent: 'flex-end' },
   picture: { borderRadius: radius.card, overflow: 'hidden' },
   heading: {
     marginVertical: spacing.lg,

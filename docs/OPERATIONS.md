@@ -29,6 +29,10 @@ and functions first, and remove the old ones a few versions later.
 **The next deployment** adds `ai_allowed_at`. Everyone who had an account is asked once before AI works
 again. Push the migration before deploying the functions, because the functions read the new column.
 
+**Vercel's daily limit.** The free plan allows 100 deployments a day for the whole account, and every project
+connected to this repository uses one per push. So `vercel.json` builds no previews for `claude/` branches. A merge
+that hits the limit is not built later by itself: merge again or redeploy once the limit has passed.
+
 **Going back.** Website: "Instant Rollback" in Vercel. Apps: `npx eas-cli update:rollback`, or a new build.
 Functions: deploy them from the earlier commit. Database: write a new migration that undoes the change.
 Restore a backup only when data is lost, because it also throws away everything since.

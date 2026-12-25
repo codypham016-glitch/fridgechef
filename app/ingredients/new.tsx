@@ -29,7 +29,7 @@ export default function NewIngredientScreen() {
   }
 
   return (
-    <Screen>
+    <Screen onBack={close}>
       <AppText variant="title" headingLevel={1}>
         Add ingredient
       </AppText>

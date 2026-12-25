@@ -7,8 +7,7 @@ import { useClose } from '@/hooks/use-close';
 
 export default function NutritionScreen() {
   return (
-    <Screen>
-      <Button variant="text" label="Back" onPress={useClose('/profile')} />
+    <Screen onBack={useClose('/profile')}>
       <AppText variant="title" headingLevel={1}>
         About nutrition
       </AppText>
