@@ -22,6 +22,7 @@ export function IconButton(props: {
   const Icon = props.icon;
   return (
     <Touchable
+      squish
       href={props.href}
       accessibilityRole="button"
       accessibilityLabel={props.label}

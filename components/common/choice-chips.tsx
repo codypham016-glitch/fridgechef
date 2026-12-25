@@ -43,6 +43,7 @@ export function ChoiceChips<V extends string>(props: ChoiceChipsProps<V>) {
             : props.value === option.value;
           return (
             <Touchable
+              squish
               key={option.value}
               role={props.multiple ? 'checkbox' : 'radio'}
               aria-checked={selected}

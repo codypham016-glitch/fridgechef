@@ -9,7 +9,13 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import Animated, { useReducedMotion } from 'react-native-reanimated';
+
 import { isWeb } from '@/constants/theme';
+
+import { useSpringTo } from './motion';
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 type TouchableProps = Omit<PressableProps, 'style' | 'ref'> & {
   /** Makes this a real link: an anchor on web, in-app navigation everywhere. */
@@ -18,6 +24,8 @@ type TouchableProps = Omit<PressableProps, 'style' | 'ref'> & {
   baseStyle?: StyleProp<ViewStyle>;
   hoverStyle?: StyleProp<ViewStyle>;
   pressedStyle?: StyleProp<ViewStyle>;
+  /** Gives under the finger and springs back. For what stands by itself, not for rows of a list. */
+  squish?: boolean;
 };
 
 /** The one pressable primitive. Handles hover, press and link behaviour for every control. */
@@ -34,6 +42,9 @@ function Surface({
   baseStyle,
   hoverStyle,
   pressedStyle,
+  squish = false,
+  onPressIn,
+  onPressOut,
   onHoverIn,
   onHoverOut,
   // Link passes its own style; appearance always comes from baseStyle.
@@ -41,6 +52,9 @@ function Surface({
   ...props
 }: Omit<TouchableProps, 'href' | 'replace'> & { style?: unknown }) {
   const [hovered, setHovered] = useState(false);
+  const [held, setHeld] = useState(false);
+  const still = useReducedMotion();
+  const spring = useSpringTo('transform', 'opacity', 'backgroundColor');
   // React Native Web presses checkboxes and radio buttons with Enter only. Browsers use Space.
   const pressWithSpace: Pick<PressableProps, 'onKeyDown'> = {
     onKeyDown: (event) => {
@@ -52,8 +66,12 @@ function Surface({
     },
   };
   const isChoice = props.role === 'checkbox' || props.role === 'radio';
+  const lively = squish && !still;
+  // The animated one takes the same style and also reads transitions from it.
+  const Base = (lively ? AnimatedPressable : Pressable) as typeof Pressable;
+  const give = { ...spring, transform: [{ scale: held && !props.disabled ? 0.94 : 1 }] };
   return (
-    <Pressable
+    <Base
       {...props}
       {...(isWeb && isChoice && !props.disabled && pressWithSpace)}
       onHoverIn={(event) => {
@@ -64,13 +82,20 @@ function Surface({
         setHovered(false);
         onHoverOut?.(event);
       }}
-      style={({ pressed }) =>
-        StyleSheet.flatten([
-          baseStyle,
-          hovered && !props.disabled && hoverStyle,
-          pressed && !props.disabled && pressedStyle,
-        ])
-      }
+      onPressIn={(event) => {
+        setHeld(true);
+        onPressIn?.(event);
+      }}
+      onPressOut={(event) => {
+        setHeld(false);
+        onPressOut?.(event);
+      }}
+      style={StyleSheet.flatten([
+        baseStyle,
+        hovered && !props.disabled && hoverStyle,
+        held && !props.disabled && pressedStyle,
+        lively && (give as ViewStyle),
+      ])}
     />
   );
 }

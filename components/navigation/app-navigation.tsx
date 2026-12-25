@@ -1,8 +1,10 @@
 import { StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/common/app-text';
 import { Logo, LogoMark } from '@/components/common/logo';
+import { useSpringTo } from '@/components/common/motion';
 import { Touchable } from '@/components/common/touchable';
 import { navigationItems, type NavigationItem } from '@/constants/navigation';
 import { colors, layout, radius, spacing } from '@/constants/theme';
@@ -54,12 +56,14 @@ function NavigationLink(props: {
   const { item, active } = props;
   const Icon = item.icon;
   const color = active ? 'leaf' : 'inkSoft';
+  const spring = useSpringTo('opacity', 'transform');
   const inSidebar = props.layout === 'sidebarItem';
   const icon = (
     <Icon size={22} strokeWidth={active ? 2.4 : 1.8} color={colors[color]} aria-hidden />
   );
   return (
     <Touchable
+      squish
       href={item.href}
       accessibilityLabel={item.label}
       aria-current={active ? 'page' : undefined}
@@ -68,7 +72,21 @@ function NavigationLink(props: {
       pressedStyle={styles.hover}
     >
       {/* A filled pill, so the current section never depends on color alone. */}
-      {inSidebar ? icon : <View style={[styles.pill, active && styles.current]}>{icon}</View>}
+      {inSidebar ? (
+        icon
+      ) : (
+        <View style={styles.pill}>
+          <Animated.View
+            style={[
+              StyleSheet.absoluteFill,
+              styles.patch,
+              { opacity: active ? 1 : 0, transform: [{ scaleX: active ? 1 : 0.3 }] },
+              spring,
+            ]}
+          />
+          <View>{icon}</View>
+        </View>
+      )}
       <AppText
         variant={inSidebar ? 'strong' : 'tab'}
         color={color}
@@ -121,6 +139,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  patch: { borderRadius: radius.pill, backgroundColor: colors.header },
   current: { backgroundColor: colors.header },
   hover: { backgroundColor: colors.paper },
 });

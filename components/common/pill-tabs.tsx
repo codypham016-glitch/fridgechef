@@ -36,6 +36,7 @@ export function PillTabs<V extends string>(props: {
             : 'onHeaderLift';
         return (
           <Touchable
+            squish
             key={option.value}
             role="radio"
             aria-checked={selected}

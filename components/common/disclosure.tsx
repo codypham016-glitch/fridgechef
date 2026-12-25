@@ -1,11 +1,12 @@
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
-import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { colors, MIN_TOUCH_TARGET, radius, spacing } from '@/constants/theme';
 
 import { AppText } from './app-text';
+import { Appear, useSpringTo } from './motion';
 import { Touchable } from './touchable';
 
 /** A white card that opens to show more. The current value stays readable while it is closed. */
@@ -16,7 +17,7 @@ export function Disclosure(props: {
   onToggle: () => void;
   children: ReactNode;
 }) {
-  const Icon = props.open ? ChevronUp : ChevronDown;
+  const spring = useSpringTo('transform');
   return (
     <View style={styles.container}>
       <Touchable
@@ -35,9 +36,14 @@ export function Disclosure(props: {
             {props.value}
           </AppText>
         )}
-        <Icon size={18} color={colors.inkSoft} aria-hidden />
+        <Animated.View
+          aria-hidden
+          style={[{ transform: [{ rotate: props.open ? '180deg' : '0deg' }] }, spring]}
+        >
+          <ChevronDown size={18} color={colors.inkSoft} />
+        </Animated.View>
       </Touchable>
-      {props.open && <View style={styles.content}>{props.children}</View>}
+      {props.open && <Appear style={styles.content}>{props.children}</Appear>}
     </View>
   );
 }
