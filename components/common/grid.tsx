@@ -4,7 +4,7 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Appear } from '@/components/common/motion';
 import { breakpointFor } from '@/hooks/use-breakpoint';
 
-const GAP = 10;
+export const GRID_GAP = 10;
 
 /** Fewer columns on narrow phones and with large text, so names are never squeezed. */
 function columnsFor(width: number, fontScale: number, large: boolean) {
@@ -14,16 +14,24 @@ function columnsFor(width: number, fontScale: number, large: boolean) {
   return fontScale > 1.3 ? Math.ceil(columns / 2) : columns;
 }
 
+/** How many tiles fit well on a line of the whole page. */
+export function useGridColumns(large = false) {
+  const { width, fontScale } = useWindowDimensions();
+  return columnsFor(width, fontScale, large);
+}
+
 /** Tiles of equal width, as many to a line as fit well. */
 export function Grid(props: {
   label: string;
   /** For cards with more to read than a name. */
   large?: boolean;
+  /** For a grid that has only part of the page. */
+  columns?: number;
   children: ReactNode;
 }) {
   const { label, large = false, children } = props;
-  const { width, fontScale } = useWindowDimensions();
-  const columnWidth = `${100 / columnsFor(width, fontScale, large)}%` as const;
+  const fitting = useGridColumns(large);
+  const columnWidth = `${100 / (props.columns ?? fitting)}%` as const;
   return (
     <View role="list" aria-label={label} style={styles.grid}>
       {Children.map(children, (child, index) => (
@@ -36,6 +44,6 @@ export function Grid(props: {
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', margin: -GAP / 2 },
-  cell: { padding: GAP / 2 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', margin: -GRID_GAP / 2 },
+  cell: { padding: GRID_GAP / 2 },
 });

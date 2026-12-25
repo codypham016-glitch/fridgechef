@@ -14,8 +14,11 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'Enter your password.'),
 });
 
+/** Optional: Apple doesn't let an app depend on a name it can do without (guideline 5.1.1(x)). */
+export const nameSchema = z.string().trim().max(120, 'Use 120 characters or fewer.');
+
 export const signUpSchema = z.object({
-  fullName: z.string().trim().min(1, 'Enter your name.').max(120, 'Use 120 characters or fewer.'),
+  fullName: nameSchema,
   email,
   password: newPassword,
 });

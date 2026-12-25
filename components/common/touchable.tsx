@@ -69,7 +69,13 @@ function Surface({
   const lively = squish && !still;
   // The animated one takes the same style and also reads transitions from it.
   const Base = (lively ? AnimatedPressable : Pressable) as typeof Pressable;
-  const give = { ...spring, transform: [{ scale: held && !props.disabled ? 0.94 : 1 }] };
+  const pressed = held && !props.disabled;
+  // Down at once, so the press is felt, and back with a spring.
+  const give = {
+    ...spring,
+    ...(pressed && { transitionDuration: 110, transitionTimingFunction: 'ease-out' }),
+    transform: [{ scale: pressed ? 0.95 : 1 }],
+  };
   return (
     <Base
       {...props}

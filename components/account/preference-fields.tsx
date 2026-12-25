@@ -40,6 +40,7 @@ export function HouseholdFields({ values, errors, set }: FieldsProps) {
     <>
       <TextField
         label="Your name"
+        hint="Optional. It is only used to greet you."
         autoComplete="name"
         value={values.fullName}
         onChangeText={(value) => set('fullName', value)}

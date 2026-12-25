@@ -54,6 +54,12 @@ it('checks new passwords against the server rules', () => {
   expect(valid('1234567890')).toBe(false);
 });
 
+it('lets someone sign up without giving a name', () => {
+  const account = { email: 'a@example.test', password: 'kitchen42' };
+  expect(signUpSchema.safeParse({ ...account, fullName: ' ' }).success).toBe(true);
+  expect(signUpSchema.safeParse({ ...account, fullName: 'a'.repeat(121) }).success).toBe(false);
+});
+
 it('stores preferences without inventing a budget or cooking time', () => {
   const values: PreferencesValues = {
     fullName: 'Avery',
