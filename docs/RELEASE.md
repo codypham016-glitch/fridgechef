@@ -41,7 +41,8 @@ Look again with every Expo upgrade.
 
 In this order. None of it can be done without you, and nothing goes live by itself.
 
-1. **Name and address.** Who runs the app, and a support email you read: `EXPO_PUBLIC_LEGAL_NAME` and
+1. **Name and address.** The name FridgeChef is already used in both stores: see Listing in STORES.md, and
+   settle it first. Who runs the app, and a support email you read: `EXPO_PUBLIC_LEGAL_NAME` and
    `EXPO_PUBLIC_SUPPORT_EMAIL`. Have a lawyer read `/privacy` and `/terms`, which are drafts.
 2. **Supabase:** a production and a staging project. Pro for production, for daily backups. README, Option B.
 3. **Email:** an SMTP service and a domain. Without it only your own team can sign up.
