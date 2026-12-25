@@ -1,9 +1,9 @@
-import { Image } from 'expo-image';
 import Utensils from 'lucide-react-native/icons/utensils';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { FoodDrawing } from '@/components/inventory/food-drawing';
 import { foodLooks } from '@/components/inventory/food-picture';
-import { foodDrawings } from '@/constants/food-drawings';
 import { colors, foodColors, radius, spacing } from '@/constants/theme';
 import { findDrawing } from '@/features/inventory/food-picture';
 import { categoryOf } from '@/features/recipes/match';
@@ -36,10 +36,14 @@ export function RecipePicture(props: {
   height: number;
 }) {
   const { main, shown } = pickFoods(props.recipe, props.stock);
-  const size = props.height * 0.52;
+  // Three side by side must also fit a narrow card.
+  const [width, setWidth] = useState(Infinity);
+  const room = (width - 2 * spacing.lg - (VISIBLE - 1) * spacing.md) / VISIBLE;
+  const size = Math.min(props.height * 0.56, room);
   return (
     <View
       aria-hidden
+      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
       style={[
         styles.tile,
         {
@@ -52,13 +56,7 @@ export function RecipePicture(props: {
         <Utensils size={size * 0.7} color={colors.inkSoft} strokeWidth={1.5} />
       )}
       {shown.map((food) => (
-        <Image
-          key={food.drawing}
-          source={foodDrawings[food.drawing]}
-          tintColor={foodLooks[food.category].color.line}
-          contentFit="contain"
-          style={{ width: size, height: size }}
-        />
+        <FoodDrawing key={food.drawing} drawing={food.drawing} size={size} mood="happy" />
       ))}
     </View>
   );
@@ -67,7 +65,7 @@ export function RecipePicture(props: {
 /** The same at the size of a list row: only the main ingredient. */
 export function RecipeThumb(props: { recipe: Recipe; stock: readonly StockItem[] }) {
   const { main } = pickFoods(props.recipe, props.stock);
-  const size = THUMB * 0.6;
+  const size = THUMB * 0.76;
   return (
     <View
       aria-hidden
@@ -78,12 +76,7 @@ export function RecipeThumb(props: { recipe: Recipe; stock: readonly StockItem[]
       ]}
     >
       {main ? (
-        <Image
-          source={foodDrawings[main.drawing]}
-          tintColor={foodLooks[main.category].color.line}
-          contentFit="contain"
-          style={{ width: size, height: size }}
-        />
+        <FoodDrawing drawing={main.drawing} size={size} />
       ) : (
         <Utensils size={size * 0.8} color={colors.inkSoft} strokeWidth={1.5} />
       )}

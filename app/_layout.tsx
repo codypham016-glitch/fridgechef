@@ -30,6 +30,7 @@ export default function RootLayout() {
     Figtree_400Regular: require('@/assets/fonts/Figtree_400Regular.ttf'),
     Figtree_600SemiBold: require('@/assets/fonts/Figtree_600SemiBold.ttf'),
     Figtree_700Bold: require('@/assets/fonts/Figtree_700Bold.ttf'),
+    Gabarito_800ExtraBold: require('@/assets/fonts/Gabarito_800ExtraBold.ttf'),
   });
   // A missing font should not keep anyone out of their kitchen.
   const fontsReady = fontsLoaded || fontError !== null;

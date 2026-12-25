@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import type { LucideIcon } from 'lucide-react-native';
 import Apple from 'lucide-react-native/icons/apple';
 import Beef from 'lucide-react-native/icons/beef';
@@ -17,10 +16,11 @@ import Utensils from 'lucide-react-native/icons/utensils';
 import Wheat from 'lucide-react-native/icons/wheat';
 import { StyleSheet, View } from 'react-native';
 
-import { foodDrawings } from '@/constants/food-drawings';
 import { foodColors, radius } from '@/constants/theme';
 import { findDrawing } from '@/features/inventory/food-picture';
 import type { IngredientCategory } from '@/services/inventory';
+
+import { FoodDrawing, type FoodMood } from './food-drawing';
 
 /** Colors and a stand-in icon for each category. */
 export const foodLooks: Record<
@@ -52,6 +52,7 @@ export function FoodPicture(props: {
   name: string;
   category: IngredientCategory;
   size?: number;
+  mood?: FoodMood;
   /** Leaves room for a badge in the top corner. */
   badged?: boolean;
 }) {
@@ -69,14 +70,9 @@ export function FoodPicture(props: {
       ]}
     >
       {drawing ? (
-        <Image
-          source={foodDrawings[drawing]}
-          tintColor={color.line}
-          contentFit="contain"
-          style={size ? { width: size * 0.72, height: size * 0.72 } : styles.drawing}
-        />
+        <FoodDrawing drawing={drawing} size={size ? size * 0.76 : 92} mood={props.mood} />
       ) : (
-        <Icon size={size ? size * 0.55 : 44} color={color.line} strokeWidth={1.75} />
+        <Icon size={size ? size * 0.55 : 52} color={color.line} strokeWidth={1.75} />
       )}
     </View>
   );
@@ -84,7 +80,6 @@ export function FoodPicture(props: {
 
 const styles = StyleSheet.create({
   tile: { alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  wide: { width: '100%', height: 116 },
+  wide: { width: '100%', height: 132 },
   badged: { paddingTop: 28 },
-  drawing: { width: 72, height: 72 },
 });

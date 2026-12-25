@@ -15,6 +15,7 @@ import { ListCard, ListRow, LoadingRows, Section } from '@/components/common/lis
 import { TabScreen } from '@/components/common/tab-screen';
 import { Touchable } from '@/components/common/touchable';
 import { NowCooking } from '@/components/cooking/now-cooking';
+import { ChefGreeting } from '@/components/inventory/chef-greeting';
 import { EmptyKitchen } from '@/components/inventory/empty-kitchen';
 import { PastDate, UseFirst } from '@/components/inventory/use-first';
 import { ComingMeals } from '@/components/planner/coming-meals';
@@ -22,7 +23,12 @@ import { TodayRecipes } from '@/components/recipes/today-recipes';
 import { ShoppingPreview } from '@/components/shopping/shopping-preview';
 import { colors, radius, spacing } from '@/constants/theme';
 import { useAccount } from '@/features/auth/use-account';
-import { splitShelf, summarizeKitchen } from '@/features/inventory/freshness';
+import {
+  describeDate,
+  freshnessStatus,
+  splitShelf,
+  summarizeKitchen,
+} from '@/features/inventory/freshness';
 import { storageLocationOptions } from '@/features/inventory/options';
 import { useKitchenOverview, useShelf } from '@/features/inventory/queries';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
@@ -46,14 +52,27 @@ export default function HomeScreen() {
   const isEmpty = overview.data?.tracked_ingredients === 0;
   const firstName = profile.full_name.split(' ')[0];
   const { soon, past } = splitShelf(shelf.data ?? [], today);
+  const next = soon[0];
+  const urgent =
+    next?.expiration_date && freshnessStatus(next.expiration_date, today) === 'approaching'
+      ? `${next.name} first: ${describeDate(next.expiration_date, today)}.`
+      : null;
+  const title = firstName ? `${greeting}, ${firstName}` : greeting;
   const failed = [overview, shelf].find((query) => query.isLoadingError);
 
   return (
     <TabScreen
       above={formatDate(today, { weekday: 'long', month: 'long', day: 'numeric' })}
-      title={firstName ? `${greeting}, ${firstName}` : greeting}
-      summary={
-        overview.data && shelf.data && !isEmpty && summarizeKitchen(overview.data, past.length)
+      title={title}
+      hero={
+        <ChefGreeting
+          greeting={title}
+          mood={isEmpty ? 'sleepy' : urgent ? 'worried' : 'happy'}
+          line={urgent ?? (isEmpty && 'Wake me up with some food.')}
+          summary={
+            overview.data && shelf.data && !isEmpty && summarizeKitchen(overview.data, past.length)
+          }
+        />
       }
       tools={
         <View style={styles.quick}>
@@ -132,7 +151,7 @@ function QuickAction(props: { icon: LucideIcon; label: string; href: Href }) {
       <View style={styles.actionIcon}>
         <Icon size={22} color={colors.night} aria-hidden />
       </View>
-      <AppText variant="label" color="white" style={styles.actionLabel}>
+      <AppText variant="label" color="onHeaderLift" style={styles.actionLabel}>
         {props.label}
       </AppText>
     </Touchable>
@@ -149,7 +168,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.xs,
     borderRadius: radius.card,
-    backgroundColor: colors.forestLift,
+    backgroundColor: colors.headerLift,
   },
   actionIcon: {
     width: 40,

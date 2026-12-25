@@ -20,7 +20,7 @@ export function EmptyKitchen() {
     <View style={styles.card}>
       <View style={styles.pictures}>
         {examples.map(([name, category]) => (
-          <FoodPicture key={name} name={name} category={category} size={56} />
+          <FoodPicture key={name} name={name} category={category} size={60} mood="happy" />
         ))}
       </View>
       <AppText variant="heading" headingLevel={2} style={styles.center}>

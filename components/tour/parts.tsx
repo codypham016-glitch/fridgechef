@@ -12,7 +12,7 @@ export function MiniScreen(props: { title: string; tool?: ReactNode; children: R
   return (
     <View style={styles.screen}>
       <View style={styles.header}>
-        <AppText variant="heading" color="white">
+        <AppText variant="heading" color="onHeader">
           {props.title}
         </AppText>
         {props.tool}
@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     height: STAGE.height,
     borderRadius: radius.sheet,
     overflow: 'hidden',
-    backgroundColor: colors.forest,
+    backgroundColor: colors.header,
   },
   header: {
     height: 60,

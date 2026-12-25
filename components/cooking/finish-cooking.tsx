@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
+import { ChefSays } from '@/components/common/chef';
 import { ChoiceChips } from '@/components/common/choice-chips';
 import { ErrorNote } from '@/components/common/feedback';
 import { Section } from '@/components/common/list';
@@ -71,12 +72,12 @@ export function FinishCooking(props: { session: CookingSession; food: readonly U
 
   return (
     <View style={styles.page}>
-      <View>
+      <ChefSays mood="cheering">
         <AppText variant="title" headingLevel={1}>
           Ready to eat
         </AppText>
         <AppText>{session.recipe.title}</AppText>
-      </View>
+      </ChefSays>
       <ChoiceChips
         label="How was it?"
         options={feedbackOptions}

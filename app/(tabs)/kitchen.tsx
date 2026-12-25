@@ -45,8 +45,8 @@ export default function KitchenScreen() {
       title="Kitchen"
       actions={
         <>
-          <IconButton onDark icon={ScanBarcode} label="Scan barcode" href="/ingredients/scan" />
-          <IconButton onDark icon={Camera} label="Add several" href="/ingredients/several" />
+          <IconButton onHeader icon={ScanBarcode} label="Scan barcode" href="/ingredients/scan" />
+          <IconButton onHeader icon={Camera} label="Add several" href="/ingredients/several" />
           {!mobile && <Button variant="accent" label="Add ingredient" href="/ingredients/new" />}
         </>
       }

@@ -2,7 +2,7 @@ import type { Href } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, MIN_TOUCH_TARGET, radius, spacing } from '@/constants/theme';
+import { colors, MIN_TOUCH_TARGET, spacing } from '@/constants/theme';
 
 import { AppText } from './app-text';
 import { Touchable } from './touchable';
@@ -70,7 +70,7 @@ export function Button({
     >
       {loading && <ActivityIndicator size="small" color={colors[color]} aria-hidden />}
       {!loading && icon}
-      <AppText variant="strong" color={color} style={styles.label}>
+      <AppText variant="button" color={color} style={styles.label}>
         {text}
       </AppText>
     </Touchable>
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
     minHeight: MIN_TOUCH_TARGET + 4,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
-    borderRadius: radius.control,
+    borderRadius: 26,
     borderWidth: 1,
     borderColor: 'transparent',
     flexDirection: 'row',

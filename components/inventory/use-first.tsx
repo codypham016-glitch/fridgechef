@@ -92,6 +92,6 @@ const styles = StyleSheet.create({
   /** Runs to the edges of the page, so a cut-off tile shows there is more. */
   strip: { marginHorizontal: -spacing.lg },
   stripContent: { paddingHorizontal: spacing.lg, gap: spacing.md },
-  tile: { width: 148 },
+  tile: { width: 156 },
   action: { paddingHorizontal: spacing.md },
 });

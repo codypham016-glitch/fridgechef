@@ -78,7 +78,7 @@ export default function ShoppingScreen() {
     <TabScreen
       title="Shopping list"
       summary={list.length > 0 && (left > 0 ? `${pluralize(left, 'thing')} to buy` : 'All done')}
-      actions={<IconButton onDark icon={BookMarked} label="Saved lists" href="/shopping/saved" />}
+      actions={<IconButton onHeader icon={BookMarked} label="Saved lists" href="/shopping/saved" />}
       tools={<AddLine suggest={(typed) => suggestItems(typed, known)} onAdd={add} />}
     >
       {error && (
@@ -101,7 +101,7 @@ export default function ShoppingScreen() {
         </View>
       ) : list.length === 0 ? (
         <View>
-          <EmptyState message="Write down what you need." />
+          <EmptyState mood="sleepy" message="Write down what you need." />
         </View>
       ) : (
         <>

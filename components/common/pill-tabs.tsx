@@ -1,11 +1,11 @@
 import { ScrollView, StyleSheet } from 'react-native';
 
-import { colors, MIN_TOUCH_TARGET, radius, spacing } from '@/constants/theme';
+import { colors, isDark, MIN_TOUCH_TARGET, radius, spacing } from '@/constants/theme';
 
 import { AppText } from './app-text';
 import { Touchable } from './touchable';
 
-/** One choice out of a few, on the forest header or, with `onSheet`, on the page under it. Scrolls sideways when the words are long. */
+/** One choice out of a few, on the header or, with `onSheet`, on the page under it. Scrolls sideways when the words are long. */
 export function PillTabs<V extends string>(props: {
   label: string;
   options: readonly { value: V; label: string }[];
@@ -25,7 +25,15 @@ export function PillTabs<V extends string>(props: {
     >
       {props.options.map((option) => {
         const selected = option.value === props.value;
-        const textColor = onSheet ? (selected ? 'white' : 'ink') : selected ? 'leaf' : 'white';
+        const textColor = onSheet
+          ? selected
+            ? 'white'
+            : 'ink'
+          : selected
+            ? isDark
+              ? 'night'
+              : 'white'
+            : 'onHeaderLift';
         return (
           <Touchable
             key={option.value}
@@ -60,9 +68,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.forestLift,
+    backgroundColor: colors.headerLift,
   },
-  selected: { backgroundColor: colors.raised },
+  selected: { backgroundColor: isDark ? colors.orange : colors.forest },
   pillOnSheet: { backgroundColor: colors.raised, borderWidth: 1, borderColor: colors.edge },
   selectedOnSheet: { backgroundColor: colors.forest, borderColor: colors.forest },
   hover: { opacity: 0.85 },

@@ -123,7 +123,7 @@ function Kitchen() {
     <MiniScreen
       title="Kitchen"
       tool={
-        <AppText variant="label" color="forestSoft">
+        <AppText variant="label" color="headerSoft">
           Refrigerator
         </AppText>
       }
@@ -355,8 +355,8 @@ function Cooking() {
               key={index}
               style={[
                 styles.step,
-                index < step && { backgroundColor: colors.forestSoft },
-                index === step && { backgroundColor: colors.orange },
+                index < step && { backgroundColor: colors.headerSoft },
+                index === step && { backgroundColor: colors.onHeader },
               ]}
             />
           ))}
@@ -652,7 +652,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 6,
     borderRadius: radius.pill,
-    backgroundColor: colors.forestLift,
+    backgroundColor: colors.headerLift,
   },
   instruction: { position: 'absolute', top: 0, left: 0, right: 0, gap: spacing.lg },
   big: { fontFamily: fonts.bold, fontSize: 21, lineHeight: 28, letterSpacing: -0.3 },

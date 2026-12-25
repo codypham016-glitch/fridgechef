@@ -28,7 +28,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   orientation: 'default',
   userInterfaceStyle: 'automatic',
   icon: './assets/images/icon.png',
-  backgroundColor: '#F5F5F1',
+  backgroundColor: '#FFF8E6',
   ios: {
     // Permanent once the app is on the App Store. Change before the first release if needed.
     bundleIdentifier: `com.fridgechef.app${variant.suffix}`,
@@ -96,7 +96,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     '@react-native-community/datetimepicker',
     [
       'expo-splash-screen',
-      { backgroundColor: '#F5F5F1', image: './assets/images/splash-icon.png', imageWidth: 140 },
+      { backgroundColor: '#FFF8E6', image: './assets/images/splash-icon.png', imageWidth: 140 },
     ],
   ],
   experiments: { typedRoutes: true, reactCompiler: true },

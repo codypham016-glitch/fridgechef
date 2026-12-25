@@ -42,6 +42,10 @@ describe.each(schemes)('%s colors', (_scheme, colors, foodColors) => {
     ['white', 'night'],
     ['forestSoft', 'forest'],
     ['night', 'orange'],
+    ['onHeader', 'header'],
+    ['headerSoft', 'header'],
+    ['leaf', 'header'],
+    ['onHeaderLift', 'headerLift'],
   ])('text in %s on %s meets WCAG AA (4.5:1)', (text, background) => {
     expect(contrast(colors[text], colors[background])).toBeGreaterThanOrEqual(4.5);
   });
@@ -51,8 +55,10 @@ describe.each(schemes)('%s colors', (_scheme, colors, foodColors) => {
     expect(contrast(colors.edge, colors.raised)).toBeGreaterThanOrEqual(3);
   });
 
-  it.each(Object.entries(foodColors))('drawings show up on the %s tile (3:1)', (_name, color) => {
+  it.each(Object.entries(foodColors))('icons and words show up on the %s tile', (_name, color) => {
     expect(contrast(color.line, color.tile)).toBeGreaterThanOrEqual(3);
+    expect(contrast(colors.ink, color.tile)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(colors.leaf, color.tile)).toBeGreaterThanOrEqual(4.5);
   });
 });
 
