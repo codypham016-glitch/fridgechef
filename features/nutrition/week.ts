@@ -1,7 +1,7 @@
 import type { Preferences } from '@/services/account';
 import type { PlannedMeal } from '@/services/planner';
 import type { StockItem } from '@/services/shopping';
-import { matchKey, STAPLES } from '@/features/recipes/match';
+import { matchKey, matchKeys, STAPLES } from '@/features/recipes/match';
 import { findConflicts, findDisliked } from '@/supabase/functions/_shared/food-rules';
 
 import { nutrients, type Nutrient } from './foods';
@@ -108,7 +108,7 @@ function ideasFor(
     );
   };
   const home = new Set(
-    stock.filter((item) => item.consumed_at === null).map((item) => matchKey(item.name)),
+    stock.filter((item) => item.consumed_at === null).flatMap((item) => matchKeys(item.name)),
   );
   return groups
     .filter(({ value }) => value !== 'fish' || !limits.food_goals.includes('plant_forward'))

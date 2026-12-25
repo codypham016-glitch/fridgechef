@@ -1,3 +1,4 @@
+import { findGrocery, splitBrand } from '@/features/groceries/catalog';
 import { classifyFood, foodKey } from '@/features/shopping/foods';
 import { chooseAisle } from '@/features/shopping/list';
 import type { MissingItem, Recipe, RecipeIngredient } from '@/services/recipes';
@@ -28,6 +29,23 @@ export function matchKey(name: string): string {
   const words = foodKey(name.replace(/\([^)]*\)|,.*$/g, ' ')).split(' ');
   const essential = words.filter((word) => word && !DESCRIBING.has(word));
   return (essential.length > 0 ? essential : words).join(' ');
+}
+
+/**
+ * Every name that food from the kitchen answers to in a recipe: "Horizon Organic whole milk" is whole
+ * milk, and milk. Only this way round, so a recipe that asks for whole milk isn't given any milk.
+ */
+export function matchKeys(owned: string): readonly string[] {
+  const { name, brand } = splitBrand(owned);
+  const key = matchKey(name);
+  const standsFor = (findGrocery(name) ?? findGrocery(key))?.standsFor;
+  return [
+    ...new Set([
+      key,
+      ...(brand ? [matchKey(owned)] : []),
+      ...(standsFor ? [matchKey(standsFor)] : []),
+    ]),
+  ];
 }
 
 export type Status =
@@ -73,7 +91,9 @@ export function matchRecipe(
   today: DateKey,
   servings = recipe.servings,
 ): RecipeMatch {
-  const here = stock.filter((item) => item.consumed_at === null);
+  const here = stock
+    .filter((item) => item.consumed_at === null)
+    .map((item) => ({ ...item, keys: matchKeys(item.name) }));
   const ingredients = recipe.ingredients.map((ingredient): MatchedIngredient => {
     const needed =
       ingredient.quantity === null ? null : (ingredient.quantity * servings) / recipe.servings;
@@ -81,7 +101,7 @@ export function matchRecipe(
     const base = { ...ingredient, needed, atHome: null, daysLeft: null };
     if (STAPLES.has(key)) return { ...base, status: 'staple' };
 
-    const owned = here.filter((item) => matchKey(item.name) === key);
+    const owned = here.filter((item) => item.keys.includes(key));
     const usable = owned.filter((item) => !item.expiration_date || item.expiration_date >= today);
     if (usable.length === 0) return { ...base, status: owned.length > 0 ? 'past' : 'missing' };
 
@@ -154,7 +174,9 @@ export function toShopping(
   },
 ): MissingItem[] {
   const listed = new Set(
-    known.list.filter((item) => !item.is_purchased).map((item) => matchKey(item.ingredient_name)),
+    known.list
+      .filter((item) => !item.is_purchased)
+      .flatMap((item) => matchKeys(item.ingredient_name)),
   );
   const items = new Map<string, MissingItem>();
   for (const item of missing) {
@@ -173,7 +195,7 @@ export function toShopping(
 export function categoryOf(name: string, stock: readonly StockItem[]) {
   const key = matchKey(name);
   return (
-    stock.find((item) => matchKey(item.name) === key)?.category ??
+    stock.find((item) => matchKeys(item.name).includes(key))?.category ??
     classifyFood(name)?.category ??
     'other'
   );

@@ -170,7 +170,12 @@ gifts for meals cooked and food used in the days before its date. Food used afte
   WCAG AA contrast.
 - `components/common/tab-screen.tsx` is the frame of the five tabs: colored header, light sheet. `Screen`
   frames forms and details. `list.tsx` has `Section`, `ListCard` and `ListRow`, and `grid.tsx` the tiles.
-- `findDrawing` matches a food's name to one of 485 drawings, listed in `constants/food-drawings.ts`. It
+- `constants/groceries.ts` lists the groceries people can pick from: foods, their types, and brands that make
+  them. Add one there and it can be searched, suggested, drawn and sorted into an aisle.
+- The shopping list has one line for brand and food ("Oatly oat milk"). `splitBrand` takes them apart, and
+  only for a brand that is listed for that food. The kitchen has a column for the brand.
+- A type marked `same` stands in for its food in recipes (`matchKeys`): whole milk is milk, oat milk is not.
+- `findDrawing` matches a food's name to a drawing in `constants/food-drawings.ts` or `food-art.ts`. It
   returns nothing rather than a near miss, and `FoodPicture` then shows the category's icon.
 - Hovering and pressing change opacity slightly. Going further drops text below AA contrast.
 - In browsers the date field shows words, with the real date input lying transparent on top. Tapping

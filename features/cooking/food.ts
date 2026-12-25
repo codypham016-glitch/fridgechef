@@ -1,4 +1,4 @@
-import { matchKey, STAPLES, type MatchedIngredient } from '@/features/recipes/match';
+import { matchKey, matchKeys, STAPLES, type MatchedIngredient } from '@/features/recipes/match';
 import { fromBase, roundAmount, toBase } from '@/features/recipes/units';
 import { foodKey } from '@/features/shopping/foods';
 import type { StockItem } from '@/services/shopping';
@@ -85,7 +85,7 @@ export function usedFood(
         (food) =>
           food.consumed_at === null &&
           !used.has(food.id) &&
-          matchKey(food.name) === key &&
+          matchKeys(food.name).includes(key) &&
           (!food.expiration_date || food.expiration_date >= today),
       )
       .sort((a, b) => (a.expiration_date ?? '9').localeCompare(b.expiration_date ?? '9'));

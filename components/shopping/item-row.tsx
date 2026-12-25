@@ -10,6 +10,7 @@ import { useSpringTo } from '@/components/common/motion';
 import { Touchable } from '@/components/common/touchable';
 import { colors, MIN_TOUCH_TARGET, spacing } from '@/constants/theme';
 import { FoodPicture } from '@/components/inventory/food-picture';
+import { splitBrand } from '@/features/groceries/catalog';
 import { formatQuantity } from '@/features/inventory/quantity';
 import { kindOf } from '@/features/shopping/list';
 import type { ShoppingItem } from '@/services/shopping';
@@ -24,6 +25,7 @@ export function ItemRow(props: {
   const { item } = props;
   const router = useRouter();
   const spring = useSpringTo('opacity');
+  const { name, brand } = splitBrand(item.ingredient_name);
   const bought = item.is_purchased;
   const quantity = formatQuantity(item);
   const stock = bought ? null : props.stock;
@@ -48,8 +50,9 @@ export function ItemRow(props: {
             color={bought ? 'inkSoft' : 'ink'}
             style={bought && styles.crossedOff}
           >
-            {item.ingredient_name}
+            {name}
           </AppText>
+          {brand && <AppText variant="fine">{brand}</AppText>}
           {quantity && (
             <AppText variant="label" style={bought && styles.crossedOff}>
               {quantity}

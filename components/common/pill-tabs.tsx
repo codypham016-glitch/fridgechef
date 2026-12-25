@@ -12,8 +12,10 @@ export function PillTabs<V extends string>(props: {
   value: V;
   onChange: (value: V) => void;
   onSheet?: boolean;
+  /** Uses more lines instead of scrolling, for many options where there is no finger to swipe. */
+  wrap?: boolean;
 }) {
-  const { onSheet = false } = props;
+  const { onSheet = false, wrap = false } = props;
   return (
     <ScrollView
       horizontal
@@ -21,7 +23,7 @@ export function PillTabs<V extends string>(props: {
       aria-label={props.label}
       showsHorizontalScrollIndicator={false}
       style={styles.strip}
-      contentContainerStyle={styles.row}
+      contentContainerStyle={[styles.row, wrap && styles.wrap]}
     >
       {props.options.map((option) => {
         const selected = option.value === props.value;
@@ -62,6 +64,8 @@ export function PillTabs<V extends string>(props: {
 
 const styles = StyleSheet.create({
   strip: { marginHorizontal: -spacing.lg },
+  // Shrinks to the strip, or there would be nothing to wrap at.
+  wrap: { flexWrap: 'wrap', flexShrink: 1, width: '100%' },
   row: { flexGrow: 1, paddingHorizontal: spacing.lg, gap: spacing.sm },
   pill: {
     minHeight: MIN_TOUCH_TARGET,

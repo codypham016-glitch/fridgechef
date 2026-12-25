@@ -1,3 +1,4 @@
+import { findGrocery, foodKeyOf } from '@/features/groceries/catalog';
 import { classifyFood, foodKey } from '@/features/shopping/foods';
 import type { IngredientFields } from '@/services/inventory';
 
@@ -7,16 +8,28 @@ import { emptyIngredient, toIngredientFields } from './ingredient-form';
 export const starters = [
   'Eggs',
   'Milk',
-  'Lemons',
-  'Cheddar',
   'Tomatoes',
+  'Cheddar',
   'Spinach',
   'Carrots',
-  'Potatoes',
+  'Apples',
+  'Lemons',
   'Chicken',
   'Pasta',
+  'Broccoli',
+  'Potatoes',
+  'Bread',
+  'Yogurt',
   'Onions',
+  'Bananas',
+  'Butter',
+  'Garlic',
+  'Ground beef',
+  'Rice',
   'Mushrooms',
+  'Bell peppers',
+  'Salmon',
+  'Bacon',
 ] as const;
 export type Starter = (typeof starters)[number];
 
@@ -33,19 +46,26 @@ export function starterFields(name: string): IngredientFields {
   });
 }
 
+/** What a food at home covers: "Horizon Organic whole milk" is whole milk, and milk. */
+function namesFor(name: string): string[] {
+  const key = foodKeyOf(name);
+  const standsFor = findGrocery(key)?.standsFor;
+  return standsFor ? [key, standsFor] : [key];
+}
+
 /** Everyday groceries that are neither at home nor on the list yet. */
 export function staplesToBuy(here: readonly string[], limit: number): string[] {
-  const known = new Set(here.map(foodKey));
+  const known = new Set(here.flatMap(namesFor));
   return [
     ...starters,
-    'Butter',
-    'Yogurt',
-    'Bananas',
-    'Garlic',
-    'Rice',
-    'Apples',
-    'Broccoli',
     'Cucumber',
+    'Orange juice',
+    'Tortillas',
+    'Coffee',
+    'Cereal',
+    'Strawberries',
+    'Olive oil',
+    'Avocados',
   ]
     .filter((name) => !known.has(foodKey(name)))
     .slice(0, limit);
@@ -53,6 +73,6 @@ export function staplesToBuy(here: readonly string[], limit: number): string[] {
 
 /** Which of the starters are here. */
 export function startersIn(foods: readonly { name: string }[]): Starter[] {
-  const here = foods.map(({ name }) => foodKey(name));
+  const here = foods.flatMap(({ name }) => namesFor(name));
   return starters.filter((starter) => here.includes(foodKey(starter)));
 }

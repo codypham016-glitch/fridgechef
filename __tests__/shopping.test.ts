@@ -101,7 +101,7 @@ describe('knowing food', () => {
   });
 
   it('does not guess what it has never heard of', () => {
-    expect(classifyFood('gochujang')).toBeNull();
+    expect(classifyFood('zhoug')).toBeNull();
   });
 });
 
@@ -122,9 +122,9 @@ describe('the list', () => {
     expect(
       chooseAisle('tofu', null, { ...none, purchases: [{ name: 'Tofu', aisle: 'dairy' }] }),
     ).toBe('dairy');
-    const stock = [owned('Gochujang', { category: 'condiments' })];
-    expect(chooseAisle('Gochujang', null, { ...none, stock })).toBe('pantry');
-    expect(chooseAisle('Gochujang', null, none)).toBe('other');
+    const stock = [owned('Zhoug', { category: 'condiments' })];
+    expect(chooseAisle('Zhoug', null, { ...none, stock })).toBe('pantry');
+    expect(chooseAisle('Zhoug', null, none)).toBe('other');
   });
 
   it('suggests past items first, and nothing already needed', () => {

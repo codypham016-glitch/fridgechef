@@ -35,9 +35,14 @@ describe('foods to start with', () => {
     expect(starterFields('Pasta').storage_location).toBe('pantry');
   });
 
+  it('counts a type of a food as that food', () => {
+    expect(staplesToBuy(['Hood whole milk'], 3)).not.toContain('Milk');
+    expect(staplesToBuy(['Oat milk'], 3)).toContain('Milk');
+  });
+
   it('leaves out what is at home or on the list', () => {
     const names = staplesToBuy(['egg', 'Milk'], 3);
-    expect(names).toEqual(['Lemons', 'Cheddar', 'Tomatoes']);
+    expect(names).toEqual(['Tomatoes', 'Cheddar', 'Spinach']);
   });
 });
 

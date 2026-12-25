@@ -47,7 +47,7 @@ export default function KitchenScreen() {
         <>
           <IconButton onHeader icon={ScanBarcode} label="Scan barcode" href="/ingredients/scan" />
           <IconButton onHeader icon={Camera} label="Add several" href="/ingredients/several" />
-          {!mobile && <Button variant="accent" label="Add ingredient" href="/ingredients/new" />}
+          {!mobile && <Button variant="accent" label="Add ingredient" href="/groceries" />}
         </>
       }
       tools={
@@ -72,9 +72,7 @@ export default function KitchenScreen() {
           </>
         )
       }
-      floating={
-        mobile && <FloatingButton icon={Plus} label="Add ingredient" href="/ingredients/new" />
-      }
+      floating={mobile && <FloatingButton icon={Plus} label="Add ingredient" href="/groceries" />}
     >
       {isEmpty ? (
         <EmptyKitchen />

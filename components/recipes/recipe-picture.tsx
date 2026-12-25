@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Appear, Fidget } from '@/components/common/motion';
 import { FoodDrawing } from '@/components/inventory/food-drawing';
-import { foodLooks } from '@/components/inventory/food-picture';
+import { tileColor } from '@/components/inventory/food-picture';
 import { colors, foodColors, radius, spacing } from '@/constants/theme';
 import { findDrawing } from '@/features/inventory/food-picture';
 import { categoryOf } from '@/features/recipes/match';
@@ -16,8 +16,9 @@ const THUMB = 48;
 
 function pickFoods(recipe: Recipe, stock: readonly StockItem[]) {
   const foods = recipe.ingredients.flatMap((item) => {
-    const drawing = item.is_essential ? findDrawing(item.ingredient_name) : null;
-    return drawing ? [{ drawing, category: categoryOf(item.ingredient_name, stock) }] : [];
+    const name = item.ingredient_name;
+    const drawing = item.is_essential ? findDrawing(name) : null;
+    return drawing ? [{ name, drawing, category: categoryOf(name, stock) }] : [];
   });
   const seasoning = (food: (typeof foods)[number]) =>
     food.category === 'condiments' || food.category === 'spices';
@@ -49,7 +50,7 @@ export function RecipePicture(props: {
         styles.tile,
         {
           height: props.height,
-          backgroundColor: main ? foodLooks[main.category].color.tile : foodColors.gray.tile,
+          backgroundColor: main ? tileColor(main.name, main.category) : foodColors.gray.tile,
         },
       ]}
     >
@@ -57,7 +58,7 @@ export function RecipePicture(props: {
         <Utensils size={size * 0.7} color={colors.inkSoft} strokeWidth={1.5} />
       )}
       {shown.map((food, index) => (
-        <Appear key={food.drawing} from="pop" index={index * 2 + 2}>
+        <Appear key={food.name} from="pop" index={index * 2 + 2}>
           <Fidget move="hop" index={index}>
             <FoodDrawing drawing={food.drawing} size={size} mood="happy" />
           </Fidget>
@@ -77,7 +78,7 @@ export function RecipeThumb(props: { recipe: Recipe; stock: readonly StockItem[]
       style={[
         styles.tile,
         styles.thumb,
-        { backgroundColor: main ? foodLooks[main.category].color.tile : foodColors.gray.tile },
+        { backgroundColor: main ? tileColor(main.name, main.category) : foodColors.gray.tile },
       ]}
     >
       {main ? (
