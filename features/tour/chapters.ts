@@ -11,6 +11,7 @@ export type ChapterId =
   | 'hello'
   | 'add'
   | 'kitchen'
+  | 'streak'
   | 'recipes'
   | 'week'
   | 'shopping'
@@ -37,7 +38,7 @@ export const chapters: readonly Chapter[] = [
     id: 'hello',
     name: 'Welcome',
     title: 'Meet FridgeChef',
-    text: 'Everything in your kitchen, working together. Here is the whole app in just over a minute.',
+    text: 'Everything in your kitchen, working together. Here is the whole app in a minute and a half.',
     ms: 6500,
     backdrop: 'butter',
   },
@@ -56,6 +57,14 @@ export const chapters: readonly Chapter[] = [
     text: 'Food closest to its date moves to the top. One tap when you have used it up.',
     ms: 8000,
     backdrop: 'green',
+  },
+  {
+    id: 'streak',
+    name: 'Rescue streak',
+    title: 'Keep your streak going',
+    text: 'Use up one thing by its date each week. Weeks with nothing to use up never break it.',
+    ms: 7500,
+    backdrop: 'rose',
   },
   {
     id: 'recipes',

@@ -71,3 +71,22 @@ export function summarizeKitchen(
     .join(', ')
     .concat('.');
 }
+
+/**
+ * What is here to use, soonest first. Food past its date is left out: whether to use it is not for
+ * the app to say.
+ */
+export function usableFoods<
+  F extends { name: string; consumed_at: string | null; expiration_date: string | null },
+>(stock: readonly F[], today: DateKey): F[] {
+  return stock
+    .filter(
+      (food) =>
+        food.consumed_at === null && (!food.expiration_date || food.expiration_date >= today),
+    )
+    .sort(
+      (a, b) =>
+        (a.expiration_date ?? '9').localeCompare(b.expiration_date ?? '9') ||
+        a.name.localeCompare(b.name),
+    );
+}

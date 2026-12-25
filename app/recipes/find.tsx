@@ -18,6 +18,7 @@ import { AiNote, Limits } from '@/components/recipes/ai-limits';
 import { FoodChooser } from '@/components/recipes/food-chooser';
 import { spacing } from '@/constants/theme';
 import { useAccount } from '@/features/auth/use-account';
+import { usableFoods } from '@/features/inventory/freshness';
 import { mealOptions } from '@/features/recipes/browse';
 import { useSuggestRecipes } from '@/features/recipes/queries';
 import {
@@ -48,17 +49,7 @@ export default function FindRecipesScreen() {
   const { today } = useNow();
   const stock = useStock();
   const close = useClose('/recipes');
-  // Food past its date is left out: whether to use it is not for the app to say.
-  const foods = stock.data
-    ?.filter(
-      (food) =>
-        food.consumed_at === null && (!food.expiration_date || food.expiration_date >= today),
-    )
-    .sort(
-      (a, b) =>
-        (a.expiration_date ?? '9').localeCompare(b.expiration_date ?? '9') ||
-        a.name.localeCompare(b.name),
-    );
+  const foods = stock.data && usableFoods(stock.data, today);
 
   return (
     <Screen>

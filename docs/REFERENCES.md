@@ -92,3 +92,10 @@ build them in the MVP.
 
 The brief asks for real food photography. Foods have drawings for now, because we found no set of
 licensed photos that covers everyday groceries in one consistent style. Recipes show drawings of their main ingredients until we choose a licensed photo source or an image-generation service.
+
+## What we took from food companies' websites
+
+- **HelloFresh**: a page of wide bands, how it works shown in moving pictures, questions answered on the page.
+- **Blue Apron**: tiles of food you can act on, close together, instead of text about food.
+- **Samsung Food**: one block per feature, each with its own color and screen, and a full footer.
+- Left out: reviews, awards, customer counts and discounts. We have none, so we show none.

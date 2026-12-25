@@ -2,10 +2,10 @@ import { chapters, isComingSoon } from '@/features/tour/chapters';
 
 const chapter = (id: string) => chapters.find((one) => one.id === id)!;
 
-it('is just over a minute long, as it says itself', () => {
+it('is about a minute and a half long, as it says itself', () => {
   const total = chapters.reduce((sum, { ms }) => sum + ms, 0);
-  expect(total).toBeGreaterThan(60_000);
-  expect(total).toBeLessThanOrEqual(80_000);
+  expect(total).toBeGreaterThan(80_000);
+  expect(total).toBeLessThanOrEqual(95_000);
 });
 
 it('leaves time to read each text', () => {
@@ -17,7 +17,7 @@ it('leaves time to read each text', () => {
 });
 
 it('never marks something that works without AI as coming soon', () => {
-  for (const id of ['add', 'kitchen', 'shopping', 'yours']) {
+  for (const id of ['add', 'kitchen', 'streak', 'shopping', 'yours']) {
     expect(isComingSoon(chapter(id))).toBe(false);
   }
 });
