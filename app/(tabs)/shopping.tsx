@@ -10,10 +10,12 @@ import { LoadingRows, ListCard, ListRow, Section } from '@/components/common/lis
 import { TabScreen } from '@/components/common/tab-screen';
 import { useToast } from '@/components/common/toast';
 import { AddChips } from '@/components/shopping/add-chips';
+import { AddTiles } from '@/components/shopping/add-tiles';
 import { AddLine } from '@/components/shopping/add-line';
 import { ItemRow } from '@/components/shopping/item-row';
 import { spacing } from '@/constants/theme';
 import { useAccount } from '@/features/auth/use-account';
+import { staplesToBuy } from '@/features/inventory/starters';
 import type { Entry } from '@/features/shopping/entry';
 import {
   buyAgain,
@@ -31,6 +33,7 @@ import {
   useShoppingList,
   useStock,
 } from '@/features/shopping/queries';
+import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useBusy, useRequestId } from '@/hooks/use-busy';
 import type { ShoppingItem } from '@/services/shopping';
 import { requestErrorMessage } from '@/utils/errors';
@@ -42,6 +45,10 @@ export default function ShoppingScreen() {
   const stock = useStock().data ?? [];
   const list = query.data ?? [];
   const known = { list, purchases, stock };
+  const size = useBreakpoint();
+  // An empty list leaves the whole width to the things to add.
+  const beside = size === 'desktop' && list.length > 0;
+  const columns = beside || size === 'mobile' ? 3 : 6;
 
   const toast = useToast();
   const addItem = useAddItem();
@@ -72,7 +79,16 @@ export default function ShoppingScreen() {
     );
   }
 
+  const addName = (name: string) => add({ name, quantity: null, unit: null });
   const again = buyAgain(known);
+  const staples = staplesToBuy(
+    [
+      ...list.map((item) => item.ingredient_name),
+      ...stock.filter((item) => item.consumed_at === null).map((item) => item.name),
+      ...again,
+    ],
+    beside ? 9 : 12,
+  );
   const left = list.filter((item) => !item.is_purchased).length;
   return (
     <TabScreen
@@ -87,52 +103,65 @@ export default function ShoppingScreen() {
         </View>
       )}
 
-      {query.isPending ? (
-        <View>
-          <LoadingRows count={6} />
+      <View style={beside && styles.columns}>
+        <View style={beside && styles.main}>
+          {query.isPending ? (
+            <View>
+              <LoadingRows count={6} />
+            </View>
+          ) : query.isError && !query.data ? (
+            <View>
+              <ErrorState
+                message={requestErrorMessage('load your list')()}
+                onRetry={() => query.refetch()}
+                retrying={query.isFetching}
+              />
+            </View>
+          ) : list.length === 0 ? (
+            <View>
+              <EmptyState mood="sleepy" message="Write down what you need." />
+            </View>
+          ) : (
+            <>
+              {groupByAisle(list).map((aisle, index) => (
+                <Section key={aisle.value} title={aisle.label} space={index === 0 ? 'none' : 'sm'}>
+                  <ListCard label={aisle.label}>
+                    {aisle.items.map((item) => (
+                      <ItemRow
+                        key={item.id}
+                        item={item}
+                        stock={describeStock(item.ingredient_name, stock)}
+                        onCrossOff={(bought) => changeBought(item, bought)}
+                      />
+                    ))}
+                  </ListCard>
+                </Section>
+              ))}
+              <Total list={list} />
+              <CrossedOff items={list.filter((item) => item.is_purchased)} onError={setError} />
+            </>
+          )}
         </View>
-      ) : query.isError && !query.data ? (
-        <View>
-          <ErrorState
-            message={requestErrorMessage('load your list')()}
-            onRetry={() => query.refetch()}
-            retrying={query.isFetching}
-          />
-        </View>
-      ) : list.length === 0 ? (
-        <View>
-          <EmptyState mood="sleepy" message="Write down what you need." />
-        </View>
-      ) : (
-        <>
-          {groupByAisle(list).map((aisle, index) => (
-            <Section key={aisle.value} title={aisle.label} space={index === 0 ? 'none' : 'sm'}>
-              <ListCard label={aisle.label}>
-                {aisle.items.map((item) => (
-                  <ItemRow
-                    key={item.id}
-                    item={item}
-                    stock={describeStock(item.ingredient_name, stock)}
-                    onCrossOff={(bought) => changeBought(item, bought)}
-                  />
-                ))}
-              </ListCard>
-            </Section>
-          ))}
-          <Total list={list} />
-          <CrossedOff items={list.filter((item) => item.is_purchased)} onError={setError} />
-        </>
-      )}
-
-      {again.length > 0 && !query.isPending && (
-        <Section title="Buy again" space="xxl">
-          <AddChips
-            label="Buy again"
-            names={again}
-            onAdd={(name) => add({ name, quantity: null, unit: null })}
-          />
-        </Section>
-      )}
+        {!query.isPending && (
+          <View style={beside ? styles.side : styles.below}>
+            {again.length > 0 && (
+              <Section title="Buy again" space="none">
+                <AddChips label="Buy again" names={again} onAdd={addName} />
+              </Section>
+            )}
+            {staples.length > 0 && (
+              <Section title="Everyday things" space="none">
+                <AddTiles
+                  columns={columns}
+                  label="Everyday things"
+                  names={staples}
+                  onAdd={addName}
+                />
+              </Section>
+            )}
+          </View>
+        )}
+      </View>
     </TabScreen>
   );
 }
@@ -207,6 +236,10 @@ function CrossedOff(props: {
 }
 
 const styles = StyleSheet.create({
+  columns: { flexDirection: 'row', gap: spacing.xxl },
+  main: { flex: 3, minWidth: 0 },
+  side: { flex: 2, minWidth: 0, gap: spacing.xl },
+  below: { marginTop: spacing.xl, gap: spacing.xl },
   error: { marginBottom: spacing.lg },
   total: { marginTop: spacing.xl },
   crossedOff: {

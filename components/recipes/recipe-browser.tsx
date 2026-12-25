@@ -6,9 +6,11 @@ import { ChoiceChips } from '@/components/common/choice-chips';
 import { Disclosure } from '@/components/common/disclosure';
 import { EmptyState, ErrorState } from '@/components/common/feedback';
 import { Grid } from '@/components/common/grid';
-import { LoadingRows } from '@/components/common/list';
+import { LoadingRows, Section } from '@/components/common/list';
 import { PillTabs } from '@/components/common/pill-tabs';
 import { spacing } from '@/constants/theme';
+import { usableFoods } from '@/features/inventory/freshness';
+import { startersIn } from '@/features/inventory/starters';
 import { goalLabel, goalOptions } from '@/features/nutrition/goals';
 import {
   checkedDiets,
@@ -24,6 +26,8 @@ import { useNow } from '@/hooks/use-now';
 import { requestErrorMessage } from '@/utils/errors';
 
 import { RecipeCard } from './recipe-card';
+import { StartWithFood } from './start-with-food';
+import { WhatsIn } from './whats-in';
 
 const emptyMessages: Record<RecipeView, string> = {
   all: 'Get ideas from what you already have.',
@@ -54,9 +58,15 @@ export function RecipeBrowser() {
   }
   if (cards.length === 0) {
     return (
-      <EmptyState message={emptyMessages.all}>
-        <Button label="Find recipes" href="/recipes/find" />
-      </EmptyState>
+      <View>
+        <EmptyState message={emptyMessages.all}>
+          <Button label="Find recipes" href="/recipes/find" />
+        </EmptyState>
+        <StartWithFood stock={stock} today={today} />
+        <Section title="What could it become?">
+          <WhatsIn start={startersIn(usableFoods(stock, today))} />
+        </Section>
+      </View>
     );
   }
   const shown = filterCards(cards, view, filters);
@@ -85,6 +95,7 @@ export function RecipeBrowser() {
       ) : (
         <EmptyState message={emptyMessages[view]} />
       )}
+      <StartWithFood stock={stock} today={today} />
     </View>
   );
 }

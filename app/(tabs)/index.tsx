@@ -18,6 +18,7 @@ import { NowCooking } from '@/components/cooking/now-cooking';
 import { GameCard } from '@/components/games/game-card';
 import { ChefGreeting } from '@/components/inventory/chef-greeting';
 import { EmptyKitchen } from '@/components/inventory/empty-kitchen';
+import { MakeItLast } from '@/components/inventory/make-it-last';
 import { PastDate, UseFirst } from '@/components/inventory/use-first';
 import { ComingMeals } from '@/components/planner/coming-meals';
 import { TodayRecipes } from '@/components/recipes/today-recipes';
@@ -25,11 +26,12 @@ import { RescueStreakCard } from '@/components/rescue/rescue-streak';
 import { ShoppingPreview } from '@/components/shopping/shopping-preview';
 import { colors, radius, spacing } from '@/constants/theme';
 import { useAccount } from '@/features/auth/use-account';
-import { splitShelf, summarizeKitchen } from '@/features/inventory/freshness';
+import { splitShelf, summarizeKitchen, usableFoods } from '@/features/inventory/freshness';
 import { storageLocationOptions } from '@/features/inventory/options';
 import { useKitchenOverview, useShelf } from '@/features/inventory/queries';
 import { fridgeMood } from '@/features/rescue/chef-says';
 import { useRescueStreak } from '@/features/rescue/queries';
+import { useStock } from '@/features/shopping/queries';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useNow } from '@/hooks/use-now';
 import type { StorageLocation } from '@/services/inventory';
@@ -51,6 +53,7 @@ export default function HomeScreen() {
   const isEmpty = overview.data?.tracked_ingredients === 0;
   const firstName = profile.full_name.split(' ')[0];
   const { soon, past } = splitShelf(shelf.data ?? [], today);
+  const stock = useStock().data ?? [];
   const { data: streak } = useRescueStreak(today);
   const chef =
     overview.data && shelf.data
@@ -59,27 +62,37 @@ export default function HomeScreen() {
   const title = firstName ? `${greeting}, ${firstName}` : greeting;
   const failed = [overview, shelf].find((query) => query.isLoadingError);
 
+  const quick = (
+    <View style={[styles.quick, desktop && styles.quickWide]}>
+      <QuickAction icon={Plus} label="Add item" href="/ingredients/new" />
+      <QuickAction icon={ScanBarcode} label="Scan" href="/ingredients/scan" />
+      <QuickAction icon={Camera} label="Photo or list" href="/ingredients/several" />
+    </View>
+  );
+
   return (
     <TabScreen
       above={formatDate(today, { weekday: 'long', month: 'long', day: 'numeric' })}
       title={title}
       hero={
-        <ChefGreeting
-          greeting={title}
-          mood={chef?.mood ?? 'happy'}
-          line={chef?.line}
-          summary={
-            overview.data && shelf.data && !isEmpty && summarizeKitchen(overview.data, past.length)
-          }
-        />
-      }
-      tools={
-        <View style={styles.quick}>
-          <QuickAction icon={Plus} label="Add item" href="/ingredients/new" />
-          <QuickAction icon={ScanBarcode} label="Scan" href="/ingredients/scan" />
-          <QuickAction icon={Camera} label="Photo or list" href="/ingredients/several" />
+        <View style={desktop && styles.top}>
+          <View style={desktop && styles.main}>
+            <ChefGreeting
+              greeting={title}
+              mood={chef?.mood ?? 'happy'}
+              line={chef?.line}
+              summary={
+                overview.data &&
+                shelf.data &&
+                !isEmpty &&
+                summarizeKitchen(overview.data, past.length)
+              }
+            />
+          </View>
+          {desktop && quick}
         </View>
       }
+      tools={!desktop && quick}
     >
       <NowCooking />
       <View style={desktop && styles.columns}>
@@ -103,6 +116,7 @@ export default function HomeScreen() {
               <TodayRecipes today={today} />
               <UseFirst items={soon} today={today} />
               <PastDate items={past} today={today} />
+              <MakeItLast foods={usableFoods(stock, today)} limit={desktop ? 4 : 2} />
             </>
           )}
         </View>
@@ -165,8 +179,12 @@ function QuickAction(props: { icon: LucideIcon; label: string; href: Href }) {
 
 const styles = StyleSheet.create({
   quick: { flexDirection: 'row', gap: spacing.sm, maxWidth: 420 },
+  /** Beside the greeting, as wide as the column under it. */
+  quickWide: { flex: 2, maxWidth: undefined, alignItems: 'stretch' },
+  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxl },
   action: {
     flex: 1,
+    justifyContent: 'center',
     minWidth: 0,
     alignItems: 'center',
     gap: spacing.sm,

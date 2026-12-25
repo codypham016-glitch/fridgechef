@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
     padding: spacing.xxxl,
     backgroundColor: colors.header,
   },
-  foods: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, maxWidth: 440 },
+  foods: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   form: { flex: 1 },
   logo: { alignItems: 'center', marginBottom: spacing.xl },
   fields: { marginTop: spacing.lg, gap: spacing.lg },

@@ -41,6 +41,20 @@ test('food is added, corrected and used up', async () => {
   assert.deepEqual(faults, []);
 });
 
+test('an empty kitchen is filled with a few taps', async () => {
+  const person = await createPerson();
+  const { page, faults } = await signedIn(person);
+  await page.goto(`${APP}/kitchen`);
+  await page.getByRole('checkbox', { name: 'Eggs' }).click();
+  await page.getByRole('checkbox', { name: 'Milk' }).click();
+  await page.getByRole('button', { name: 'Add 2 items' }).dblclick();
+  await page.getByRole('region', { name: 'Refrigerator' }).waitFor();
+  const added = await rows('ingredients', person.id);
+  assert.deepEqual(added.map(({ name }) => name).sort(), ['Eggs', 'Milk']);
+  assert.ok(added.every(({ expiration_date }) => expiration_date === null));
+  assert.deepEqual(faults, []);
+});
+
 test('using food in time cheers up the fridge and starts a streak, and undoing takes it back', async () => {
   const person = await createPerson();
   await fillKitchen(person.id);

@@ -17,6 +17,7 @@ your food, and the food itself has faces.
 - Four moods. `happy`: every day. `cheering`: something went well. `worried`: food to use very soon, or
   something that didn't work. `sleepy`: nothing to do yet.
 - It says one short, useful thing, always in words. The drawing is decorative for screen readers.
+- It guides the tour, looking over the top of each screen, and its mood follows what happens there.
 - It belongs in greetings, empty screens and finished meals. Not in lists, forms or error messages about
   someone's account.
 - It never jokes about food that is past its date, and never says food is safe.
@@ -77,6 +78,20 @@ labels, regular for the rest. Sizes come from `typography`. Inputs are at least 
 - Food appears as tiles in Kitchen, a sideways row on Home and rows in Shopping. Give a new screen the
   shape its job needs, not the shape of the last one.
 - One filled main button per screen.
+
+## No empty rooms
+
+A page never ends in a blank half. Fill it with something that helps right now, made from what the person
+has, and leave it out when there is nothing true to say.
+
+- `MakeItLast`: how to keep the foods that are here fresh. The tips and their sources are in
+  `features/inventory/keeping.ts`. They are about freshness, never about safety.
+- `StartWithFood`: new recipes for what is due soonest. `AddTiles`: everyday things not at home or on the list.
+- An empty kitchen is `FoodToggles`: tap what you have. No amount or date is made up.
+- `WhatsIn`: everyday dishes from the foods you tap, from a fixed list, without AI.
+- On desktop, tools and side lists stand beside the main column, never a single column with a blank half.
+- The front page is a stack of wide bands. What waits for the Claude key says "Coming soon" there, as in the
+  tour. No reviews, awards or numbers we don't have.
 
 ## Food pictures
 

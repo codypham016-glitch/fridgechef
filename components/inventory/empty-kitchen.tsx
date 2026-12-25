@@ -1,34 +1,64 @@
+import { randomUUID } from 'expo-crypto';
+import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
-import { colors, radius, spacing } from '@/constants/theme';
-import type { IngredientCategory } from '@/services/inventory';
+import { ErrorNote } from '@/components/common/feedback';
+import { useToast } from '@/components/common/toast';
+import { spacing } from '@/constants/theme';
+import { useAddIngredients } from '@/features/inventory/queries';
+import { starterFields, type Starter } from '@/features/inventory/starters';
+import { useBusy } from '@/hooks/use-busy';
+import { requestErrorMessage } from '@/utils/errors';
+import { pluralize } from '@/utils/text';
 
-import { FoodPicture } from './food-picture';
+import { FoodToggles } from './food-toggles';
 
-const examples: readonly [string, IngredientCategory][] = [
-  ['Eggs', 'eggs'],
-  ['Tomatoes', 'vegetables'],
-  ['Milk', 'dairy'],
-  ['Lemons', 'fruits'],
-];
-
-/** The first thing people see, so it shows what the kitchen will look like. */
+/** The first thing people see. A few taps fill the kitchen, and the other ways are beside it. */
 export function EmptyKitchen() {
+  const toast = useToast();
+  const add = useAddIngredients();
+  const { busy, run } = useBusy();
+  const [chosen, setChosen] = useState<Starter[]>([]);
+  // A food keeps its id, so trying again never adds it twice.
+  const ids = useRef(new Map<Starter, string>());
+
+  async function save() {
+    const items = chosen.map((name) => {
+      const id = ids.current.get(name) ?? randomUUID();
+      ids.current.set(name, id);
+      return { id, ...starterFields(name) };
+    });
+    try {
+      await add.mutateAsync(items);
+    } catch {
+      return;
+    }
+    toast(`${pluralize(items.length, 'item')} added to your kitchen`);
+  }
+
   return (
-    <View style={styles.card}>
-      <View style={styles.pictures}>
-        {examples.map(([name, category]) => (
-          <FoodPicture key={name} name={name} category={category} size={60} mood="happy" />
-        ))}
+    <View style={styles.page}>
+      <View>
+        <AppText variant="heading" headingLevel={2}>
+          What&apos;s in your kitchen?
+        </AppText>
+        <AppText>Tap what you have. Amounts and dates can come later.</AppText>
       </View>
-      <AppText variant="heading" headingLevel={2} style={styles.center}>
-        What&apos;s in your kitchen?
-      </AppText>
-      <AppText style={styles.center}>Start with three things you want to use up.</AppText>
+      <FoodToggles label="Foods you have" value={chosen} onChange={setChosen} />
+      {add.isError && <ErrorNote>{requestErrorMessage('add those')()}</ErrorNote>}
       <View style={styles.actions}>
-        <Button label="Add ingredient" href="/ingredients/new" />
+        {chosen.length > 0 ? (
+          <Button
+            label={`Add ${pluralize(chosen.length, 'item')}`}
+            loading={busy}
+            loadingLabel="Adding"
+            onPress={() => run(save)}
+          />
+        ) : (
+          <Button label="Add ingredient" href="/ingredients/new" />
+        )}
         <Button variant="secondary" label="Add several" href="/ingredients/several" />
         <Button variant="text" label="Watch the tour" href="/tour" />
       </View>
@@ -37,21 +67,6 @@ export function EmptyKitchen() {
 }
 
 const styles = StyleSheet.create({
-  card: {
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.xxl,
-    borderRadius: radius.card,
-    backgroundColor: colors.raised,
-  },
-  pictures: { flexDirection: 'row', gap: spacing.sm },
-  center: { textAlign: 'center' },
-  actions: {
-    marginTop: spacing.sm,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap: spacing.md,
-  },
+  page: { gap: spacing.lg },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.md, rowGap: spacing.sm },
 });
