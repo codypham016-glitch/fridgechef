@@ -1,11 +1,12 @@
 import { z } from 'zod';
 
+import { nameSchema } from '@/features/auth/schemas';
 import type { Account } from '@/services/account';
 import { Constants } from '@/types/database';
 import { uniqueTags } from '@/utils/text';
 
 export const preferencesSchema = z.object({
-  fullName: z.string().trim().min(1, 'Enter your name.').max(120, 'Use 120 characters or fewer.'),
+  fullName: nameSchema,
   householdSize: z.number().int().min(1).max(20),
   experience: z.enum(['beginner', 'intermediate', 'advanced']),
   foods: z.array(z.string()),

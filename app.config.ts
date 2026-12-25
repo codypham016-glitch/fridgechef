@@ -1,6 +1,10 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
-const CAMERA_PERMISSION = 'Scan barcodes, and take photos of your food.';
+// Apple wants these to say what the app does with the pictures.
+const CAMERA_PERMISSION =
+  'FridgeChef uses the camera to scan barcodes and to take photos of your food, so you can add it to your kitchen.';
+const PHOTOS_PERMISSION =
+  'FridgeChef uses the photos you choose as pictures of your food, or to read which food is in them.';
 
 // Set by `eas init`; needed for EAS Update. Builds and local development work without it.
 const easProjectId = process.env.EAS_PROJECT_ID;
@@ -41,6 +45,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // Lets cooking timers ring on time. People can take it away in the phone's settings.
     permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
     blockedPermissions: [
+      // Expo's template asks to draw over other apps. Only development builds need that.
+      'android.permission.SYSTEM_ALERT_WINDOW',
       'android.permission.READ_EXTERNAL_STORAGE',
       'android.permission.WRITE_EXTERNAL_STORAGE',
     ],
@@ -73,7 +79,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-image-picker',
       {
-        photosPermission: 'Choose photos of your food to keep with your ingredients.',
+        photosPermission: PHOTOS_PERMISSION,
         cameraPermission: CAMERA_PERMISSION,
         microphonePermission: false,
       },

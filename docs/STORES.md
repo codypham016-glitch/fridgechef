@@ -1,11 +1,17 @@
 # Store listings and forms
 
 Drafts to copy into App Store Connect and Play Console. Each answer follows from the code as of version
-1.0.0, and has to change with it. Policies change too: read the linked pages again when you submit.
+1.0.0, and has to change with it. Policies change too: read the linked pages again when you submit. They were
+last compared with the app on December 25, 2026.
 
 ## Listing
 
-**Name:** FridgeChef (check in both stores that nobody else has it)
+**Name:** not settled. Google Play already has a
+[FridgeChef](https://play.google.com/store/apps/details?id=com.fridgechef.mint) that does nearly the same,
+and [FridgeChef: AI Recipe Maker](https://play.google.com/store/apps/details?id=com.fridgechef.ai). The App
+Store has a FridgeChef AI. Apple asks for a unique name (2.3.7) and Google rejects titles that can be mistaken
+for another app ([impersonation](https://support.google.com/googleplay/android-developer/answer/9888374?hl=en)).
+Choose before the first upload: `com.fridgechef.app` can't change after it.
 **Subtitle** (Apple, 30 characters): Cook what you have
 **Short description** (Google, 80 characters): Track your food, cook what needs using, and shop only for what is missing.
 **Category:** Food & Drink
@@ -30,6 +36,9 @@ Drafts to copy into App Store Connect and Play Console. Each answer follows from
 > Tell FridgeChef about allergies and diets, and it leaves out recipes that name those foods. The check
 > goes by ingredient names. Always read the labels.
 >
+> FridgeChef is not a medical device and does not diagnose, treat, cure, or prevent any medical condition.
+> Nutrition values are estimates. Ask a doctor or dietitian before you change your diet for your health.
+>
 > Recipes, plans and photo reading are written by AI and can be wrong. They are optional: nothing is sent
 > to the AI service until you allow it, and everything else works without it.
 >
@@ -50,7 +59,7 @@ Google also needs a 1024×500 feature graphic and a 512×512 icon.
 
 ## Notes for the reviewer
 
-> FridgeChef needs an account. Please use: [create a test account on production with some food, recipes
+> FridgeChef needs an account, because it keeps the same kitchen on all of someone's devices. Please use: [create a test account on production with some food, recipes
 > and a planned week, and put its email and password here].
 >
 > AI features (Recipes > Find recipes) ask for permission first and name the provider, Anthropic. Every AI
@@ -70,10 +79,22 @@ answer No or None to everything, and look hard at these:
   sends people with a condition to their doctor or dietitian. Keep it that way, or look at this again.
 - _User-Generated Content, Messaging and Chat:_ no. People never see each other's content.
 - _Alcohol:_ recipes can call for wine or beer. "Infrequent" is the honest answer.
-- _Unrestricted Web Access, Advertising, Shared Location, Dating:_ no.
+- _Unrestricted Web Access, Advertising, Social Media:_ no.
+- _Shared Location, Dating and Relationships:_ no. Apple asks these two since
+  [November 2026](https://developer.apple.com/news/?id=yxkh08us).
 
 **Google** (IARC questionnaire): category "Utility, Productivity, Communication or Other". No violence,
 sexual content, gambling, purchases, location sharing or contact between users.
+
+**Google target audience:** choose 13–15, 16–17 and 18 and over. The chef and the food faces are cartoons, and
+Google can reject a listing for older people whose pictures look
+[made for children](https://support.google.com/googleplay/android-developer/answer/9867159?hl=en-GB). Lead
+the screenshots with the kitchen, recipes and week, and never write "for kids".
+
+**Google health declaration:** every app fills in this
+[form](https://support.google.com/googleplay/android-developer/answer/14738291?hl=en). Choose "Nutrition and
+Weight Management", which includes planning meals. Nothing under Medical. The disclaimer in the description
+above belongs to it, so keep it.
 
 ## Apple privacy labels
 
@@ -102,7 +123,8 @@ contract says so. Check their data processing terms.
 
 | Data type                    | Required or optional | Purpose                                         |
 | ---------------------------- | -------------------- | ----------------------------------------------- |
-| Name, email address, user ID | Required             | Account management, app functionality           |
+| Email address, user ID       | Required             | Account management, app functionality           |
+| Name                         | Optional             | Account management, app functionality           |
 | Health info                  | Optional             | App functionality: allergies, diets, food goals |
 | Photos                       | Optional             | App functionality                               |
 | Other user-generated content | Optional             | App functionality                               |
@@ -133,11 +155,47 @@ production build, look for emails from Apple about missing "required reason" API
 
 ## Rules worth reading again
 
-- Apple 5.1.1(v): deletion inside the app. **Done**: Profile > Delete account.
-- Apple 5.1.2(i): permission before personal data goes to a third-party AI. **Done**, and checked by the server.
-- Google, [account deletion](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en):
-  also on the web. **Done**: `/delete-account`.
-- Google, AI-generated content: a way to report it in the app. **Done** on recipes and cooking answers.
+Compared on December 25, 2026 with the [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/)
+of October 16, 2026, and with Google's policies up to its
+[October 2026 announcement](https://support.google.com/googleplay/android-developer/answer/18100766?hl=en).
+
+**In place**
+
+- Apple 5.1.1(v): deletion inside the app: Profile > Delete account. Google wants it
+  [on the web too](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en): `/delete-account`.
+- Apple 5.1.1(x): a name is optional.
+- Apple 5.1.2(i): permission before personal data goes to a third-party AI. The server checks it too.
+- Google, [AI-generated content](https://support.google.com/googleplay/android-developer/answer/14094294?hl=en):
+  recipes and cooking answers can be reported in the app.
+- Android 16 (API 36), which Google requires of new apps, is what Expo 58 targets. Photos come from the system's
+  picker, so no photo permission is needed. Code shrinking (R8), required from February 15, 2027, is on.
+
+**Before the first upload**
+
+- Settle the name, see Listing.
+- `EXPO_PUBLIC_LEGAL_NAME` and `EXPO_PUBLIC_SUPPORT_EMAIL`. Apple 1.5 and both privacy rules need a real contact.
+- The Claude key. Recipes come only from AI, and Apple rejects an app whose main feature doesn't answer (2.1).
+  Set `AI_IS_ON` too, so that nothing in the app says "Coming soon".
+- Google sign-in stays on the website until Sign in with Apple, or an equal choice, is beside it (Apple 4.8).
+- Declare trader status in both stores.
 - Google, new personal accounts: a closed test with
   [12 testers for 14 days](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en)
-  before production. Plan for this: it is the longest wait of the release.
+  before production. It is the longest wait of the release.
+- Apple 2.5.19: nothing hidden or switched off. Describe every feature in the review notes, a game included.
+
+**With a date**
+
+- Age signals. Since June 2026 in Texas, and from January 1, 2027 in California, laws expect apps from the stores
+  to ask the store for someone's age range: Apple's Declared Age Range API and Google's Play Age Signals.
+  FridgeChef doesn't yet. Ask the lawyer who reads the terms what applies, and build it before the first release.
+- [Restore Credentials](https://support.google.com/googleplay/android-developer/answer/17492799): from April 2027
+  Google wants people to stay signed in when they move to a new Android phone. FridgeChef doesn't do this yet.
+- Apple requires the iOS 27 SDK from April 2027. Expect to upgrade Expo for it.
+
+**If a leaderboard or game comes in**
+
+- Nicknames from fixed word lists are not user-generated content. Names people type are, and need a filter,
+  reporting, blocking and moderation in both stores.
+- Say in the privacy policy and the privacy forms that other players see the nickname and score, answer Apple's
+  question about contests again, and delete scores with the account.
+- No prizes of real value without official rules (Apple 5.3).

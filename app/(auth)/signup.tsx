@@ -42,6 +42,7 @@ export default function SignUpScreen() {
       <View style={styles.fields}>
         <TextField
           label="Your name"
+          hint="Optional. It is only used to greet you."
           autoComplete="name"
           value={form.values.fullName}
           onChangeText={(value) => form.set('fullName', value)}
