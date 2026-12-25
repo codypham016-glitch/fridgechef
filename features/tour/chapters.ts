@@ -17,6 +17,7 @@ export type ChapterId =
   | 'shopping'
   | 'cooking'
   | 'insights'
+  | 'game'
   | 'yours'
   | 'end';
 
@@ -109,6 +110,14 @@ export const chapters: readonly Chapter[] = [
     ms: 7500,
     needsAi: true,
     backdrop: 'green',
+  },
+  {
+    id: 'game',
+    name: 'Fridge Catch',
+    title: 'Play Fridge Catch',
+    text: 'Catch fresh food and dodge the mold. There is a gift every day, whether you play or not.',
+    ms: 8000,
+    backdrop: 'rose',
   },
   {
     id: 'yours',

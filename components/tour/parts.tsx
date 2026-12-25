@@ -28,12 +28,14 @@ export function MiniScreen(props: {
   title: string;
   tool?: ReactNode;
   moods?: Moods;
+  /** The chef is in the screen itself, so it doesn't look over the top as well. */
+  chefInside?: boolean;
   children: ReactNode;
 }) {
   const showsChef = use(ShowsChef);
   return (
     <View style={showsChef && styles.stage}>
-      {showsChef && <PeekingChef moods={props.moods ?? []} />}
+      {showsChef && !props.chefInside && <PeekingChef moods={props.moods ?? []} />}
       <View style={styles.screen}>
         <View style={styles.header}>
           <AppText variant="heading" color="onHeader">

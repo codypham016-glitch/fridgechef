@@ -31,10 +31,10 @@ test('a visitor watches the tour, pauses it, looks around and skips it', async (
 test('the tour ends with a way to start, and can be watched again', async () => {
   const { page, faults } = await visitor();
   await page.goto(`${APP}/tour`);
-  await page.getByRole('button', { name: '11. Start' }).click();
+  await page.getByRole('button', { name: '12. Start' }).click();
   await page.getByRole('button', { name: 'Watch again' }).click();
   await heading(page, 'Meet FridgeChef').waitFor();
-  await page.getByRole('button', { name: '11. Start' }).click();
+  await page.getByRole('button', { name: '12. Start' }).click();
   await page.getByRole('button', { name: 'Create a free account' }).click();
   await page.getByLabel('Your name').waitFor();
   assert.deepEqual(faults, []);

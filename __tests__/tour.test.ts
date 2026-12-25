@@ -17,7 +17,7 @@ it('leaves time to read each text', () => {
 });
 
 it('never marks something that works without AI as coming soon', () => {
-  for (const id of ['add', 'kitchen', 'streak', 'shopping', 'yours']) {
+  for (const id of ['add', 'kitchen', 'streak', 'shopping', 'game', 'yours']) {
     expect(isComingSoon(chapter(id))).toBe(false);
   }
 });
