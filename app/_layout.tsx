@@ -155,6 +155,7 @@ function RootNavigator() {
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
         {/* Open to everyone. The stores link to these. */}
+        <Stack.Screen name="tour" options={{ title: 'Tour of FridgeChef' }} />
         <Stack.Screen name="privacy" options={{ title: 'Privacy policy' }} />
         <Stack.Screen name="terms" options={{ title: 'Terms of use' }} />
         <Stack.Screen name="support" options={{ title: 'Support' }} />

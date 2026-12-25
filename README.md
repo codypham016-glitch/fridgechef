@@ -117,6 +117,10 @@ lists can still be split at the commas, and saved recipes stay readable.
 Recipes cost more than lists, because the answer is much longer: up to 20,000 output tokens per request,
 including the model's reasoning. Multiply that by your model's output price for the most one can cost.
 
+4. When a real recipe has come back on the live website, set `AI_IS_ON` to `true` in
+   `features/tour/chapters.ts`. Until then the tour marks recipes, planning, cooking and nutrition as
+   "Coming soon".
+
 Each request is logged in `ai_requests` with its model and tokens, never its words or photo. To see
 what each day used, run this in the SQL editor:
 

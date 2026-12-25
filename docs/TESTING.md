@@ -11,7 +11,7 @@ GitHub runs all three on every pull request and after every push to `main`.
 ## Browser tests
 
 They sign up, reset a password, delete an account, keep a kitchen, find a recipe, shop, plan a meal, set
-food goals, and
+food goals, watch the tour, and
 use the app with a lost, slow or broken connection. They run against the production build, with the
 security headers of `vercel.json`. They refuse to run against anything but a local Supabase.
 
