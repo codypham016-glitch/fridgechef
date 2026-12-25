@@ -41,7 +41,7 @@ export default function PreferencesScreen() {
   });
 
   return (
-    <Screen>
+    <Screen onBack={close}>
       <AppText variant="title" headingLevel={1}>
         Preferences
       </AppText>

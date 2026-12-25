@@ -48,7 +48,7 @@ export default function PlanForMeScreen() {
   const days = weekFrom(start).filter((date) => date >= today);
 
   return (
-    <Screen>
+    <Screen onBack={close}>
       <AppText variant="title" headingLevel={1} style={styles.title}>
         Plan for me
       </AppText>

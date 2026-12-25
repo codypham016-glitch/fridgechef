@@ -48,7 +48,7 @@ export default function AddMealScreen() {
   const { cards, stock, isError, isFetching, retry } = useRecipeCards(today);
 
   return (
-    <Screen>
+    <Screen onBack={close}>
       <AppText variant="title" headingLevel={1} style={styles.title}>
         {params.replace ? 'Choose another recipe' : params.recipe ? 'Add to my week' : 'Add a meal'}
       </AppText>

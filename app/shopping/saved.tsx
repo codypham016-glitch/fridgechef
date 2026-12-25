@@ -30,8 +30,7 @@ export default function SavedListsScreen() {
   const close = useClose('/shopping');
 
   return (
-    <Screen>
-      <Button variant="text" label="Back" onPress={close} />
+    <Screen onBack={close}>
       <AppText variant="title" headingLevel={1} style={styles.title}>
         Saved lists
       </AppText>

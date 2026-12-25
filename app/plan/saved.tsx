@@ -36,8 +36,7 @@ export default function SavedWeeksScreen() {
   const close = useClose({ pathname: '/recipes', params: { section: 'week' } });
 
   return (
-    <Screen>
-      <Button variant="text" label="Back" onPress={close} />
+    <Screen onBack={close}>
       <AppText variant="title" headingLevel={1} style={styles.title}>
         Saved weeks
       </AppText>

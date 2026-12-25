@@ -76,6 +76,13 @@ has, and leave it out when there is nothing true to say.
 - The front page is a stack of wide bands. What waits for the Claude key says "Coming soon" there, as in the
   tour. No reviews, awards or numbers we don't have.
 
+## A way out
+
+- A page that covers the navigation passes `onBack` to `Screen`, which puts Back and Home at the top. A Cancel
+  at the end of a long form is not enough.
+- The logo always goes home (`HomeLogo`). The sign-in pages also link back to the front page.
+- What a dish still needs is shown as well as named: `ToBuy`, with a picture of each product.
+
 ## Food pictures
 
 - `FoodPicture` draws the food by name. With no true match it shows the category's icon. Never a
