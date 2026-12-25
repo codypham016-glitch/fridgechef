@@ -9,25 +9,28 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ErrorNote } from '@/components/common/feedback';
+import { Grid } from '@/components/common/grid';
 import { IconButton } from '@/components/common/icon-button';
 import { Section } from '@/components/common/list';
 import { PillTabs } from '@/components/common/pill-tabs';
 import { TabScreen } from '@/components/common/tab-screen';
 import { TextField } from '@/components/common/text-field';
 import { useToast } from '@/components/common/toast';
+import { OwnItem } from '@/components/groceries/own-item';
 import { TypeGrid } from '@/components/groceries/type-grid';
+import { FoodToggle } from '@/components/inventory/food-toggles';
 import { spacing } from '@/constants/theme';
 import {
   describePicks,
   keysIn,
-  pickAsWritten,
+  ownPicks,
+  pickOwn,
   setBrand,
   toggle,
   toKitchenFields,
   type Pick,
 } from '@/features/groceries/basket';
 import {
-  foodKey,
   groceries,
   searchGroceries,
   shelves,
@@ -36,6 +39,7 @@ import {
   type Grocery,
 } from '@/features/groceries/catalog';
 import { useAddIngredients } from '@/features/inventory/queries';
+import { categoryOf } from '@/features/inventory/starters';
 import { chooseAisle } from '@/features/shopping/list';
 import { useAddItem, usePurchases, useShoppingList, useStock } from '@/features/shopping/queries';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
@@ -48,7 +52,8 @@ const plainly = (grocery: Grocery): Found => ({ grocery, brand: null });
 
 /** Every grocery to pick from, for the kitchen or, with `to=shopping`, for the shopping list. */
 export default function GroceriesScreen() {
-  const toShopping = useLocalSearchParams<{ to?: string }>().to === 'shopping';
+  const params = useLocalSearchParams<{ to?: string; own?: string }>();
+  const toShopping = params.to === 'shopping';
   const router = useRouter();
   const close = useClose(toShopping ? '/shopping' : '/kitchen');
   const mobile = useBreakpoint() === 'mobile';
@@ -67,6 +72,8 @@ export default function GroceriesScreen() {
 
   const [picks, setPicks] = useState<readonly Pick[]>([]);
   const [asking, setAsking] = useState<string | null>(null);
+  const own = ownPicks(picks);
+  const [typing, setTyping] = useState(params.own !== undefined);
   const [error, setError] = useState<string | null>(null);
   const { busy, run } = useBusy();
   const toast = useToast();
@@ -85,6 +92,13 @@ export default function GroceriesScreen() {
     const { key } = next.grocery;
     setAsking(picks.some((pick) => pick.key === key) ? null : key);
     setPicks(toggle(picks, next, randomUUID));
+  }
+
+  function pickMine(name: string, brand: string | null) {
+    setError(null);
+    setPicks(pickOwn(picks, { name, brand }, randomUUID));
+    setText('');
+    toast(`${name} picked`);
   }
 
   async function save() {
@@ -174,28 +188,54 @@ export default function GroceriesScreen() {
           <ErrorNote>{error}</ErrorNote>
         </View>
       )}
+      {own.length > 0 && (
+        <View style={styles.typing}>
+          <Section title="Your own" space="none">
+            <Grid label="Your own">
+              {own.map(({ key, name, brand }) => (
+                <FoodToggle
+                  key={key}
+                  chosen
+                  name={name}
+                  category={categoryOf(name)}
+                  note={brand}
+                  size={mobile ? 80 : 100}
+                  onPress={() => setPicks(picks.filter((pick) => pick.key !== key))}
+                />
+              ))}
+            </Grid>
+          </Section>
+        </View>
+      )}
       {typed !== '' ? (
         <Section title={found.length > 0 ? 'Found' : 'Not in our list'} space="none">
           {found.length > 0 && <TypeGrid {...grid} label="Found" items={found} />}
-          {found[0]?.grocery.key !== foodKey(typed) && (
-            <Button
-              variant="secondary"
-              label={`Pick “${typed}” as written`}
-              onPress={() => {
-                setPicks(pickAsWritten(picks, typed, randomUUID));
-                setText('');
-              }}
-              style={styles.written}
+          <View style={found.length > 0 && styles.own}>
+            <OwnItem
+              title={found.length > 0 ? undefined : 'Type your own'}
+              key={typed}
+              start={typed}
+              onPick={pickMine}
             />
-          )}
+          </View>
         </Section>
       ) : (
         <>
-          {!toShopping && (
-            <View style={styles.otherWays}>
-              <Button variant="text" label="Scan barcode" href="/ingredients/scan" />
-              <Button variant="text" label="Add several" href="/ingredients/several" />
-              <Button variant="text" label="Write it myself" href="/ingredients/new" />
+          <View style={styles.otherWays}>
+            {!typing && (
+              <Button variant="text" label="Type your own" onPress={() => setTyping(true)} />
+            )}
+            {!toShopping && (
+              <>
+                <Button variant="text" label="Scan barcode" href="/ingredients/scan" />
+                <Button variant="text" label="Add several" href="/ingredients/several" />
+                <Button variant="text" label="Add with amount and date" href="/ingredients/new" />
+              </>
+            )}
+          </View>
+          {typing && (
+            <View style={styles.typing}>
+              <OwnItem autoFocus onPick={pickMine} />
             </View>
           )}
           {shelf.foods.map((food, index) => (
@@ -203,6 +243,11 @@ export default function GroceriesScreen() {
               <TypeGrid {...grid} folded label={food.name} items={food.types.map(plainly)} />
             </Section>
           ))}
+          {!typing && (
+            <View style={styles.own}>
+              <OwnItem onPick={pickMine} />
+            </View>
+          )}
         </>
       )}
       <AppText variant="fine" style={styles.fine}>
@@ -216,6 +261,7 @@ export default function GroceriesScreen() {
 const styles = StyleSheet.create({
   error: { marginBottom: spacing.lg },
   otherWays: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.xl },
-  written: { alignSelf: 'flex-start', marginTop: spacing.lg },
+  own: { marginTop: spacing.xl },
+  typing: { marginBottom: spacing.xl },
   fine: { marginTop: spacing.xxl },
 });

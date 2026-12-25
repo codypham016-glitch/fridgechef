@@ -24,14 +24,22 @@ export function toggle(
     : [...picks, { id: newId(), key: grocery.key, name: grocery.name, brand }];
 }
 
-/** Something that isn't in the list, in someone's own words. */
-export function pickAsWritten(picks: readonly Pick[], text: string, newId: () => string): Pick[] {
-  const { name, brand } = splitBrand(text.trim());
+/** Something in someone's own words, with its brand apart or in front. Picked twice, it is there once. */
+export function pickOwn(
+  picks: readonly Pick[],
+  words: { name: string; brand: string | null },
+  newId: () => string,
+): Pick[] {
+  const { name, brand } = words.brand ? words : splitBrand(words.name.trim());
   const key = foodKey(name);
   return picks.some((pick) => pick.key === key)
-    ? [...picks]
-    : [...picks, { id: newId(), key, name, brand }];
+    ? picks.map((pick) => (pick.key === key && brand ? { ...pick, brand } : pick))
+    : [...picks, { id: newId(), key, name: name.trim(), brand }];
 }
+
+/** What was picked that the list doesn't have. */
+export const ownPicks = (picks: readonly Pick[]): Pick[] =>
+  picks.filter(({ key }) => !findGrocery(key));
 
 export const setBrand = (picks: readonly Pick[], key: string, brand: string | null): Pick[] =>
   picks.map((pick) => (pick.key === key ? { ...pick, brand } : pick));

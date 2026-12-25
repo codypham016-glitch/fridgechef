@@ -63,10 +63,16 @@ test('groceries are picked by type and brand, for the kitchen and for the list',
   await page.getByRole('radio', { name: 'Hood', exact: true }).click();
   await page.getByLabel('Search groceries and brands').fill('oatly');
   await page.getByRole('checkbox', { name: 'Oat milk, Oatly' }).click();
-  await page.getByRole('button', { name: 'Add 2 items' }).dblclick();
-  await page.getByText('2 items added to your kitchen').waitFor();
+  await page.getByLabel('Search groceries and brands').fill('zorblax stew');
+  await page.getByRole('heading', { name: 'Not in our list' }).waitFor();
+  await page.getByLabel('Brand, if it matters').fill('Home');
+  await page.getByRole('button', { name: 'Pick this' }).click();
+  await page.getByRole('checkbox', { name: 'zorblax stew, Home' }).waitFor();
+  await page.getByRole('button', { name: 'Add 3 items' }).dblclick();
+  await page.getByText('3 items added to your kitchen').waitFor();
   const added = await rows('ingredients', person.id);
   assert.deepEqual(added.map(({ name, brand }) => `${brand} ${name}`).sort(), [
+    'Home zorblax stew',
     'Hood Whole milk',
     'Oatly Oat milk',
   ]);

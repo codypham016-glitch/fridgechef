@@ -39,6 +39,7 @@ Still to do:
 ## 4. Grocery management: done
 
 - A grocery page with types and brands, for the kitchen and the shopping list
+- Anything that is not in the list can be typed in, with its brand
 - One current list: add with suggestions and amounts in words, sorted by aisle, crossed off with a tap
 - Editing, removing, clearing, buying again, and saved lists to reuse
 - What the kitchen already holds, shown next to each item

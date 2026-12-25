@@ -59,6 +59,11 @@ export function EmptyKitchen() {
         ) : (
           <Button label="Browse all groceries" href="/groceries" />
         )}
+        <Button
+          variant="secondary"
+          label="Type your own"
+          href={{ pathname: '/groceries', params: { own: '1' } }}
+        />
         <Button variant="secondary" label="Add several" href="/ingredients/several" />
         <Button variant="text" label="Watch the tour" href="/tour" />
       </View>

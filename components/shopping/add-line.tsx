@@ -39,7 +39,7 @@ export function AddLine(props: {
             hideLabel
             onDark
             label="Add an item"
-            placeholder="2 cartons milk"
+            placeholder="Type anything, like 2 cartons milk"
             value={text}
             onChangeText={(value) => {
               setText(value);

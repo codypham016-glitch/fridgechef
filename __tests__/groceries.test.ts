@@ -1,6 +1,7 @@
 import {
   describePicks,
-  pickAsWritten,
+  ownPicks,
+  pickOwn,
   setBrand,
   toggle,
   toKitchenFields,
@@ -125,9 +126,12 @@ describe('picking', () => {
   });
 
   it('takes words that are not in the list, once', () => {
-    const picked = pickAsWritten(pickAsWritten([], 'Grandma’s jam', newId), 'grandma’s jam', newId);
+    const jam = { name: 'Grandma’s jam', brand: null };
+    const once = pickOwn([], jam, newId);
+    const picked = pickOwn(once, { name: 'grandma’s jam ', brand: 'Home' }, newId);
     expect(picked).toHaveLength(1);
-    expect(picked[0]).toMatchObject({ name: 'Grandma’s jam', brand: null });
+    expect(picked[0]).toMatchObject({ name: 'Grandma’s jam', brand: 'Home' });
+    expect(ownPicks([...picked, ...toggle([], milk, newId)])).toEqual(picked);
   });
 });
 
