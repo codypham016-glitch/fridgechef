@@ -108,7 +108,14 @@ Still to do:
 - The chef on Home reacts to what is in the kitchen, and cheers when food is used in time
 - A weekly rescue streak, kept by using up one thing by its date
 
-Ideas for later, not decided: hats and aprons to unlock by cooking, a weekly mystery ingredient, a mini-game.
+Idea for later, not decided: a weekly mystery ingredient.
+
+## 10. Games: Fridge Catch in winter is done
+
+- A 30-second game with a weekly leaderboard, a daily gift, outfits and kitchen decorations
+- Gifts for cooking and for using food in time
+
+Next: spring, summer and fall, then Soup Stack and Snack Match. The tour doesn't show the game yet.
 
 ## Known gaps
 

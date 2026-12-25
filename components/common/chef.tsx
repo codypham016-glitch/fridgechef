@@ -13,8 +13,10 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 
+import type { OutfitId } from '@/constants/game-art';
 import { chefColors, colors, isDark, radius, spacing } from '@/constants/theme';
 
+import { Hat, Scarf } from './chef-outfit';
 import { Appear } from './motion';
 
 const RATIO = 240 / 200;
@@ -32,8 +34,19 @@ export type ChefMood = 'happy' | 'cheering' | 'worried' | 'sleepy';
  * `size` is the width; it stands a fifth taller. It breathes, blinks and gestures by itself, hops
  * when its mood changes, and hops when poked. With reduced motion it stands still.
  */
-export function Chef({ size, mood = 'happy' }: { size: number; mood?: ChefMood }) {
-  const still = useReducedMotion();
+export function Chef(props: {
+  size: number;
+  mood?: ChefMood;
+  outfit?: OutfitId;
+  /** Stands in a drawing that stays light in the dark, such as the kitchen of the games. */
+  onLight?: boolean;
+  /** One of many in a list: it doesn't move, and presses go to what it stands in. */
+  still?: boolean;
+}) {
+  const { size, mood = 'happy', outfit = 'chef' } = props;
+  const limb = props.onLight ? INK : LIMB;
+  const reduced = useReducedMotion();
+  const still = props.still || reduced;
   const height = useSharedValue(0);
   const jumping = useAnimatedStyle(() => ({ transform: [{ translateY: height.get() }] }));
   const shownMood = useRef(mood);
@@ -62,43 +75,30 @@ export function Chef({ size, mood = 'happy' }: { size: number; mood?: ChefMood }
       focusable={false}
       tabIndex={-1}
       onPress={jump}
-      style={[styles.chef, { width: size, height: size * RATIO }]}
+      style={[styles.chef, props.still && styles.untouched, { width: size, height: size * RATIO }]}
     >
       <Animated.View style={[StyleSheet.absoluteFill, jumping]}>
         <Animated.View style={[StyleSheet.absoluteFill, styles.feet, loop.whole]}>
           <Layer>
-            <Path d="M76 212v18M124 212v18" strokeWidth={12} stroke={LIMB} />
+            <Path d="M76 212v18M124 212v18" strokeWidth={12} stroke={limb} />
           </Layer>
           <Layer motion={loop.left} origin="25% 58%">
-            <Path d={arms[mood].left} strokeWidth={10} stroke={LIMB} />
+            <Path d={arms[mood].left} strokeWidth={10} stroke={limb} />
           </Layer>
           <Layer motion={loop.right} origin="75% 57%">
-            <Path d={arms[mood].right} strokeWidth={10} stroke={LIMB} />
+            <Path d={arms[mood].right} strokeWidth={10} stroke={limb} />
             {(mood === 'happy' || mood === 'cheering') && (
               <>
-                <Path d="M178 98l4-44" strokeWidth={7} stroke={LIMB} />
+                <Path d="M178 98l4-44" strokeWidth={7} stroke={limb} />
                 <Path d="M170 20h26l-3 36h-20z" fill={chefColors.scarf} />
               </>
             )}
           </Layer>
           <Layer motion={loop.body} origin="50% 89%">
-            <Rect x={48} y={72} width={104} height={142} rx={24} fill={chefColors.door} />
-            <Path
-              d="M48 160h104v30a24 24 0 0 1-24 24H72a24 24 0 0 1-24-24z"
-              fill={chefColors.drawer}
-            />
-            <Path d="M136 174v18" stroke={chefColors.cream} strokeWidth={7} />
-            <Path
-              d="M62 78c-4-14-3-20-3-20-20-4-20-34 4-34 6-22 40-26 50-10 18-10 42 4 34 24 10 10 2 24-8 22 0 0 0 8-3 18z"
-              fill={chefColors.hat}
-            />
-            <Path d="M80 50v12M100 46v16M120 50v12" strokeWidth={4} />
-            <Mouth mood={mood} />
-            <Path d="M52 152q48 16 96 0l-2 12q-46 14-92 0z" fill={chefColors.scarf} />
-            <Path d="M92 164l8 22 12-22z" fill={chefColors.scarf} />
+            <ChefBody mood={mood} outfit={outfit} />
           </Layer>
           <Layer motion={loop.eyes} origin="50% 46.7%">
-            <Eyes mood={mood} />
+            <ChefEyes mood={mood} />
           </Layer>
           {mood === 'sleepy' && (
             <Layer motion={loop.dream}>
@@ -108,6 +108,20 @@ export function Chef({ size, mood = 'happy' }: { size: number; mood?: ChefMood }
         </Animated.View>
       </Animated.View>
     </Pressable>
+  );
+}
+
+/** Everything but the arms, legs and eyes, on a 200 by 240 grid. */
+export function ChefBody({ mood, outfit }: { mood: ChefMood; outfit: OutfitId }) {
+  return (
+    <>
+      <Rect x={48} y={72} width={104} height={142} rx={24} fill={chefColors.door} />
+      <Path d="M48 160h104v30a24 24 0 0 1-24 24H72a24 24 0 0 1-24-24z" fill={chefColors.drawer} />
+      <Path d="M136 174v18" stroke={chefColors.cream} strokeWidth={7} />
+      <Hat outfit={outfit} />
+      <Mouth mood={mood} />
+      <Scarf outfit={outfit} />
+    </>
   );
 }
 
@@ -240,7 +254,7 @@ function Layer(props: { motion?: Motion; origin?: string; children: ReactNode })
   );
 }
 
-function Eyes({ mood }: { mood: ChefMood }) {
+export function ChefEyes({ mood }: { mood: ChefMood }) {
   if (mood === 'cheering') return <Path d="M71 114q9-12 18 0M111 114q9-12 18 0" />;
   if (mood === 'sleepy') return <Path d="M71 110q9 9 18 0M111 110q9 9 18 0" />;
   return (
@@ -272,11 +286,12 @@ function Mouth({ mood }: { mood: ChefMood }) {
 /** What the chef says, in a bubble that points at it. */
 export function ChefSays(props: {
   mood?: ChefMood;
+  outfit?: OutfitId;
   /** Width of the chef. */
   size?: number;
   children: ReactNode;
 }) {
-  const { mood, size = 132, children } = props;
+  const { mood, outfit, size = 132, children } = props;
   // Large text needs the full width, so the chef moves below it.
   const stacked = useWindowDimensions().fontScale > 1.3;
   return (
@@ -289,13 +304,14 @@ export function ChefSays(props: {
           </Svg>
         </View>
       </Appear>
-      <Chef size={size} mood={mood} />
+      <Chef size={size} mood={mood} outfit={outfit} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   chef: { flexShrink: 0 },
+  untouched: { pointerEvents: 'none' },
   feet: { transformOrigin: '50% 96%' },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   stack: { alignItems: 'flex-start', gap: spacing.md },
