@@ -29,6 +29,49 @@ test('someone signs up, confirms their email and sets up their kitchen', async (
   assert.deepEqual(faults, []);
 });
 
+test('someone who already has an account is told so, not to wait for an email', async () => {
+  const person = await createPerson();
+  const { page } = await visitor();
+  await page.goto(`${APP}/signup`);
+  await page.getByLabel('Your name').fill('Sam');
+  await page.getByLabel('Email', { exact: true }).fill(person.email);
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await page.getByText('There is already an account with this email.').waitFor();
+});
+
+test('Google sign-in shows only when it is on, and starts and fails cleanly', async () => {
+  const { page, faults } = await visitor();
+  const google = page.getByRole('button', { name: 'Continue with Google' });
+  const settings = page.waitForResponse('**/auth/v1/settings');
+  await page.goto(`${APP}/login`);
+  await settings;
+  await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor();
+  assert.equal(await google.count(), 0);
+
+  await page.route('**/auth/v1/settings', (route) =>
+    route.fulfill({ json: { external: { google: true } } }),
+  );
+  let asked;
+  // Stands in for someone who presses Cancel at Google.
+  await page.route('**/auth/v1/authorize?**', (route) => {
+    asked = new URL(route.request().url()).searchParams;
+    return route.fulfill({
+      status: 302,
+      headers: { location: `${asked.get('redirect_to')}?error=access_denied` },
+    });
+  });
+  for (const path of ['login', 'signup']) {
+    await page.goto(`${APP}/${path}`);
+    await google.click();
+    await page.getByRole('heading', { name: "That didn't work" }).waitFor();
+    assert.equal(asked.get('provider'), 'google');
+    assert.equal(asked.get('redirect_to'), `${APP}/auth/callback`);
+    assert.ok(asked.get('code_challenge'));
+  }
+  assert.deepEqual(faults, []);
+});
+
 test('a forgotten password is replaced through the email', async () => {
   const person = await createPerson();
   const { page } = await visitor();

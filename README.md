@@ -129,6 +129,18 @@ from public.ai_requests group by 1, 2, 3, 4 order by 1 desc;
 To try it locally, put the same settings in `supabase/functions/.env`, which git ignores, and run
 `npx supabase functions serve`.
 
+## Google sign-in
+
+The website shows "Continue with Google" by itself once Google is on in Supabase. The phone apps don't
+offer it yet: Apple wants Sign in with Apple, or something like it, beside it.
+
+1. In the [Google Auth Platform](https://console.cloud.google.com/auth/overview), set up the app for
+   external users, then create a client of type **Web application**.
+2. Add `https://YOUR_PROJECT.supabase.co/auth/v1/callback` under its **Authorized redirect URIs**.
+3. In Supabase, open **Authentication > Sign In / Providers > Google**, switch it on and save the client
+   ID and secret. The secret lives only there.
+4. Under **Audience** at Google, publish the app. Until then only the test users you list can sign in.
+
 ## Deploy the web app to Vercel
 
 1. Import the GitHub repository in Vercel. `vercel.json` already sets the build command, output

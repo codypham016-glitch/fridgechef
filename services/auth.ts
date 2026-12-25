@@ -1,8 +1,9 @@
+import { AuthApiError } from '@supabase/supabase-js';
 import * as Linking from 'expo-linking';
 import { Platform } from 'react-native';
 
 import { getSupabase } from './supabase/client';
-import { siteUrl } from './supabase/env';
+import { siteUrl, supabaseEnv } from './supabase/env';
 
 /** Where email links land. Must be listed in Supabase > Authentication > URL configuration. */
 function emailRedirectUrl(): string {
@@ -11,10 +12,37 @@ function emailRedirectUrl(): string {
 }
 
 export async function signUp(input: { fullName: string; email: string; password: string }) {
-  const { error } = await getSupabase().auth.signUp({
+  const { data, error } = await getSupabase().auth.signUp({
     email: input.email,
     password: input.password,
     options: { data: { full_name: input.fullName }, emailRedirectTo: emailRedirectUrl() },
+  });
+  if (error) throw error;
+  // For a confirmed account Supabase reports success, sends no email and leaves this list empty.
+  if (data.user?.identities?.length === 0) {
+    throw new AuthApiError('User already registered', 422, 'user_already_exists');
+  }
+}
+
+/** Whether Google is switched on in Supabase. The phone apps don't offer it yet. */
+export async function isGoogleSignInOn(): Promise<boolean> {
+  if (Platform.OS !== 'web' || !supabaseEnv) return false;
+  try {
+    const response = await fetch(`${supabaseEnv.url}/auth/v1/settings`, {
+      headers: { apikey: supabaseEnv.anonKey },
+    });
+    const settings = (await response.json()) as { external?: { google?: boolean } };
+    return settings.external?.google === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Leaves for Google, which comes back to /auth/callback with a code, like an email link. */
+export async function signInWithGoogle() {
+  const { error } = await getSupabase().auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: emailRedirectUrl(), queryParams: { prompt: 'select_account' } },
   });
   if (error) throw error;
 }

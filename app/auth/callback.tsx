@@ -7,7 +7,7 @@ import { Button } from '@/components/common/button';
 import { LaunchScreen } from '@/components/common/launch-screen';
 import { openEmailLink, parseEmailLink } from '@/services/auth';
 
-/** Where links in confirmation and password emails land, on web and in the app. */
+/** Where links in confirmation and password emails land, on web and in the app. Google too. */
 export default function AuthCallbackScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
@@ -42,10 +42,10 @@ export default function AuthCallbackScreen() {
   }
   if (!failed) return <LaunchScreen />;
   return (
-    <AuthLayout title="This link didn't work">
+    <AuthLayout title="That didn't work">
       <AppText>
-        It may have expired or been used already. If you were confirming your email, try signing in
-        first.
+        If it came by email, it may have expired or been used already. If you were confirming your
+        email or using Google, try signing in.
       </AppText>
       <Button label="Go to sign in" href="/login" replace />
       <Button
