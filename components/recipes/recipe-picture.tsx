@@ -2,6 +2,7 @@ import Utensils from 'lucide-react-native/icons/utensils';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { Appear, Fidget } from '@/components/common/motion';
 import { FoodDrawing } from '@/components/inventory/food-drawing';
 import { foodLooks } from '@/components/inventory/food-picture';
 import { colors, foodColors, radius, spacing } from '@/constants/theme';
@@ -55,8 +56,12 @@ export function RecipePicture(props: {
       {shown.length === 0 && (
         <Utensils size={size * 0.7} color={colors.inkSoft} strokeWidth={1.5} />
       )}
-      {shown.map((food) => (
-        <FoodDrawing key={food.drawing} drawing={food.drawing} size={size} mood="happy" />
+      {shown.map((food, index) => (
+        <Appear key={food.drawing} from="pop" index={index * 2 + 2}>
+          <Fidget move="hop" index={index}>
+            <FoodDrawing drawing={food.drawing} size={size} mood="happy" />
+          </Fidget>
+        </Appear>
       ))}
     </View>
   );

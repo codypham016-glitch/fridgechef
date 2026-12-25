@@ -142,6 +142,7 @@ function QuickAction(props: { icon: LucideIcon; label: string; href: Href }) {
   const Icon = props.icon;
   return (
     <Touchable
+      squish
       href={props.href}
       accessibilityLabel={props.label}
       baseStyle={styles.action}

@@ -3,12 +3,15 @@ import { StyleSheet, View } from 'react-native';
 import { colors } from '@/constants/theme';
 
 import { LogoMark } from './logo';
+import { Pulse } from './motion';
 
 /** Continues the splash screen while the session loads. */
 export function LaunchScreen() {
   return (
     <View role="status" aria-label="Loading FridgeChef" style={styles.screen}>
-      <LogoMark width={140} />
+      <Pulse>
+        <LogoMark width={140} />
+      </Pulse>
     </View>
   );
 }

@@ -1,8 +1,9 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 
 import { Button } from '@/components/common/button';
 import { ErrorNote } from '@/components/common/feedback';
 import { ListCard, ListRow, Section } from '@/components/common/list';
+import { Appear } from '@/components/common/motion';
 import { spacing } from '@/constants/theme';
 import type { Ingredient } from '@/services/inventory';
 import type { DateKey } from '@/utils/dates';
@@ -36,8 +37,15 @@ export function UseFirst({ items, today }: { items: readonly Ingredient[]; today
         style={styles.strip}
         contentContainerStyle={styles.stripContent}
       >
-        {items.slice(0, VISIBLE).map((item) => (
-          <View key={item.id} role="presentation" style={styles.tile}>
+        {items.slice(0, VISIBLE).map((item, index) => (
+          <Appear
+            key={item.id}
+            role="presentation"
+            leaves
+            from="side"
+            index={index}
+            style={styles.tile}
+          >
             <IngredientTile
               ingredient={item}
               today={today}
@@ -54,7 +62,7 @@ export function UseFirst({ items, today }: { items: readonly Ingredient[]; today
                 />
               }
             />
-          </View>
+          </Appear>
         ))}
       </ScrollView>
       {error && <ErrorNote>{error}</ErrorNote>}

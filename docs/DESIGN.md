@@ -76,6 +76,20 @@ A badge in words: "today", "3 days left", "past date". Orange gets stronger as t
 means it has passed. A date never says food is safe or unsafe, so past-date food is kept apart from "Use
 first" and has no "Used it up" shortcut.
 
+## Motion
+
+Food and the chef feel alive, and controls answer the finger. The pieces are in
+`components/common/motion.tsx`; use those before writing an animation of your own.
+
+- `Appear`: things come in once, a row one after the other. With `leaves`, a removed thing shrinks away and
+  the rest closes the gap. `useSpringTo`: a change of state springs over instead of jumping.
+- `Fidget`: a short move every few seconds. `shiver` is for food to use very soon, `hop` for food on show.
+  Nothing else moves by itself except the chef, who blinks, breathes and gestures, and `Pulse` while loading.
+- `squish` on `Touchable`: what stands by itself gives under the finger. Rows in a list only change color.
+- Celebrate rarely. Food flies up when a meal is finished, and nowhere else.
+- Quick: under half a second, and nobody ever waits for it. Movement never says something the words don't.
+- With reduced motion everything stands still and changes at once. Check it both ways.
+
 ## Words
 
 - Short and plain, as a person would say it: "half a loaf", "5 things to buy".

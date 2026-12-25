@@ -9,6 +9,7 @@ import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ErrorState } from '@/components/common/feedback';
 import { LoadingRows } from '@/components/common/list';
+import { Appear } from '@/components/common/motion';
 import { Screen } from '@/components/common/screen';
 import { useToast } from '@/components/common/toast';
 import { Touchable } from '@/components/common/touchable';
@@ -275,7 +276,7 @@ function Step(props: {
   }
 
   return (
-    <View style={styles.step}>
+    <Appear from="side" style={styles.step}>
       <AppText variant="label" headingLevel={1}>
         {recipe.title}
       </AppText>
@@ -326,7 +327,7 @@ function Step(props: {
         />
         <Button variant="text" label="Stop cooking" onPress={end} />
       </View>
-    </View>
+    </Appear>
   );
 }
 

@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ChefSays } from '@/components/common/chef';
+import { Appear, Fidget } from '@/components/common/motion';
 import { Logo } from '@/components/common/logo';
 import { FoodDrawing } from '@/components/inventory/food-drawing';
 import { FoodPicture } from '@/components/inventory/food-picture';
@@ -107,8 +108,12 @@ export function Landing() {
         </Column>
         <View aria-hidden style={styles.counter}>
           <View style={styles.counterTop} />
-          {parade.slice(0, wide ? parade.length : 4).map(({ drawing, mood }) => (
-            <FoodDrawing key={drawing} drawing={drawing} mood={mood} size={wide ? 112 : 78} />
+          {parade.slice(0, wide ? parade.length : 4).map(({ drawing, mood }, index) => (
+            <Appear key={drawing} from="pop" index={index}>
+              <Fidget move="hop" index={index}>
+                <FoodDrawing drawing={drawing} mood={mood} size={wide ? 112 : 78} />
+              </Fidget>
+            </Appear>
           ))}
         </View>
       </View>

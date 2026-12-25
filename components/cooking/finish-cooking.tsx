@@ -20,6 +20,8 @@ import { useNow } from '@/hooks/use-now';
 import type { CookingFeedback } from '@/services/cooking';
 import { requestErrorMessage } from '@/utils/errors';
 
+import { FoodConfetti } from './food-confetti';
+
 const feedbackOptions: { value: CookingFeedback; label: string }[] = [
   { value: 'loved', label: 'Loved it' },
   { value: 'liked', label: 'It was good' },
@@ -72,6 +74,7 @@ export function FinishCooking(props: { session: CookingSession; food: readonly U
 
   return (
     <View style={styles.page}>
+      <FoodConfetti />
       <ChefSays mood="cheering">
         <AppText variant="title" headingLevel={1}>
           Ready to eat

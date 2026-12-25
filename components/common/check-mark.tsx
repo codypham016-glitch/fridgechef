@@ -1,13 +1,25 @@
 import Check from 'lucide-react-native/icons/check';
 import { StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { colors } from '@/constants/theme';
 
-/** The box of a checkbox. The pressable row around it carries the role and state. */
+import { useSpringTo } from './motion';
+
+/** The box of a checkbox. It fills and its mark springs up when it is ticked. The pressable row around it carries the role and state. */
 export function CheckMark({ checked }: { checked: boolean }) {
+  const spring = useSpringTo('opacity', 'transform');
   return (
-    <View aria-hidden style={[styles.box, checked && styles.checked]}>
-      {checked && <Check size={18} color={colors.white} strokeWidth={3} />}
+    <View aria-hidden style={styles.box}>
+      <Animated.View
+        style={[
+          styles.fill,
+          { opacity: checked ? 1 : 0, transform: [{ scale: checked ? 1 : 0.2 }] },
+          spring,
+        ]}
+      >
+        <Check size={18} color={colors.white} strokeWidth={3} />
+      </Animated.View>
     </View>
   );
 }
@@ -23,5 +35,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checked: { borderColor: colors.forest, backgroundColor: colors.forest },
+  fill: {
+    position: 'absolute',
+    inset: -2,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.forest,
+  },
 });

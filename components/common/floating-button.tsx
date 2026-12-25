@@ -11,6 +11,7 @@ export function FloatingButton(props: { icon: LucideIcon; label: string; href: H
   const Icon = props.icon;
   return (
     <Touchable
+      squish
       href={props.href}
       accessibilityLabel={props.label}
       baseStyle={styles.button}
