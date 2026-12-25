@@ -4,14 +4,16 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, layout, radius, spacing } from '@/constants/theme';
+import { colors, isDark, layout, radius, spacing } from '@/constants/theme';
 
 import { AppText } from './app-text';
 import { OfflineNote } from './offline-note';
 
-/** One of the main sections: a forest header, and a light sheet that rounds up over it. */
+/** One of the main sections: a sunny header, and a light sheet that rounds up over it. */
 export function TabScreen(props: {
   title: string;
+  /** Takes the place of the title's line. It must hold the page's level 1 heading. */
+  hero?: ReactNode;
   /** Small print above the title. */
   above?: string;
   /** One honest line about what is in the section. */
@@ -31,7 +33,7 @@ export function TabScreen(props: {
       style={styles.page}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      {focused && <StatusBar style="light" />}
+      {focused && <StatusBar style={isDark ? 'light' : 'dark'} />}
       <ScrollView
         role="main"
         keyboardShouldPersistTaps="handled"
@@ -41,17 +43,19 @@ export function TabScreen(props: {
           <View style={styles.overscroll} />
           <View style={styles.column}>
             {props.above && (
-              <AppText variant="label" color="forestSoft">
+              <AppText variant="label" color="headerSoft">
                 {props.above}
               </AppText>
             )}
-            <View style={styles.titleLine}>
-              <AppText variant="title" color="white" headingLevel={1} style={styles.title}>
-                {props.title}
-              </AppText>
-              {props.actions && <View style={styles.actions}>{props.actions}</View>}
-            </View>
-            {props.summary && <AppText color="forestSoft">{props.summary}</AppText>}
+            {props.hero ?? (
+              <View style={styles.titleLine}>
+                <AppText variant="title" color="onHeader" headingLevel={1} style={styles.title}>
+                  {props.title}
+                </AppText>
+                {props.actions && <View style={styles.actions}>{props.actions}</View>}
+              </View>
+            )}
+            {props.summary && <AppText color="headerSoft">{props.summary}</AppText>}
             {props.tools && <View style={styles.tools}>{props.tools}</View>}
           </View>
         </View>
@@ -79,15 +83,15 @@ export function TabScreen(props: {
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.paper },
   scroll: { flexGrow: 1 },
-  header: { backgroundColor: colors.forest, paddingBottom: radius.sheet + spacing.lg },
-  /** Keeps the forest going when the page is pulled down. */
+  header: { backgroundColor: colors.header, paddingBottom: radius.sheet + spacing.lg },
+  /** Keeps the color going when the page is pulled down. */
   overscroll: {
     position: 'absolute',
     bottom: '100%',
     left: 0,
     right: 0,
     height: 600,
-    backgroundColor: colors.forest,
+    backgroundColor: colors.header,
   },
   column: {
     width: '100%',

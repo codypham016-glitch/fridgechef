@@ -6,13 +6,17 @@ import { colors, spacing } from '@/constants/theme';
 
 import { AppText } from './app-text';
 import { Button } from './button';
+import { Chef, type ChefMood } from './chef';
 
 /** Nothing here yet. Say what to do, in under eight words. */
-export function EmptyState({ message, children }: { message: string; children?: ReactNode }) {
+export function EmptyState(props: { message: string; mood?: ChefMood; children?: ReactNode }) {
   return (
     <View style={styles.empty}>
-      <AppText>{message}</AppText>
-      {children}
+      <Chef size={92} mood={props.mood} />
+      <View style={styles.emptyText}>
+        <AppText variant="heading">{props.message}</AppText>
+        {props.children}
+      </View>
     </View>
   );
 }
@@ -46,7 +50,13 @@ export function ErrorNote({ children }: { children: string }) {
 }
 
 const styles = StyleSheet.create({
-  empty: { alignItems: 'flex-start', gap: spacing.md, paddingVertical: spacing.lg },
+  empty: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.lg,
+    paddingVertical: spacing.lg,
+  },
+  emptyText: { flex: 1, minWidth: 0, alignItems: 'flex-start', gap: spacing.md },
   error: { gap: spacing.md, paddingVertical: spacing.md },
   retry: { alignSelf: 'flex-start' },
   note: { flexDirection: 'row', gap: spacing.sm },

@@ -7,6 +7,7 @@ import {
   TasteFields,
 } from '@/components/account/preference-fields';
 import { AppText } from '@/components/common/app-text';
+import { ChefSays } from '@/components/common/chef';
 import { Button } from '@/components/common/button';
 import { ErrorNote } from '@/components/common/feedback';
 import { Logo } from '@/components/common/logo';
@@ -83,10 +84,14 @@ export default function OnboardingScreen() {
         <Logo width={132} />
         <AppText variant="label">{`${stepIndex + 1} of ${steps.length}`}</AppText>
       </View>
-      <AppText variant="title" headingLevel={1} style={styles.title}>
-        {step.title}
-      </AppText>
-      {step.subtitle && <AppText style={styles.subtitle}>{step.subtitle}</AppText>}
+      <View style={styles.title}>
+        <ChefSays size={104} mood={last ? 'cheering' : 'happy'}>
+          <AppText variant="title" headingLevel={1} style={styles.question}>
+            {step.title}
+          </AppText>
+          {step.subtitle && <AppText>{step.subtitle}</AppText>}
+        </ChefSays>
+      </View>
       <View style={styles.fields}>
         <step.Fields values={form.values} errors={form.errors} set={form.set} />
       </View>
@@ -114,7 +119,7 @@ export default function OnboardingScreen() {
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { marginTop: spacing.xxl },
-  subtitle: { marginTop: spacing.sm },
+  question: { fontSize: 27, lineHeight: 31 },
   fields: { marginTop: spacing.xl, marginBottom: spacing.xxl, gap: spacing.xl },
   actions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg },
 });

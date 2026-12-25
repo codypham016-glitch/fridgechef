@@ -121,6 +121,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  current: { backgroundColor: colors.forestTint },
+  current: { backgroundColor: colors.header },
   hover: { backgroundColor: colors.paper },
 });

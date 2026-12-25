@@ -79,7 +79,7 @@ export function RecipeBrowser() {
           ))}
         </Grid>
       ) : active ? (
-        <EmptyState message="No recipe matches those filters.">
+        <EmptyState mood="worried" message="No recipe matches those filters.">
           <Button variant="secondary" label="Clear filters" onPress={() => setFilters(noFilters)} />
         </EmptyState>
       ) : (

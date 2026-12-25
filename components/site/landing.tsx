@@ -3,13 +3,26 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
+import { ChefSays } from '@/components/common/chef';
 import { Logo } from '@/components/common/logo';
-import { foods } from '@/components/account/auth-layout';
+import { FoodDrawing } from '@/components/inventory/food-drawing';
 import { FoodPicture } from '@/components/inventory/food-picture';
 import { colors, layout, radius, spacing } from '@/constants/theme';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 
 import { SiteLinks } from './site-page';
+
+/** The food on the counter, under the chef. */
+const parade = [
+  { drawing: 'spinach', mood: 'worried' },
+  { drawing: 'egg', mood: 'happy' },
+  { drawing: 'cheddar', mood: 'happy' },
+  { drawing: 'tomato', mood: 'happy' },
+  { drawing: 'milk', mood: 'happy' },
+  { drawing: 'strawberry', mood: 'worried' },
+  { drawing: 'carrot', mood: 'happy' },
+  { drawing: 'lemon', mood: 'happy' },
+] as const;
 
 /** Each claim is something the app does today. */
 const jobs = [
@@ -59,37 +72,43 @@ export function Landing() {
             <View style={styles.logo}>
               <Logo width={104} />
             </View>
-            <Button onDark variant="text" label="Sign in" href="/login" />
+            <Button variant="text" label="Sign in" href="/login" />
           </View>
           <View style={wide && styles.heroRow}>
             <View style={styles.pitch}>
-              <AppText variant="title" color="white" headingLevel={1} style={styles.headline}>
-                Everything in your kitchen, working together.
+              <AppText
+                variant="title"
+                color="onHeader"
+                headingLevel={1}
+                style={wide ? styles.headline : styles.headlineSmall}
+              >
+                Your fridge just learned to cook.
               </AppText>
-              <AppText color="forestSoft" style={styles.lead}>
+              <AppText color="onHeader" style={styles.lead}>
                 Keep track of your food, cook what needs using, and shop for only what is missing.
               </AppText>
-              <Button
-                variant="accent"
-                label="Create a free account"
-                href="/signup"
-                style={styles.start}
-              />
+              <Button label="Create a free account" href="/signup" style={styles.start} />
             </View>
-            <View style={styles.foods}>
-              {foods.slice(0, wide ? 9 : 6).map(([name, category]) => (
-                <FoodPicture key={name} name={name} category={category} size={wide ? 104 : 88} />
-              ))}
+            <View style={styles.chef}>
+              <ChefSays size={wide ? 250 : 170}>
+                <AppText variant="heading">Eggs, cheddar, spinach. I see an omelette.</AppText>
+              </ChefSays>
             </View>
           </View>
         </Column>
+        <View aria-hidden style={styles.counter}>
+          <View style={styles.counterTop} />
+          {parade.slice(0, wide ? parade.length : 4).map(({ drawing, mood }) => (
+            <FoodDrawing key={drawing} drawing={drawing} mood={mood} size={wide ? 112 : 78} />
+          ))}
+        </View>
       </View>
       <View style={styles.sheet}>
         <Column>
           <View style={styles.jobs}>
             {jobs.map(({ title, text, food }) => (
               <View key={title} style={[styles.job, wide && styles.half]}>
-                <FoodPicture name={food[0]} category={food[1]} size={64} />
+                <FoodPicture name={food[0]} category={food[1]} size={76} mood="happy" />
                 <View style={styles.jobText}>
                   <AppText variant="heading" headingLevel={2}>
                     {title}
@@ -120,11 +139,7 @@ const Column = ({ children }: { children: ReactNode }) => (
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.paper },
-  hero: {
-    backgroundColor: colors.forest,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.xxxl + radius.sheet,
-  },
+  hero: { backgroundColor: colors.header, paddingTop: spacing.lg },
   column: {
     width: '100%',
     maxWidth: layout.page,
@@ -135,24 +150,28 @@ const styles = StyleSheet.create({
   logo: { padding: spacing.sm, borderRadius: radius.card, backgroundColor: colors.white },
   heroRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxl },
   pitch: { flex: 1, marginTop: spacing.xxl, gap: spacing.lg },
-  headline: { fontSize: 36, lineHeight: 42 },
+  headline: { fontSize: 64, lineHeight: 64, letterSpacing: -1 },
+  headlineSmall: { fontSize: 44, lineHeight: 45, letterSpacing: -0.6 },
   lead: { fontSize: 18, lineHeight: 27, maxWidth: 460 },
   start: { alignSelf: 'flex-start' },
-  foods: {
-    marginTop: spacing.xxl,
-    maxWidth: 340,
+  chef: { flex: 1, marginTop: spacing.xxl },
+  counter: {
+    marginTop: spacing.xl,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.lg,
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.md,
+    justifyContent: 'space-evenly',
   },
-  sheet: {
-    marginTop: -radius.sheet,
-    paddingTop: spacing.xxl,
-    paddingBottom: spacing.xxl,
-    borderTopLeftRadius: radius.sheet,
-    borderTopRightRadius: radius.sheet,
-    backgroundColor: colors.paper,
+  /** The food stands on it, with its feet below the edge. */
+  counterTop: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: '34%',
+    bottom: 0,
+    backgroundColor: colors.forest,
   },
+  sheet: { paddingVertical: spacing.xxl, backgroundColor: colors.paper },
   jobs: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg },
   job: {
     width: '100%',

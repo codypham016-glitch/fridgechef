@@ -1,3 +1,3 @@
 Food drawings: Food Icon Pack by Michael Bollin (https://foodiconpack.com)
 License: Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
-Changes: the drawings were recolored and the files renamed.
+Changes: the drawings were colored in, their lines recolored, and the files renamed.

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
+import { ChefSays } from '@/components/common/chef';
 import { Logo } from '@/components/common/logo';
 import { Screen } from '@/components/common/screen';
 import { FoodPicture } from '@/components/inventory/food-picture';
@@ -34,12 +35,12 @@ export function AuthLayout(props: { title: string; children: ReactNode }) {
         <View role="complementary" aria-label="About FridgeChef" style={styles.panel}>
           <View style={styles.foods}>
             {foods.map(([name, category]) => (
-              <FoodPicture key={name} name={name} category={category} size={112} />
+              <FoodPicture key={name} name={name} category={category} size={96} mood="happy" />
             ))}
           </View>
-          <AppText variant="title" color="white" style={styles.promise}>
-            Everything in your kitchen, working together.
-          </AppText>
+          <ChefSays size={210}>
+            <AppText variant="title">Tell me what&apos;s in there. I&apos;ll cook.</AppText>
+          </ChefSays>
         </View>
       )}
       <View style={styles.form}>
@@ -65,10 +66,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.xxxl,
     padding: spacing.xxxl,
-    backgroundColor: colors.forest,
+    backgroundColor: colors.header,
   },
-  foods: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, maxWidth: 490 },
-  promise: { maxWidth: 420 },
+  foods: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, maxWidth: 440 },
   form: { flex: 1 },
   logo: { alignItems: 'center', marginBottom: spacing.xl },
   fields: { marginTop: spacing.lg, gap: spacing.lg },

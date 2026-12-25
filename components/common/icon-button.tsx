@@ -14,8 +14,8 @@ export function IconButton(props: {
   disabled?: boolean;
   /** Smaller and softer, for an icon repeated on every row. The touch area stays the same. */
   quiet?: boolean;
-  /** On the forest header, with a lighter patch behind it. */
-  onDark?: boolean;
+  /** On the header of a main section, with a patch behind it. */
+  onHeader?: boolean;
   /** For an icon that opens and closes something. */
   expanded?: boolean;
 }) {
@@ -28,13 +28,17 @@ export function IconButton(props: {
       aria-expanded={props.expanded}
       onPress={props.onPress}
       disabled={props.disabled}
-      baseStyle={[styles.base, props.onDark && styles.onDark, props.disabled && styles.disabled]}
+      baseStyle={[
+        styles.base,
+        props.onHeader && styles.onHeader,
+        props.disabled && styles.disabled,
+      ]}
       hoverStyle={styles.active}
       pressedStyle={styles.active}
     >
       <Icon
         size={props.quiet ? 18 : 22}
-        color={props.onDark ? colors.white : props.quiet ? colors.inkSoft : colors.ink}
+        color={props.onHeader ? colors.onHeaderLift : props.quiet ? colors.inkSoft : colors.ink}
         aria-hidden
       />
     </Touchable>
@@ -49,7 +53,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  onDark: { backgroundColor: colors.forestLift },
+  onHeader: { backgroundColor: colors.headerLift },
   active: { opacity: 0.85 },
   disabled: { opacity: 0.4 },
 });
