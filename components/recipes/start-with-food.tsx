@@ -39,7 +39,7 @@ export function StartWithFood({ stock, today }: { stock: readonly StockItem[]; t
                 {name}
               </AppText>
               {date && (
-                <View>
+                <View style={styles.date}>
                   <DateMark brief date={date} today={today} />
                 </View>
               )}
@@ -61,5 +61,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
   },
   active: { opacity: 0.9 },
+  date: { alignSelf: 'center', marginTop: spacing.xs },
   name: { fontFamily: fonts.display, fontSize: 16, lineHeight: 19, textAlign: 'center' },
 });
