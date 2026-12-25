@@ -17,6 +17,17 @@ checks for automated visitors, so those notes come from its store pictures and S
 
 Patterns only. The logo, colors, drawings and words are FridgeChef's own.
 
+## What we took for motion
+
+Studied on December 25, 2026, from public pages. ScreensDesign's own search needs its paid plan.
+
+| From                                       | What                                                                                         |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| Duolingo                                   | A character that breathes and blinks at rest and reacts at once; confetti when a lesson ends |
+| Material 3 Expressive (Android 16)         | Springs for movement, and neighbors that respond when something leaves                       |
+| Mela, CapWords, Denim (Apple's 2025 picks) | Cooking steps that come forward one at a time, playful arrivals, smooth transitions          |
+| Apple's motion guidelines                  | Brief and purposeful, never in the way, optional, and little of it on what people do often   |
+
 ## What to learn from each
 
 **SuperCook.** Tap what you have, and the recipe count grows as you do. Every recipe says "You have all

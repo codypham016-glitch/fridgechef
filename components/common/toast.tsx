@@ -8,6 +8,7 @@ import { colors, floatShadow, isWeb, MIN_TOUCH_TARGET, radius, spacing } from '@
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 
 import { AppText } from './app-text';
+import { Appear } from './motion';
 import { Touchable } from './touchable';
 
 const VISIBLE_MS = 4000;
@@ -59,7 +60,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         ]}
       >
         {toast && (
-          <View key={toast.id} style={styles.toast}>
+          <Appear key={toast.id} style={styles.toast}>
             <Icon size={20} color={colors.raised} aria-hidden />
             <AppText variant="strong" color="raised" style={styles.message}>
               {toast.message}
@@ -81,7 +82,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 </AppText>
               </Touchable>
             )}
-          </View>
+          </Appear>
         )}
       </View>
     </ToastContext>

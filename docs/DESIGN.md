@@ -32,8 +32,9 @@ your food, and the food itself has faces.
   characters, names or sounds that remind of a brand or another game.
 - Fresh food smiles. Mold is told by its fuzzy shape, stink lines and a grumpy face, not only by green. This
   is the only place where spoiled food gets a face.
-- A catch answers at once: the chef cheers and dips, and the points rise from the basket. With less motion
-  there is no snow, wobble or dip.
+- A catch answers at once: the chef cheers and dips, and the points rise from the basket. The rules under
+  Motion are for the rest of the app: a game moves all the time. With less motion there is no snow, wobble or
+  dip.
 - The games page may show more than one chef, because the outfits and the leaderboard are about them.
 - Gifts are fixed and shown beforehand. No chance, no countdown, no lost streak, nothing for eating less.
   Every gift can be had without playing.
@@ -92,6 +93,27 @@ labels, regular for the rest. Sizes come from `typography`. Inputs are at least 
 A badge in words: "today", "3 days left", "past date". Orange gets stronger as the date nears, and clay
 means it has passed. A date never says food is safe or unsafe, so past-date food is kept apart from "Use
 first" and has no "Used it up" shortcut.
+
+## Motion
+
+Food and the chef feel alive, and controls answer the finger. The pieces are in
+`components/common/motion.tsx`; use those before writing an animation of your own.
+
+- `Appear`: things come in once, a row one after the other. With `leaves`, a removed thing shrinks away and
+  the rest closes the gap. `useSpringTo`: a change of state springs over instead of jumping.
+- `Fidget`: a short move every few seconds. `shiver` is for food to use very soon, `hop` for food on show.
+  Nothing else moves by itself except the chef, who blinks, breathes and gestures, and `Pulse` while loading.
+- `squish` on `Touchable`: what stands by itself gives under the finger. Rows in a list only change color.
+- Celebrate rarely. Food flies up when a meal is finished, and nowhere else.
+- Quick: under half a second, and nobody ever waits for it. Movement never says something the words don't.
+- With reduced motion everything stands still and changes at once. Check it both ways.
+
+## The happy fridge
+
+- The chef on Home reacts to the kitchen: cheering after a rescue today, worried about food for today or
+  tomorrow, happy otherwise. `features/rescue/chef-says.ts` has the words.
+- It rewards cooking and saving food. Never eating less, calories, or eating something past its date.
+- A missed week is a quiet gray mark. The chef never blames anyone.
 
 ## Words
 

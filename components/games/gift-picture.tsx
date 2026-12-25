@@ -9,7 +9,7 @@ import { decorationDrawings } from './kitchen-scene';
 
 /** A gift out of its box: the chef in an outfit, or a decoration. `size` is its height. */
 export function GiftPicture({ id, size }: { id: string; size: number }) {
-  if (isOutfit(id)) return <Chef size={size / 1.2} outfit={id} />;
+  if (isOutfit(id)) return <Chef size={size / 1.2} outfit={id} still />;
   if (!isDecoration(id)) return <GiftBox size={size} />;
   const { box, drawing } = decorationDrawings[id];
   return (

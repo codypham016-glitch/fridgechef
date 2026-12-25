@@ -31,6 +31,7 @@ export function IngredientTile(props: {
       style={[styles.tile, { backgroundColor: foodLooks[ingredient.category].color.tile }]}
     >
       <Touchable
+        squish
         href={{ pathname: '/ingredients/[id]', params: { id: ingredient.id } }}
         baseStyle={styles.link}
         hoverStyle={styles.active}

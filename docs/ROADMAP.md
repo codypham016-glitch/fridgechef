@@ -101,6 +101,13 @@ Still to do:
   `scripts/data/nutrition-foods.txt`
 - Cooked and leftover food has no values. Raw ones would be wrong for it
 
+## 9. Happy fridge: done
+
+- The chef on Home reacts to what is in the kitchen, and cheers when food is used in time
+- A weekly rescue streak, kept by using up one thing by its date
+
+Idea for later, not decided: a weekly mystery ingredient.
+
 ## 10. Games: Fridge Catch in winter is done
 
 - A 30-second game with a weekly leaderboard, a daily gift, outfits and kitchen decorations

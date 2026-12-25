@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, layout, spacing } from '@/constants/theme';
 
+import { Appear } from './motion';
 import { OfflineNote } from './offline-note';
 
 /** A scrolling page for forms and details. The main sections use TabScreen. */
@@ -22,10 +23,10 @@ export function Screen({ children, wide }: { children: ReactNode; wide?: boolean
           paddingBottom: insets.bottom + spacing.xxxl,
         }}
       >
-        <View style={[styles.content, wide && styles.wide]}>
+        <Appear style={[styles.content, wide && styles.wide]}>
           <OfflineNote />
           {children}
-        </View>
+        </Appear>
       </ScrollView>
     </KeyboardAvoidingView>
   );

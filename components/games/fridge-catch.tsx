@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Animated, Easing, StyleSheet, View, type GestureResponderEvent } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { AppText } from '@/components/common/app-text';
 import type { ChefMood } from '@/components/common/chef';
@@ -21,7 +22,6 @@ import {
   type Steering,
 } from '@/features/games/fridge-catch';
 import type { Season } from '@/features/games/seasons';
-import { useReducedMotion } from '@/hooks/use-reduced-motion';
 
 import { KitchenScene } from './kitchen-scene';
 import { CATCHER, ChefWithBasket, GamePiece } from './pieces';

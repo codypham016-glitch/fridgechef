@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ErrorNote } from '@/components/common/feedback';
+import { Appear } from '@/components/common/motion';
 import { isOutfit } from '@/constants/game-art';
 import { colors, radius, spacing } from '@/constants/theme';
 import { earnedGifts, giftName } from '@/features/games/gifts';
@@ -25,9 +26,13 @@ export function GiftPanel({ home }: { home: GameHome }) {
     const worn = home.outfit === opened;
     return (
       <View role="status" style={styles.panel}>
-        <GiftPicture id={opened} size={104} />
+        <Appear from="pop">
+          <GiftPicture id={opened} size={104} />
+        </Appear>
         <View style={styles.text}>
-          <AppText variant="heading" headingLevel={2}>{giftName(opened)}</AppText>
+          <AppText variant="heading" headingLevel={2}>
+            {giftName(opened)}
+          </AppText>
           <AppText>
             {isOutfit(opened) ? 'A new outfit for your chef.' : "It's in your chef's kitchen now."}
           </AppText>
@@ -53,7 +58,9 @@ export function GiftPanel({ home }: { home: GameHome }) {
     <View style={styles.panel}>
       <GiftBox size={76} />
       <View style={styles.text}>
-        <AppText variant="heading" headingLevel={2}>{earned ? 'You earned a gift' : "Today's gift"}</AppText>
+        <AppText variant="heading" headingLevel={2}>
+          {earned ? 'You earned a gift' : "Today's gift"}
+        </AppText>
         <AppText>
           {earned ? 'For cooking and using food in time.' : 'One a day, whether you play or not.'}
         </AppText>

@@ -53,6 +53,7 @@ export function Button({
   const text = loading && loadingLabel ? loadingLabel : label;
   return (
     <Touchable
+      squish
       {...action}
       accessibilityRole="button"
       accessibilityLabel={subject ? `${text}, ${subject}` : text}

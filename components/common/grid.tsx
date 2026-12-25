@@ -1,6 +1,7 @@
 import { Children, type ReactNode } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
+import { Appear } from '@/components/common/motion';
 import { breakpointFor } from '@/hooks/use-breakpoint';
 
 const GAP = 10;
@@ -25,10 +26,10 @@ export function Grid(props: {
   const columnWidth = `${100 / columnsFor(width, fontScale, large)}%` as const;
   return (
     <View role="list" aria-label={label} style={styles.grid}>
-      {Children.map(children, (child) => (
-        <View role="presentation" style={[styles.cell, { width: columnWidth }]}>
+      {Children.map(children, (child, index) => (
+        <Appear role="presentation" index={index} style={[styles.cell, { width: columnWidth }]}>
           {child}
-        </View>
+        </Appear>
       ))}
     </View>
   );

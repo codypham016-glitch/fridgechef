@@ -27,6 +27,7 @@ export function RecipeCard({ card, stock }: { card: Card; stock: readonly StockI
   return (
     <View role="listitem" style={styles.card}>
       <Touchable
+        squish
         href={{ pathname: '/recipes/[id]', params: { id: recipe.id } }}
         baseStyle={styles.link}
         hoverStyle={styles.active}

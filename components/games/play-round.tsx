@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: gameColors.wall,
   },
-  band: { position: 'absolute', left: 0, right: 0, borderColor: chefColors.ink },
+  band: { position: 'absolute', left: -10, right: -10, borderColor: chefColors.ink },
   shelf: { backgroundColor: gameColors.shelf },
   floor: { bottom: 0, backgroundColor: gameColors.floor },
   hud: {

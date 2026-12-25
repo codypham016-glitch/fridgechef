@@ -34,7 +34,11 @@ export function Leaderboard({ home, season }: { home: GameHome; season: Season }
               {place.rank}
             </AppText>
             <View style={styles.chef}>
-              <Chef size={place.rank === 1 ? 48 : 34} outfit={outfitFor(place.outfit, season)} />
+              <Chef
+                size={place.rank === 1 ? 48 : 34}
+                outfit={outfitFor(place.outfit, season)}
+                still
+              />
             </View>
             <AppText variant="strong" style={styles.name}>
               {place.nickname}

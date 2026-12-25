@@ -7,6 +7,7 @@ import { colors, MIN_TOUCH_TARGET, radius, spacing } from '@/constants/theme';
 import { useOnline } from '@/services/online';
 
 import { AppText } from './app-text';
+import { Pulse } from './motion';
 import { Touchable } from './touchable';
 
 /** A titled part of a page. */
@@ -93,14 +94,16 @@ export function LoadingRows({ count }: { count: number }) {
   if (!useOnline()) return <AppText>This shows once you&apos;re back online.</AppText>;
   return (
     <View role="status" aria-label="Loading" style={styles.card}>
-      <View style={styles.rows}>
-        {Array.from({ length: count }, (_, index) => (
-          <View key={index} style={[styles.item, styles.row]}>
-            <View style={styles.blankPhoto} />
-            <View style={[styles.blankText, { width: index % 2 === 0 ? '48%' : '34%' }]} />
-          </View>
-        ))}
-      </View>
+      <Pulse>
+        <View style={styles.rows}>
+          {Array.from({ length: count }, (_, index) => (
+            <View key={index} style={[styles.item, styles.row]}>
+              <View style={styles.blankPhoto} />
+              <View style={[styles.blankText, { width: index % 2 === 0 ? '48%' : '34%' }]} />
+            </View>
+          ))}
+        </View>
+      </Pulse>
     </View>
   );
 }

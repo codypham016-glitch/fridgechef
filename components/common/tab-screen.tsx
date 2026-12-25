@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, isDark, layout, radius, spacing } from '@/constants/theme';
 
 import { AppText } from './app-text';
+import { Appear } from './motion';
 import { OfflineNote } from './offline-note';
 
 /** One of the main sections: a sunny header, and a light sheet that rounds up over it. */
@@ -59,7 +60,7 @@ export function TabScreen(props: {
             {props.tools && <View style={styles.tools}>{props.tools}</View>}
           </View>
         </View>
-        <View style={styles.sheet}>
+        <Appear style={styles.sheet}>
           <View
             style={[
               styles.column,
@@ -69,11 +70,13 @@ export function TabScreen(props: {
             <OfflineNote />
             {props.children}
           </View>
-        </View>
+        </Appear>
       </ScrollView>
       {props.floating && (
         <View role="region" aria-label="Shortcut" style={styles.floating}>
-          {props.floating}
+          <Appear from="pop" index={7}>
+            {props.floating}
+          </Appear>
         </View>
       )}
     </KeyboardAvoidingView>

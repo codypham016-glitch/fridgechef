@@ -16,6 +16,7 @@ import Utensils from 'lucide-react-native/icons/utensils';
 import Wheat from 'lucide-react-native/icons/wheat';
 import { StyleSheet, View } from 'react-native';
 
+import { Fidget } from '@/components/common/motion';
 import { foodColors, radius } from '@/constants/theme';
 import { findDrawing } from '@/features/inventory/food-picture';
 import type { IngredientCategory } from '@/services/inventory';
@@ -56,8 +57,11 @@ export function FoodPicture(props: {
   /** Leaves room for a badge in the top corner. */
   badged?: boolean;
 }) {
-  const { size } = props;
-  const drawing = findDrawing(props.name);
+  const { name, size } = props;
+  const drawing = findDrawing(name);
+  const picture = drawing && (
+    <FoodDrawing drawing={drawing} size={size ? size * 0.76 : 92} mood={props.mood} />
+  );
   const { color, icon: Icon } = foodLooks[props.category];
   return (
     <View
@@ -69,8 +73,12 @@ export function FoodPicture(props: {
         props.badged && styles.badged,
       ]}
     >
-      {drawing ? (
-        <FoodDrawing drawing={drawing} size={size ? size * 0.76 : 92} mood={props.mood} />
+      {picture && props.mood === 'worried' ? (
+        <Fidget move="shiver" index={name.length % 5}>
+          {picture}
+        </Fidget>
+      ) : picture ? (
+        picture
       ) : (
         <Icon size={size ? size * 0.55 : 52} color={color.line} strokeWidth={1.75} />
       )}

@@ -20,6 +20,7 @@ export function GameCard() {
     <Touchable
       href="/games"
       accessibilityLabel={`Play Fridge Catch.${data?.daily_gift ? " Today's gift is waiting." : ''}`}
+      squish
       baseStyle={styles.card}
       hoverStyle={styles.active}
       pressedStyle={styles.active}

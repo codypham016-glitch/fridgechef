@@ -17,11 +17,7 @@ test('a round is played, saved, and shown on the leaderboard after joining', asy
   const { page, faults } = await signedIn(person);
   await page.getByRole('link', { name: /Play Fridge Catch/ }).click();
   await page.getByRole('heading', { name: 'Fridge Catch', level: 1 }).waitFor();
-  await page
-    .getByText('The first place is free')
-    .or(page.getByText(/points|\d+/).first())
-    .waitFor();
-  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await page.getByRole('link', { name: 'Play', exact: true }).click();
 
   // Pausing stops the clock, and playing on counts down again.
   await page.getByText('Slide your finger to move').waitFor();

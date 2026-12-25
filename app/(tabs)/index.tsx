@@ -21,17 +21,15 @@ import { EmptyKitchen } from '@/components/inventory/empty-kitchen';
 import { PastDate, UseFirst } from '@/components/inventory/use-first';
 import { ComingMeals } from '@/components/planner/coming-meals';
 import { TodayRecipes } from '@/components/recipes/today-recipes';
+import { RescueStreakCard } from '@/components/rescue/rescue-streak';
 import { ShoppingPreview } from '@/components/shopping/shopping-preview';
 import { colors, radius, spacing } from '@/constants/theme';
 import { useAccount } from '@/features/auth/use-account';
-import {
-  describeDate,
-  freshnessStatus,
-  splitShelf,
-  summarizeKitchen,
-} from '@/features/inventory/freshness';
+import { splitShelf, summarizeKitchen } from '@/features/inventory/freshness';
 import { storageLocationOptions } from '@/features/inventory/options';
 import { useKitchenOverview, useShelf } from '@/features/inventory/queries';
+import { fridgeMood } from '@/features/rescue/chef-says';
+import { useRescueStreak } from '@/features/rescue/queries';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useNow } from '@/hooks/use-now';
 import type { StorageLocation } from '@/services/inventory';
@@ -53,10 +51,10 @@ export default function HomeScreen() {
   const isEmpty = overview.data?.tracked_ingredients === 0;
   const firstName = profile.full_name.split(' ')[0];
   const { soon, past } = splitShelf(shelf.data ?? [], today);
-  const next = soon[0];
-  const urgent =
-    next?.expiration_date && freshnessStatus(next.expiration_date, today) === 'approaching'
-      ? `${next.name} first: ${describeDate(next.expiration_date, today)}.`
+  const { data: streak } = useRescueStreak(today);
+  const chef =
+    overview.data && shelf.data
+      ? fridgeMood({ soon, past, isEmpty, today, rescuedToday: streak?.today ?? [] })
       : null;
   const title = firstName ? `${greeting}, ${firstName}` : greeting;
   const failed = [overview, shelf].find((query) => query.isLoadingError);
@@ -68,8 +66,8 @@ export default function HomeScreen() {
       hero={
         <ChefGreeting
           greeting={title}
-          mood={isEmpty ? 'sleepy' : urgent ? 'worried' : 'happy'}
-          line={urgent ?? (isEmpty && 'Wake me up with some food.')}
+          mood={chef?.mood ?? 'happy'}
+          line={chef?.line}
           summary={
             overview.data && shelf.data && !isEmpty && summarizeKitchen(overview.data, past.length)
           }
@@ -95,9 +93,13 @@ export default function HomeScreen() {
           ) : overview.isPending || shelf.isPending ? (
             <LoadingRows count={3} />
           ) : isEmpty ? (
-            <EmptyKitchen />
+            <>
+              <RescueStreakCard streak={streak} soon={soon} past={past} today={today} />
+              <EmptyKitchen />
+            </>
           ) : (
             <>
+              <RescueStreakCard streak={streak} soon={soon} past={past} today={today} />
               <TodayRecipes today={today} />
               <UseFirst items={soon} today={today} />
               <PastDate items={past} today={today} />
@@ -144,6 +146,7 @@ function QuickAction(props: { icon: LucideIcon; label: string; href: Href }) {
   const Icon = props.icon;
   return (
     <Touchable
+      squish
       href={props.href}
       accessibilityLabel={props.label}
       baseStyle={styles.action}

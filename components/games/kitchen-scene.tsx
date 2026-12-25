@@ -1,12 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, Path, Rect } from 'react-native-svg';
 
 import { gameColors as art, type DecorationId } from '@/constants/game-art';
 import { chefColors } from '@/constants/theme';
 import { FIELD } from '@/features/games/fridge-catch';
 import type { SeasonId } from '@/features/games/seasons';
-import { useReducedMotion } from '@/hooks/use-reduced-motion';
 
 const INK = chefColors.ink;
 /** The panes of the window, on the grid of the field. */

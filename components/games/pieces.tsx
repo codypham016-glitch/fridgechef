@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 
-import { ChefBody, type ChefMood } from '@/components/common/chef';
+import { ChefBody, ChefEyes, type ChefMood } from '@/components/common/chef';
 import { FoodDrawing } from '@/components/inventory/food-drawing';
 import { gameColors as art, type OutfitId } from '@/constants/game-art';
 import { chefColors } from '@/constants/theme';
@@ -151,7 +151,9 @@ export function ChefWithBasket(props: { size: number; mood: ChefMood; outfit: Ou
       <Svg width="100%" height="100%" viewBox={`0 -52 ${CATCHER.width} ${CATCHER.height}`}>
         <G stroke={INK} strokeWidth={5} strokeLinejoin="round" strokeLinecap="round" fill="none">
           <Path d="M50 140C22 132 14 80 22 6M150 140c28-8 36-60 28-134" strokeWidth={10} />
-          <ChefBody mood={mood} outfit={outfit} limb={INK} />
+          <Path d="M76 212v18M124 212v18" strokeWidth={12} />
+          <ChefBody mood={mood} outfit={outfit} />
+          <ChefEyes mood={mood} />
           <Path d="M14-36h172l-18 40a12 12 0 0 1-11 7H43a12 12 0 0 1-11-7z" fill={art.basket} />
           <Path
             d="M27-16h146M60-34l8 42M100-34v42M140-34l-8 42"
