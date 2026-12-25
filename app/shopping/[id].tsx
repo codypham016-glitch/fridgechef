@@ -156,6 +156,11 @@ function ItemForm({ item, onDone }: { item: ShoppingItem; onDone: () => void }) 
           error={errors.cost}
           onSubmitEditing={form.submit}
         />
+        <Button
+          variant="text"
+          label="Prices at each store"
+          href={{ pathname: '/shopping/price', params: { name: item.ingredient_name } }}
+        />
       </View>
       {error && (
         <View style={styles.error}>

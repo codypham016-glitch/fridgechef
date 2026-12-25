@@ -144,6 +144,19 @@ short. That is enough while nothing of value can be won.
 **Gifts are given by the database.** One daily gift per day in the person's own time zone, in a fixed order, and
 gifts for meals cooked and food used in the days before its date. Food used after its date never counts.
 
+**The cheapest store comes from people's own prices.** `price_notes` keeps what someone paid, where and for
+which size, and `features/shopping/prices.ts` compares them by size where the units allow it. The app never
+shows a price that nobody wrote down. Live prices of all stores have no free, permitted source (checked
+December 2026): Kroger's API forbids comparing its prices with other retailers, Instacart's forbids several
+stores' prices on one screen, Open Prices has too few US stores, and other chains offer no open API.
+
+**Nearby stores come from a public list.** `services/stores.ts` asks the USDA's list of stores that take SNAP,
+which needs no key and has every brand, but no prices. The app sends the ZIP code people type and never
+asks for the device's location. The ZIP code stays on the device until sign-out.
+
+**Deals are links.** There is no open feed of weekly ads, so `constants/store-chains.ts` holds each chain's own page.
+Other stores get a web search for their ad. Check these addresses now and then, because stores move them.
+
 ## Differences from the PRD's suggested schema
 
 - `planned_meals` is the calendar itself, without a plan around it: one row is one meal on one date.

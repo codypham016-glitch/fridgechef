@@ -46,6 +46,11 @@ Still to do:
 - Putting bought food into the kitchen, with a place and a date
 - Estimated cost from people's own guesses, against their weekly budget
 - Missing ingredients from a recipe, or from a whole week
+- Where to buy: prices people write down, the cheapest store for each item, and grocery stores near a ZIP code
+  with links to their weekly ads
+
+Left out: live prices and deals inside the app. No free source allows them for all stores, see
+[ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## 5. Meal planning: done
 

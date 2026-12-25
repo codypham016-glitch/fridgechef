@@ -189,6 +189,64 @@ test('the shopping list is written, crossed off and cleared', async () => {
   assert.notEqual(item.cleared_at, null);
 });
 
+test('stores near a ZIP code are found, and a price says where something was cheapest', async () => {
+  const person = await createPerson();
+  const { page, context, faults } = await signedIn(person);
+  // The USDA's list, with fixed answers. That the real one still answers like this is not tested here.
+  await context.route('https://services1.arcgis.com/**', (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    const store = (id, name, address, latitude) => ({
+      attributes: {
+        ObjectId: id,
+        Store_Name: name,
+        Store_Street_Address: address,
+        City: 'Houston',
+        State: 'TX',
+        Latitude: latitude,
+        Longitude: -95.43,
+      },
+    });
+    const features = query.has('outStatistics')
+      ? [{ attributes: { lat: 29.72, lon: -95.43 } }]
+      : [
+          store(1, 'ALDI 78018 78018', '3618 Old Spanish Trl', 29.73),
+          store(2, 'HEB Food Store 744', '3663 Washington Ave', 29.74),
+          store(3, 'HEB Food Store 630', '1701 W Alabama St', 29.75),
+          store(4, 'POP SUPER MARKET 01', '6371 Windswept Ln', 29.76),
+          store(5, "Trader Joe's 426", '2922 S Shepherd Dr', 29.77),
+        ];
+    return route.fulfill({ json: { features }, headers: { 'Access-Control-Allow-Origin': '*' } });
+  });
+  await page.goto(`${APP}/shopping`);
+  const entry = page.getByLabel('Add an item');
+  await entry.fill('eggs');
+  await entry.press('Enter');
+  await page.getByRole('link', { name: /Where to buy/ }).click();
+
+  await page.getByLabel('ZIP code').fill('77005');
+  await page.getByRole('button', { name: 'Find stores' }).click();
+  await page.getByRole('button', { name: 'Weekly ad, ALDI' }).waitFor();
+  assert.equal(await page.getByRole('button', { name: 'Weekly ad, H-E-B' }).count(), 1);
+  await page.getByRole('button', { name: 'Search for its ad, Pop Super Market' }).waitFor();
+
+  for (const [store, price] of [
+    ['Target', '3.49'],
+    ['ALDI', '2.49'],
+  ]) {
+    await page.getByRole('link', { name: /Eggs/ }).click();
+    await page.getByLabel('Price', { exact: true }).fill(price);
+    await page.getByRole('radio', { name: store, exact: true }).click();
+    await page.getByLabel('Size').fill('12');
+    await page.getByRole('button', { name: 'Save price' }).click();
+    await page.waitForURL((url) => url.pathname === '/shopping/prices');
+    await page.getByRole('region', { name: store, exact: true }).waitFor();
+  }
+  await page.getByText(/3\.49 for 12 at Target/).waitFor();
+  await page.getByText('Cheapest for 1 thing on your list').waitFor();
+  assert.equal((await rows('price_notes', person.id)).length, 2);
+  assert.deepEqual(faults, []);
+});
+
 test('a meal is put on a day and shows in the week', async () => {
   const person = await createPerson();
   const { recipeIds } = await fillKitchen(person.id);
