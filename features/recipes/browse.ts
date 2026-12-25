@@ -9,7 +9,7 @@ import {
 } from '@/supabase/functions/_shared/food-rules';
 import type { DateKey } from '@/utils/dates';
 
-import { availabilityOf, matchRecipe, type RecipeMatch } from './match';
+import { availabilityOf, matchKey, matchRecipe, type RecipeMatch } from './match';
 
 export const mealOptions: readonly { value: RecipeMeal; label: string }[] = [
   { value: 'breakfast', label: 'Breakfast' },
@@ -161,4 +161,39 @@ export function describeMissing(missing: readonly { ingredient_name: string }[])
   if (missing.length === 0) return null;
   if (missing.length > 2) return `${missing.length} things to buy`;
   return `To buy: ${missing.map((item) => item.ingredient_name).join(', ')}`;
+}
+
+export type Unlocker = {
+  /** As the recipes write it. */
+  name: string;
+  /** Recipes it would make ready to cook with no shopping. */
+  unlocks: number;
+  /** Recipes that call for it and can't be made without it. */
+  wanted: number;
+};
+
+/**
+ * "Do you have?": the few missing foods that would let the most recipes be made now. Only food
+ * that isn't in the kitchen at all counts, because food that is short or past its date is
+ * already shown on the recipe. Recipes that break a limit never count.
+ */
+export function findUnlockers(cards: readonly RecipeCard[], limits: Limits, count = 4): Unlocker[] {
+  const found = new Map<string, Unlocker>();
+  for (const { recipe, match } of cards) {
+    if (conflictsWith(recipe, limits).length > 0) continue;
+    const absent = match.missing.filter((item) => item.status === 'missing');
+    // Anything short or past its date still stands between this recipe and the stove.
+    const alone = absent.length === 1 && match.missing.length === 1;
+    for (const item of absent) {
+      const key = matchKey(item.ingredient_name);
+      const entry = found.get(key) ?? { name: item.ingredient_name, unlocks: 0, wanted: 0 };
+      entry.wanted += 1;
+      if (alone) entry.unlocks += 1;
+      found.set(key, entry);
+    }
+  }
+  return [...found.values()]
+    .filter((entry) => entry.unlocks > 0)
+    .sort((a, b) => b.unlocks - a.unlocks || b.wanted - a.wanted || a.name.localeCompare(b.name))
+    .slice(0, count);
 }

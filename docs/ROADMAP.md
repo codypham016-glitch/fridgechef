@@ -16,6 +16,8 @@ Each milestone ends with passing checks, a tested flow and updated docs.
 - Edit, remove, change amounts, move and mark as used (with undo); log waste with a reason
 - "Used it up" straight from Use first, and ordering by date
 - Search, category filter, purchase date, notes and photos
+- A typical use-by date to tap when the package has none, from usual keeping times by food and place.
+  Tapping it makes it the person's own estimate; the app never stores a guess as its own
 - The design in [DESIGN.md](DESIGN.md) across every screen: five tabs, food pictures and the logo
 - Barcode lookup: camera or typed number, product details, and memory of past corrections
 - "Add several": typed or spoken words, or a photo, become a list to confirm before saving
@@ -29,6 +31,7 @@ Each milestone ends with passing checks, a tested flow and updated docs.
 - Make now, Almost there, Use it up and Saved, with filters for meal, time, difficulty and diet
 - Missing ingredients to the shopping list in one tap, without repeating what is already on it
 - Cook today on Home
+- "Do you have?": the few foods that would make the most recipes ready, one tap to add each
 
 Still to do:
 

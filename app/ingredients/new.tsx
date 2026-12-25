@@ -13,13 +13,15 @@ import { spacing } from '@/constants/theme';
 import { normalizeBarcode } from '@/features/inventory/barcode';
 import { emptyIngredient, type IngredientValues } from '@/features/inventory/ingredient-form';
 import { storageLocations } from '@/features/inventory/options';
+import { classifyFood } from '@/features/shopping/foods';
 import { toScannedValues, type ProductMatch } from '@/features/inventory/product';
 import { useProduct } from '@/features/inventory/queries';
 import { useClose } from '@/hooks/use-close';
 
 export default function NewIngredientScreen() {
-  const params = useLocalSearchParams<{ barcode?: string }>();
+  const params = useLocalSearchParams<{ barcode?: string; name?: string }>();
   const barcode = normalizeBarcode(params.barcode ?? '');
+  const named = params.name?.trim().slice(0, 120) ?? '';
   const toast = useToast();
   const close = useClose('/kitchen');
 
@@ -42,8 +44,8 @@ export default function NewIngredientScreen() {
             <Button variant="text" label="Scan barcode" href="/ingredients/scan" replace />
           </View>
           <IngredientForm
-            keepDraft
-            initial={emptyIngredient}
+            keepDraft={named === ''}
+            initial={named === '' ? emptyIngredient : namedIngredient(named)}
             onSaved={handleSaved}
             onCancel={close}
           />
@@ -84,6 +86,17 @@ function ScannedProduct(props: {
       onCancel={props.onCancel}
     />
   );
+}
+
+/** Starts from a food someone named elsewhere, such as "Do you have?" on Recipes. */
+function namedIngredient(name: string): IngredientValues {
+  const kind = classifyFood(name);
+  return {
+    ...emptyIngredient,
+    name,
+    category: kind?.category ?? emptyIngredient.category,
+    location: kind?.place ?? emptyIngredient.location,
+  };
 }
 
 function describeMatch(match: ProductMatch | null): string {

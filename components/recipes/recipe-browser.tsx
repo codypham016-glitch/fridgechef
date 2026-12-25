@@ -9,10 +9,12 @@ import { Grid } from '@/components/common/grid';
 import { LoadingRows } from '@/components/common/list';
 import { PillTabs } from '@/components/common/pill-tabs';
 import { spacing } from '@/constants/theme';
+import { useAccount } from '@/features/auth/use-account';
 import { goalLabel, goalOptions } from '@/features/nutrition/goals';
 import {
   checkedDiets,
   filterCards,
+  findUnlockers,
   mealOptions,
   noFilters,
   views,
@@ -23,6 +25,7 @@ import { useRecipeCards } from '@/features/recipes/queries';
 import { useNow } from '@/hooks/use-now';
 import { requestErrorMessage } from '@/utils/errors';
 
+import { DoYouHave } from './do-you-have';
 import { RecipeCard } from './recipe-card';
 
 const emptyMessages: Record<RecipeView, string> = {
@@ -37,6 +40,7 @@ const emptyMessages: Record<RecipeView, string> = {
 export function RecipeBrowser() {
   const { today } = useNow();
   const { cards, stock, isError, isFetching, retry } = useRecipeCards(today);
+  const { preferences } = useAccount();
   const [view, setView] = useState<RecipeView>('all');
   const [filters, setFilters] = useState(noFilters);
   const [filtering, setFiltering] = useState(false);
@@ -72,6 +76,7 @@ export function RecipeBrowser() {
       >
         <FilterFields value={filters} onChange={setFilters} />
       </Disclosure>
+      {view === 'all' && <DoYouHave unlockers={findUnlockers(cards, preferences)} />}
       {shown.length > 0 ? (
         <Grid large label="Recipes">
           {shown.map((card) => (

@@ -56,7 +56,7 @@ is listed. Writing, scanning and photos all add food. Done.
 **Recipes: finding one.** Ingredients are the way in. Each recipe leads with its picture, name, time
 and what you have, such as "6 of 7, missing cream", in words and not color alone. Filter by "Missing
 one". Offer "Do you have?" for the few ingredients that unlock the most. Say what is assumed, and why
-a recipe is suggested. Allergies and diets are limits, never ranking. Done, except "Do you have?".
+a recipe is suggested. Allergies and diets are limits, never ranking. Done.
 
 **Recipe.** Large picture, times, difficulty, servings that rescale amounts, ingredients as a list
 that says what is in your kitchen, missing ones that go to the list in one tap, then steps. The main button starts cooking. Done.

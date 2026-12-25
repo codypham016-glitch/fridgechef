@@ -15,7 +15,7 @@ Supabase directly.
 ## Decisions
 
 **One app, three layouts.** `useBreakpoint` gives `mobile` (under 768px), `tablet` or `desktop`
-(1100px and up). `constants/navigation.ts` lists the four sections once, and `AppNavigation`
+(1100px and up). `constants/navigation.ts` lists the five sections once, and `AppNavigation`
 renders them as bottom tabs, an icon rail or a sidebar.
 
 **Route guards.** `useAccountStatus` reduces session and profile to one status, and

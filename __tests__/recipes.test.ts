@@ -2,6 +2,7 @@ import {
   describeMatch,
   describeMissing,
   filterCards,
+  findUnlockers,
   formatMinutes,
   noFilters,
   pickForToday,
@@ -222,6 +223,32 @@ describe('which recipes are shown', () => {
     const cards = toCards(all, stock, limits, TODAY);
     expect(ids(cards)).toEqual(['feta', 'chili']);
     expect(ids(pickForToday(cards, limits, 3))).toEqual(['feta']);
+  });
+
+  test('"Do you have?" names what would open the most recipes', () => {
+    const more = [
+      ...all,
+      recipe([needs('Rice'), needs('feta cheese', 1, 'cup', { ingredient_name: 'Feta' })], {
+        id: 'feta-rice',
+      }),
+      recipe([needs('Eggs', 2), needs('Chives')], { id: 'chives' }),
+      // Two things short: buying one of them would not be enough.
+      recipe([needs('Feta'), needs('Olives')], { id: 'two' }),
+    ];
+    expect(findUnlockers(toCards(more, stock, none, TODAY), none)).toEqual([
+      { name: 'Feta', unlocks: 2, wanted: 3 },
+      { name: 'Chives', unlocks: 1, wanted: 1 },
+    ]);
+  });
+
+  test('"Do you have?" skips food that is short or past its date, and recipes that break a limit', () => {
+    const fewEggs = [owned('Eggs', 1), owned('Rice')];
+    const cards = toCards([recipe([needs('Eggs', 2), needs('Chives')])], fewEggs, none, TODAY);
+    expect(findUnlockers(cards, none)).toEqual([]);
+
+    const limits = { ...none, allergies: ['Dairy'] };
+    const saved = recipe([needs('Rice'), needs('Feta')], { is_favorite: true });
+    expect(findUnlockers(toCards([saved], stock, limits, TODAY), limits)).toEqual([]);
   });
 
   test('today starts with what needs the least shopping', () => {
