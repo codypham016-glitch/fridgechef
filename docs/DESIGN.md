@@ -90,6 +90,13 @@ Food and the chef feel alive, and controls answer the finger. The pieces are in
 - Quick: under half a second, and nobody ever waits for it. Movement never says something the words don't.
 - With reduced motion everything stands still and changes at once. Check it both ways.
 
+## The happy fridge
+
+- The chef on Home reacts to the kitchen: cheering after a rescue today, worried about food for today or
+  tomorrow, happy otherwise. `features/rescue/chef-says.ts` has the words.
+- It rewards cooking and saving food. Never eating less, calories, or eating something past its date.
+- A missed week is a quiet gray mark. The chef never blames anyone.
+
 ## Words
 
 - Short and plain, as a person would say it: "half a loaf", "5 things to buy".

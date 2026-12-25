@@ -2,7 +2,9 @@ import { useState } from 'react';
 
 import { useToast } from '@/components/common/toast';
 import { useSetIngredientUsed } from '@/features/inventory/queries';
+import { isRescue } from '@/features/rescue/streak';
 import type { Ingredient } from '@/services/inventory';
+import { toDateKey } from '@/utils/dates';
 import { requestErrorMessage } from '@/utils/errors';
 
 /** Marks food as used up, then offers to put it back. */
@@ -33,7 +35,8 @@ export function useMarkUsed() {
     } finally {
       setSavingId(null);
     }
-    toast(`${ingredient.name} marked as used`, {
+    const inTime = isRescue(ingredient.expiration_date, toDateKey(new Date()));
+    toast(`${ingredient.name} ${inTime ? 'used in time' : 'marked as used'}`, {
       action: { label: 'Undo', onPress: () => putBack(ingredient) },
     });
     return true;
