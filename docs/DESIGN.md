@@ -17,6 +17,7 @@ your food, and the food itself has faces.
 - Four moods. `happy`: every day. `cheering`: something went well. `worried`: food to use very soon, or
   something that didn't work. `sleepy`: nothing to do yet.
 - It says one short, useful thing, always in words. The drawing is decorative for screen readers.
+- It guides the tour, looking over the top of each screen, and its mood follows what happens there.
 - It belongs in greetings, empty screens and finished meals. Not in lists, forms or error messages about
   someone's account.
 - It never jokes about food that is past its date, and never says food is safe.

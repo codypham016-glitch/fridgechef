@@ -1,24 +1,56 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
+import { Chef, type ChefMood } from '@/components/common/chef';
 import { colors, floatShadow, radius, spacing } from '@/constants/theme';
 
-/** Every picture is drawn at this size, then scaled to the room there is. */
-export const STAGE = { width: 340, height: 400 } as const;
+import { usePassed, useTrack } from './clock';
 
-/** A small copy of one of the app's screens: green header, light sheet. */
-export function MiniScreen(props: { title: string; tool?: ReactNode; children: ReactNode }) {
+const SCREEN_HEIGHT = 400;
+/** How much of the chef shows above a screen: down to the smile. */
+const PEEK = 78;
+
+/** Every picture is drawn at this size, then scaled to the room there is. */
+export const STAGE = { width: 340, height: SCREEN_HEIGHT + PEEK } as const;
+
+/** How the chef feels from each moment on. */
+export type Moods = readonly (readonly [at: number, mood: ChefMood])[];
+
+/** A small copy of one of the app's screens, with the chef looking over the top of it. */
+export function MiniScreen(props: {
+  title: string;
+  tool?: ReactNode;
+  moods?: Moods;
+  children: ReactNode;
+}) {
   return (
-    <View style={styles.screen}>
-      <View style={styles.header}>
-        <AppText variant="heading" color="onHeader">
-          {props.title}
-        </AppText>
-        {props.tool}
+    <View style={styles.stage}>
+      <PeekingChef moods={props.moods ?? []} />
+      <View style={styles.screen}>
+        <View style={styles.header}>
+          <AppText variant="heading" color="onHeader">
+            {props.title}
+          </AppText>
+          {props.tool}
+        </View>
+        <View style={styles.sheet}>{props.children}</View>
       </View>
-      <View style={styles.sheet}>{props.children}</View>
     </View>
+  );
+}
+
+const RISE = [150, 700] as const;
+
+/** Comes up from behind the screen, and hops when something happens. */
+function PeekingChef({ moods }: { moods: Moods }) {
+  const passed = usePassed(moods.map(([at]) => at));
+  const hops = moods.flatMap(([at]) => [at, at + 160, at + 360]);
+  const y = useTrack([...RISE, ...hops], [PEEK + 10, 0, ...moods.flatMap(() => [0, -12, 0])]);
+  return (
+    <Animated.View style={[styles.chef, { transform: [{ translateY: y }] }]}>
+      <Chef size={104} mood={moods[passed - 1]?.[1]} />
+    </Animated.View>
   );
 }
 
@@ -55,10 +87,12 @@ export const ComingSoon = () => (
 );
 
 const styles = StyleSheet.create({
+  stage: { width: STAGE.width, height: STAGE.height, justifyContent: 'flex-end' },
+  chef: { position: 'absolute', top: -2, right: 24 },
   screen: {
     ...floatShadow,
     width: STAGE.width,
-    height: STAGE.height,
+    height: SCREEN_HEIGHT,
     borderRadius: radius.sheet,
     overflow: 'hidden',
     backgroundColor: colors.header,

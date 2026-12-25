@@ -6,11 +6,11 @@ import type { ReactNode } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
+import { Chef, type ChefMood } from '@/components/common/chef';
 import { CheckMark } from '@/components/common/check-mark';
-import { Logo } from '@/components/common/logo';
 import { DateMark } from '@/components/inventory/date-mark';
 import { FoodPicture } from '@/components/inventory/food-picture';
-import { colors, fonts, isDark, radius, spacing } from '@/constants/theme';
+import { colors, fonts, radius, spacing } from '@/constants/theme';
 import { formatClock } from '@/features/cooking/session';
 import { AI_IS_ON, type ChapterId } from '@/features/tour/chapters';
 import { useNow } from '@/hooks/use-now';
@@ -22,22 +22,22 @@ import { ComingSoon, MiniButton, MiniScreen, STAGE } from './parts';
 
 type Food = readonly [name: string, category: IngredientCategory];
 
-/** The logo, with food landing around it. */
-function LogoAndFood({ quick = false }: { quick?: boolean }) {
+/** The chef, with food landing around it. */
+function ChefAndFood({ mood, quick = false }: { mood: ChefMood; quick?: boolean }) {
   const around: readonly (readonly [...Food, x: number, y: number])[] = [
-    ['Tomato', 'vegetables', 14, 26],
-    ['Lemon', 'fruits', 130, 0],
-    ['Milk', 'dairy', 246, 26],
-    ['Carrot', 'vegetables', 0, 160],
-    ['Mushroom', 'vegetables', 262, 160],
-    ['Salmon', 'seafood', 14, 294],
-    ['Chicken', 'meat', 130, 320],
-    ['Strawberry', 'fruits', 246, 294],
+    ['Tomato', 'vegetables', 14, 50],
+    ['Lemon', 'fruits', 130, 14],
+    ['Milk', 'dairy', 246, 50],
+    ['Carrot', 'vegetables', 0, 190],
+    ['Mushroom', 'vegetables', 262, 190],
+    ['Avocado', 'fruits', 14, 330],
+    ['Chicken', 'meat', 130, 376],
+    ['Strawberry', 'fruits', 246, 330],
   ];
   return (
     <View style={styles.stage}>
-      <Enter at={0} from="pop" style={styles.logo}>
-        <Logo width={150} />
+      <Enter at={0} from="pop" style={styles.chef}>
+        <Chef size={164} mood={mood} />
       </Enter>
       {around.map(([name, category, left, top], index) => (
         <Enter
@@ -46,7 +46,7 @@ function LogoAndFood({ quick = false }: { quick?: boolean }) {
           from="down"
           style={{ position: 'absolute', left, top }}
         >
-          <FoodPicture name={name} category={category} size={78} />
+          <FoodPicture name={name} category={category} size={78} mood="happy" />
         </Enter>
       ))}
     </View>
@@ -65,7 +65,7 @@ function AddFood() {
     ['Spinach', 'vegetables'],
   ];
   return (
-    <MiniScreen title="Add food">
+    <MiniScreen title="Add food" moods={[[6700, 'cheering']]}>
       <View style={styles.input}>
         <AppText variant="strong" numberOfLines={1} style={styles.fill}>
           {typed.slice(0, letters)}
@@ -122,6 +122,10 @@ function Kitchen() {
   return (
     <MiniScreen
       title="Kitchen"
+      moods={[
+        [SORT_AT + 500, 'worried'],
+        [USED_AT + 200, 'cheering'],
+      ]}
       tool={
         <AppText variant="label" color="headerSoft">
           Refrigerator
@@ -190,7 +194,7 @@ function Recipes() {
     ['Garlic', 'vegetables'],
   ];
   return (
-    <MiniScreen title="Recipes">
+    <MiniScreen title="Recipes" moods={[[3000, 'cheering']]}>
       <Enter at={1900} style={styles.recipe}>
         <View style={styles.recipeTop} />
         <View style={styles.recipeText}>
@@ -242,6 +246,7 @@ function Week() {
   return (
     <MiniScreen
       title="My week"
+      moods={[[PLAN_AT + 1100, 'cheering']]}
       tool={
         <Tapped at={PLAN_AT}>
           <MiniButton look="accent" label="Plan for me" />
@@ -292,7 +297,7 @@ const aisles: readonly { aisle: string; items: readonly { food: Food; at: number
 function Shopping() {
   const away = useAfter(5900);
   return (
-    <MiniScreen title="Shopping list">
+    <MiniScreen title="Shopping list" moods={[[5900, 'cheering']]}>
       {aisles.map(({ aisle, items }, index) => (
         <Enter key={aisle} at={200 + index * 250}>
           <AppText variant="label" style={styles.aisle}>
@@ -497,7 +502,7 @@ function Yours() {
 }
 
 export const pictures: Record<ChapterId, () => ReactNode> = {
-  hello: () => <LogoAndFood />,
+  hello: () => <ChefAndFood mood="happy" />,
   add: AddFood,
   kitchen: Kitchen,
   recipes: Recipes,
@@ -506,7 +511,7 @@ export const pictures: Record<ChapterId, () => ReactNode> = {
   cooking: Cooking,
   insights: Insights,
   yours: Yours,
-  end: () => <LogoAndFood quick />,
+  end: () => <ChefAndFood quick mood="cheering" />,
 };
 
 const styles = StyleSheet.create({
@@ -517,15 +522,7 @@ const styles = StyleSheet.create({
   under: { marginTop: spacing.md },
 
   stage: { width: STAGE.width, height: STAGE.height },
-  logo: {
-    position: 'absolute',
-    left: 82,
-    top: 130,
-    // In the dark, the logo brings its own white plate.
-    padding: isDark ? 13 - spacing.sm : 13,
-    borderRadius: radius.sheet,
-    backgroundColor: colors.white,
-  },
+  chef: { position: 'absolute', left: 88, top: 134 },
 
   input: {
     height: 48,
