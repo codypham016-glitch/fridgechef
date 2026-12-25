@@ -19,18 +19,22 @@ import {
   toIngredientValues,
   type IngredientValues,
 } from '@/features/inventory/ingredient-form';
+import { describeKeeping, suggestUseBy } from '@/features/inventory/keeping';
 import {
   dateSourceOptions,
   ingredientCategories,
   ingredientCategoryOptions,
   storageLocationOptions,
+  storageLocations,
 } from '@/features/inventory/options';
 import { formatQuantity } from '@/features/inventory/quantity';
 import { useSaveIngredient } from '@/features/inventory/queries';
 import { useDraft } from '@/hooks/use-draft';
 import { useForm } from '@/hooks/use-form';
+import { useNow } from '@/hooks/use-now';
 import type { Ingredient, PhotoChange } from '@/services/inventory';
 import type { ProductDetails } from '@/services/open-food-facts';
+import { formatDay } from '@/utils/dates';
 import { requestErrorMessage } from '@/utils/errors';
 
 import { PhotoField } from './photo-field';
@@ -76,6 +80,19 @@ export function IngredientForm(props: {
     },
   });
   const hasErrors = Object.values(errors).some(Boolean);
+  const { today } = useNow();
+  const suggestion =
+    values.expirationDate === ''
+      ? suggestUseBy(
+          {
+            name: values.name,
+            category: values.category,
+            location: values.location,
+            purchaseDate: values.purchaseDate,
+          },
+          today,
+        )
+      : null;
 
   function changeExpirationDate(date: string) {
     set('expirationDate', date);
@@ -161,6 +178,26 @@ export function IngredientForm(props: {
             onChange={changeExpirationDate}
             error={errors.expirationDate}
           />
+          {suggestion && (
+            <View>
+              <Button
+                variant="text"
+                label={`Use a typical date, ${formatDay(suggestion.date, today)}`}
+                onPress={() => {
+                  set('expirationDate', suggestion.date);
+                  // Tapping it makes the guess theirs: it is never stored as the app's.
+                  set('dateSource', 'user_entered');
+                }}
+              />
+              <AppText variant="fine">
+                {suggestion.basis === 'food' ? 'Food like this' : 'Most food in this group'} usually
+                keeps {describeKeeping(suggestion.days)} in the{' '}
+                {storageLocations[values.location].label.toLowerCase()}, counted from{' '}
+                {suggestion.from === 'bought' ? 'the day you bought it' : 'today'}. A date on the
+                package comes first.
+              </AppText>
+            </View>
+          )}
           {values.expirationDate !== '' && (
             <ChoiceChips
               label="Where does this date come from?"

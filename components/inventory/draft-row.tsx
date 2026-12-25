@@ -3,6 +3,7 @@ import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
+import { Button } from '@/components/common/button';
 import { ChoiceChips } from '@/components/common/choice-chips';
 import { CheckMark } from '@/components/common/check-mark';
 import { DateField } from '@/components/common/date-field';
@@ -11,6 +12,7 @@ import { TextField } from '@/components/common/text-field';
 import { Touchable } from '@/components/common/touchable';
 import { colors, MIN_TOUCH_TARGET, spacing } from '@/constants/theme';
 import type { IngredientValues } from '@/features/inventory/ingredient-form';
+import { describeKeeping, suggestUseBy } from '@/features/inventory/keeping';
 import {
   ingredientCategoryOptions,
   storageLocationOptions,
@@ -18,6 +20,8 @@ import {
 } from '@/features/inventory/options';
 import { formatQuantity } from '@/features/inventory/quantity';
 import type { Draft, DraftErrors } from '@/features/inventory/suggestions';
+import { useNow } from '@/hooks/use-now';
+import { formatDay } from '@/utils/dates';
 
 import { FoodPicture } from './food-picture';
 
@@ -32,6 +36,8 @@ export function DraftRow(props: {
 }) {
   const { draft, errors, open, onChange } = props;
   const { values, keep } = draft;
+  const { today } = useNow();
+  const suggestion = open && values.expirationDate === '' ? suggestUseBy(values, today) : null;
   const name = values.name.trim() || 'No name yet';
   const place = storageLocations[values.location].label;
   const quantity = formatQuantity({
@@ -106,10 +112,27 @@ export function DraftRow(props: {
             onChange={(value) => onChange({ location: value })}
           />
           <DateField
-            label="Use by, from the package"
+            label="Use by"
             value={values.expirationDate}
-            onChange={(value) => onChange({ expirationDate: value })}
+            onChange={(value) =>
+              onChange({ expirationDate: value, dateSource: 'manufacturer_label' })
+            }
           />
+          {suggestion && (
+            <View>
+              <Button
+                variant="text"
+                label={`Use a typical date, ${formatDay(suggestion.date, today)}`}
+                subject={name}
+                onPress={() =>
+                  onChange({ expirationDate: suggestion.date, dateSource: 'user_entered' })
+                }
+              />
+              <AppText variant="fine">
+                Usually keeps {describeKeeping(suggestion.days)} in the {place.toLowerCase()}.
+              </AppText>
+            </View>
+          )}
           <ChoiceChips
             label="Category"
             options={ingredientCategoryOptions}
