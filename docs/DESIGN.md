@@ -21,6 +21,23 @@ your food, and the food itself has faces.
   someone's account.
 - It never jokes about food that is past its date, and never says food is safe.
 
+- It wears what someone picked in the game, or the outfit of the season. Outfits are drawn in
+  `components/common/chef-outfit.tsx`: a hat, and something around the neck. The face always stays free.
+
+## Games
+
+- One fixed scene, the chef's kitchen, in `components/games/kitchen-scene.tsx`. It has its own colors in
+  `constants/game-art.ts`, the same in both schemes, with the ink outline of everything else.
+- Cute through simple, round shapes, dots for eyes and one clear expression. Everything is drawn by us. No
+  characters, names or sounds that remind of a brand or another game.
+- Fresh food smiles. Mold is told by its fuzzy shape, stink lines and a grumpy face, not only by green. This
+  is the only place where spoiled food gets a face.
+- A catch answers at once: the chef cheers and dips, and the points rise from the basket. With less motion
+  there is no snow, wobble or dip.
+- The games page may show more than one chef, because the outfits and the leaderboard are about them.
+- Gifts are fixed and shown beforehand. No chance, no countdown, no lost streak, nothing for eating less.
+  Every gift can be had without playing.
+
 ## Logo
 
 - `assets/brand/logo.webp` is the original. Everything in `assets/images` is cut from it. Don't redraw or

@@ -7,7 +7,7 @@ import { colors, layout, spacing } from '@/constants/theme';
 import { OfflineNote } from './offline-note';
 
 /** A scrolling page for forms and details. The main sections use TabScreen. */
-export function Screen({ children }: { children: ReactNode }) {
+export function Screen({ children, wide }: { children: ReactNode; wide?: boolean }) {
   const insets = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView
@@ -22,7 +22,7 @@ export function Screen({ children }: { children: ReactNode }) {
           paddingBottom: insets.bottom + spacing.xxxl,
         }}
       >
-        <View style={styles.content}>
+        <View style={[styles.content, wide && styles.wide]}>
           <OfflineNote />
           {children}
         </View>
@@ -39,4 +39,6 @@ const styles = StyleSheet.create({
     marginHorizontal: 'auto',
     paddingHorizontal: spacing.lg,
   },
+  /** For a page with two columns. */
+  wide: { maxWidth: layout.page },
 });

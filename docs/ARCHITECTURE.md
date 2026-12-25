@@ -123,6 +123,22 @@ limits, and gets back which dish goes where, with new recipes where it needs the
 through the same checks as in `suggest-recipes`. A slot whose dish was thrown out stays empty, and the
 app says so. `store_meal_plan` saves everything or nothing and never replaces a meal.
 
+**A game is rules, a loop and a drawing.** `features/games/fridge-catch.ts` holds the rules without any drawing:
+`planDrops` decides at the start what falls and makes sure all of it can be caught, `advance` moves a round on.
+`components/games/fridge-catch.tsx` runs them for each frame and moves a few reused views. The layout of the
+field is the same on every screen, so scores can be compared.
+
+**Seasons are data.** `features/games/seasons.ts` lists what falls and what the chef wears by month. A new season
+also needs its window in `kitchen-scene.tsx`, its outfits, and rows in `game_gifts`.
+
+**The leaderboard shows made-up names only.** The game tables are closed, and `get_game_home` answers with a name
+from our own word lists, a score and an outfit. Someone is on the board only after joining. Points are counted
+on the device, so `finish_game` can only refuse what is impossible: too many points, or a round that was too
+short. That is enough while nothing of value can be won.
+
+**Gifts are given by the database.** One daily gift per day in the person's own time zone, in a fixed order, and
+gifts for meals cooked and food used in the days before its date. Food used after its date never counts.
+
 ## Differences from the PRD's suggested schema
 
 - `planned_meals` is the calendar itself, without a plan around it: one row is one meal on one date.

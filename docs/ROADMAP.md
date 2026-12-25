@@ -101,6 +101,13 @@ Still to do:
   `scripts/data/nutrition-foods.txt`
 - Cooked and leftover food has no values. Raw ones would be wrong for it
 
+## 10. Games: Fridge Catch in winter is done
+
+- A 30-second game with a weekly leaderboard, a daily gift, outfits and kitchen decorations
+- Gifts for cooking and for using food in time
+
+Next: spring, summer and fall, then Soup Stack and Snack Match. The tour doesn't show the game yet.
+
 ## Known gaps
 
 - Reminders and background timers have only been tested against a stand-in for the phone. On Android 14 and

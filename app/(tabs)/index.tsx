@@ -15,6 +15,7 @@ import { ListCard, ListRow, LoadingRows, Section } from '@/components/common/lis
 import { TabScreen } from '@/components/common/tab-screen';
 import { Touchable } from '@/components/common/touchable';
 import { NowCooking } from '@/components/cooking/now-cooking';
+import { GameCard } from '@/components/games/game-card';
 import { ChefGreeting } from '@/components/inventory/chef-greeting';
 import { EmptyKitchen } from '@/components/inventory/empty-kitchen';
 import { PastDate, UseFirst } from '@/components/inventory/use-first';
@@ -104,6 +105,7 @@ export default function HomeScreen() {
           )}
         </View>
         <View style={desktop ? styles.side : styles.below}>
+          <GameCard />
           {!isEmpty && <ComingMeals today={today} />}
           <ShoppingPreview />
           {!isEmpty && (

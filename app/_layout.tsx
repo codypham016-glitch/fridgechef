@@ -140,6 +140,15 @@ function RootNavigator() {
             name="shopping/saved"
             options={{ presentation: 'modal', title: 'Saved lists' }}
           />
+          <Stack.Screen name="games/index" options={{ title: 'Fridge Catch' }} />
+          <Stack.Screen
+            name="games/play"
+            options={{
+              presentation: 'fullScreenModal',
+              title: 'Fridge Catch',
+              gestureEnabled: false,
+            }}
+          />
           <Stack.Screen name="settings/preferences" options={{ title: 'Preferences' }} />
           <Stack.Screen name="settings/reminders" options={{ title: 'Reminders' }} />
           <Stack.Screen name="settings/email" options={{ title: 'Change your email' }} />
