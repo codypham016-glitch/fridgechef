@@ -133,8 +133,9 @@ To try it locally, put the same settings in `supabase/functions/.env`, which git
 
 1. Import the GitHub repository in Vercel. `vercel.json` already sets the build command, output
    folder, nested-route support and headers.
-2. Add every `EXPO_PUBLIC_*` value from `.env.example`. These
-   are built into the app, so redeploy after changing them.
+2. The live website's Supabase address and publishable key are in `scripts/website-env.sh`. Add the
+   other `EXPO_PUBLIC_*` values from `.env.example` in Vercel, and all of them for previews, with a
+   second Supabase project. They are built into the app, so redeploy after changing them.
 3. Add your domain under **Settings > Domains**, then update `EXPO_PUBLIC_SITE_URL` and the Supabase
    redirect URLs to match.
 

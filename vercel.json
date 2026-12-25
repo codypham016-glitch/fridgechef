@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm ci",
-  "buildCommand": "node scripts/check-release.mjs && npm run build:web",
+  "buildCommand": ". ./scripts/website-env.sh && node scripts/check-release.mjs && npm run build:web",
   "outputDirectory": "dist",
   "rewrites": [
     {
