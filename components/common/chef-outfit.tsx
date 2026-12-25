@@ -100,7 +100,9 @@ export function Scarf({ outfit }: { outfit: OutfitId }) {
         </>
       )}
       {outfit === 'reindeer' && <Ellipse cx={100} cy={116} rx={9} ry={7.5} fill={art.berry} />}
-      {outfit === 'snowman' && <Path d="M98 111l30 6-30 7z" fill={chefColors.scarf} />}
+      {outfit === 'snowman' && (
+        <Path d="M95 112l21 6-21 6z" fill={chefColors.scarf} strokeWidth={3} />
+      )}
 
       {stripe && (
         <G>
@@ -109,7 +111,7 @@ export function Scarf({ outfit }: { outfit: OutfitId }) {
           <Path d="M112 162l3 38h20l-5-38z" />
         </G>
       )}
-      <Path d="M52 152q48 16 96 0l-2 12q-46 14-92 0z" fill={main} />
+      <Path d="M44 152q56 17 112 0l1 12q-57 16-114 0z" fill={main} />
       {stripe && (
         <Path d="M70 159v7M90 163v7M110 163v7M130 159v7" stroke={stripe} strokeWidth={5} />
       )}
