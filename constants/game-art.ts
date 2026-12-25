@@ -1,4 +1,4 @@
-/** Colors of the games and the chef's outfits. The same in both schemes, like the chef. */
+/** Colors of the games and the chef's outfits. */
 export const gameColors = {
   wall: '#FFE09A',
   wallLine: '#F6CF7A',

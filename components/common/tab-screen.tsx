@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, isDark, layout, radius, spacing } from '@/constants/theme';
+import { colors, layout, radius, spacing } from '@/constants/theme';
 
 import { AppText } from './app-text';
 import { Appear } from './motion';
@@ -34,7 +34,7 @@ export function TabScreen(props: {
       style={styles.page}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      {focused && <StatusBar style={isDark ? 'light' : 'dark'} />}
+      {focused && <StatusBar style="dark" />}
       <ScrollView
         role="main"
         keyboardShouldPersistTaps="handled"

@@ -80,7 +80,7 @@ Done:
 - "Your data", a plain page about what is kept and where it goes
 - Types, lint, tests, database tests and a web build on GitHub after every push to `main`
 
-- Release work: offline use, safe retries, drafts, dark mode, AI permission and reporting, error reports
+- Release work: offline use, safe retries, drafts, AI permission and reporting, error reports
 - An animated tour of every feature, to watch, skip or open again from the website, Profile and an empty kitchen
 - Website: landing page, privacy policy, terms, support and account deletion
 - Security headers, separate development, staging and store builds, and a check of the release settings
