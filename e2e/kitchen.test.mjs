@@ -41,6 +41,32 @@ test('food is added, corrected and used up', async () => {
   assert.deepEqual(faults, []);
 });
 
+test('using food in time cheers up the fridge and starts a streak, and undoing takes it back', async () => {
+  const person = await createPerson();
+  await fillKitchen(person.id);
+  // Left past its date, so the streak has to ask for both kinds of dated food.
+  await admin.from('ingredients').insert({
+    user_id: person.id,
+    name: 'Yogurt',
+    storage_location: 'refrigerator',
+    expiration_date: '2026-01-05',
+    expiration_date_type: 'user_entered',
+  });
+  const { page, faults } = await signedIn(person);
+  await page.goto(APP);
+  await page.getByText('Spinach and Strawberries first, please! Use by tomorrow.').waitFor();
+  await page.getByText('Start a rescue streak').waitFor();
+
+  await page.getByRole('button', { name: /^Used it up.*Spinach/ }).click();
+  await page.getByText(/^Spinach saved!/).waitFor();
+  await page.getByText('1-week rescue streak').waitFor();
+
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await page.getByText('Spinach and Strawberries first, please! Use by tomorrow.').waitFor();
+  await page.getByText('Start a rescue streak').waitFor();
+  assert.deepEqual(faults, []);
+});
+
 test('trying again after a lost answer saves food once', async () => {
   const person = await createPerson();
   const { page, context } = await signedIn(person);
