@@ -3,7 +3,7 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/common/app-text';
-import { Logo, LogoMark } from '@/components/common/logo';
+import { HomeLogo } from '@/components/common/home-logo';
 import { useSpringTo } from '@/components/common/motion';
 import { Touchable } from '@/components/common/touchable';
 import { navigationItems, type NavigationItem } from '@/constants/navigation';
@@ -33,7 +33,7 @@ export function AppNavigation({ breakpoint, activeRoute }: AppNavigationProps) {
     >
       {!mobile && (
         <View style={desktop ? styles.logo : styles.railLogo}>
-          {desktop ? <Logo width={148} /> : <LogoMark width={56} />}
+          <HomeLogo width={desktop ? 148 : 56} mark={!desktop} />
         </View>
       )}
       {navigationItems.map((item) => (

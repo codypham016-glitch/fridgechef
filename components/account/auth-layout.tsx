@@ -2,12 +2,14 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
+import { Button } from '@/components/common/button';
 import { ChefSays } from '@/components/common/chef';
+import { HomeLogo } from '@/components/common/home-logo';
 import { Logo } from '@/components/common/logo';
 import { Screen } from '@/components/common/screen';
 import { FoodPicture } from '@/components/inventory/food-picture';
 import { SiteLinks } from '@/components/site/site-page';
-import { colors, spacing } from '@/constants/theme';
+import { colors, isWeb, spacing } from '@/constants/theme';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import type { IngredientCategory } from '@/services/inventory';
 
@@ -46,8 +48,10 @@ export function AuthLayout(props: { title: string; children: ReactNode }) {
       <View style={styles.form}>
         <Screen>
           <View style={styles.logo}>
-            <Logo width={desktop ? 240 : 200} />
+            {/* Only the website has a front page to go back to. */}
+            {isWeb ? <HomeLogo width={desktop ? 240 : 200} /> : <Logo width={200} />}
           </View>
+          {isWeb && <Button variant="text" label="Back to the homepage" href="/welcome" />}
           <AppText variant="title" headingLevel={1}>
             {props.title}
           </AppText>

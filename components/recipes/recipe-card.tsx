@@ -1,7 +1,6 @@
 import Bookmark from 'lucide-react-native/icons/bookmark';
 import Check from 'lucide-react-native/icons/check';
 import Clock from 'lucide-react-native/icons/clock';
-import ShoppingBasket from 'lucide-react-native/icons/shopping-basket';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
@@ -15,9 +14,11 @@ import {
   totalMinutes,
   type RecipeCard as Card,
 } from '@/features/recipes/browse';
+import { categoryOf } from '@/features/recipes/match';
 import type { StockItem } from '@/services/shopping';
 
 import { RecipePicture } from './recipe-picture';
+import { ToBuy } from './to-buy';
 
 /** A recipe at a glance: what goes in, how long it takes, and what is already at home. */
 export function RecipeCard({ card, stock }: { card: Card; stock: readonly StockItem[] }) {
@@ -51,10 +52,13 @@ export function RecipeCard({ card, stock }: { card: Card; stock: readonly StockI
               </AppText>
             </View>
             {missing && (
-              <View style={styles.line}>
-                <ShoppingBasket size={18} color={colors.inkSoft} aria-hidden />
-                <AppText style={styles.fill}>{missing}</AppText>
-              </View>
+              <ToBuy
+                foods={match.missing.map(({ ingredient_name: name }) => ({
+                  name,
+                  category: categoryOf(name, stock),
+                }))}
+                text={missing}
+              />
             )}
           </View>
         </View>

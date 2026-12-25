@@ -60,11 +60,7 @@ export default function RecipeScreen() {
     );
   }
   return (
-    <Screen>
-      <View style={styles.top}>
-        <Button variant="text" label="Back" onPress={close} />
-        {recipe.data && <SaveButton recipe={recipe.data} />}
-      </View>
+    <Screen onBack={close} actions={recipe.data && <SaveButton recipe={recipe.data} />}>
       {recipe.data && stock.data ? (
         <RecipeDetails
           recipe={recipe.data}
@@ -289,14 +285,6 @@ const joinDiets = (diets: readonly string[]) =>
     .replace(/, ([^,]*)$/, ' and $1');
 
 const styles = StyleSheet.create({
-  top: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: spacing.md,
-  },
   after: { marginTop: spacing.sm },
   start: { alignSelf: 'flex-start', marginTop: spacing.lg },
   reasons: { gap: spacing.xs },

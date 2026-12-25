@@ -47,8 +47,7 @@ const parts: { title: string; lines: string[] }[] = [
 export default function YourDataScreen() {
   const close = useClose('/profile');
   return (
-    <Screen>
-      <Button variant="text" label="Back" onPress={close} />
+    <Screen onBack={close}>
       <AppText variant="title" headingLevel={1} style={styles.title}>
         Your data
       </AppText>

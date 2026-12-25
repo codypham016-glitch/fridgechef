@@ -41,7 +41,7 @@ export default function PutAwayScreen() {
   if (!items && bought && bought.length > 0 && !stock.isPending) setItems(bought);
 
   return (
-    <Screen>
+    <Screen onBack={close}>
       <AppText variant="title" headingLevel={1} style={styles.title}>
         Put away
       </AppText>

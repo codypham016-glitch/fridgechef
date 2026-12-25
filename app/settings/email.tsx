@@ -29,8 +29,7 @@ export default function EmailScreen() {
   });
 
   return (
-    <Screen>
-      <Button variant="text" label="Back" onPress={close} />
+    <Screen onBack={close}>
       <AppText variant="title" headingLevel={1} style={styles.title}>
         Change your email
       </AppText>

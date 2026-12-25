@@ -35,8 +35,7 @@ export default function GamesScreen() {
   const scale = width / FIELD.width;
 
   return (
-    <Screen wide={desktop}>
-      <Button variant="text" label="Back" onPress={useClose('/')} />
+    <Screen wide={desktop} onBack={useClose('/')}>
       <View style={desktop && styles.columns}>
         <View style={desktop && styles.left}>
           <AppText variant="title" headingLevel={1}>
