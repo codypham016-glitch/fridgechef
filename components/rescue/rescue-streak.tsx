@@ -9,11 +9,13 @@ import type { RescueStreak } from '@/features/rescue/streak';
 import type { Ingredient } from '@/services/inventory';
 import type { DateKey } from '@/utils/dates';
 
+type Dated = Pick<Ingredient, 'name' | 'expiration_date'>;
+
 /** The weekly rescue streak and what keeps it going. Shows nothing until there is something to say. */
 export function RescueStreakCard(props: {
   streak: RescueStreak | undefined;
-  soon: readonly Ingredient[];
-  past: readonly Ingredient[];
+  soon: readonly Dated[];
+  past: readonly Dated[];
   today: DateKey;
 }) {
   const { streak, ...kitchen } = props;

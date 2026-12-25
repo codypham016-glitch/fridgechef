@@ -10,8 +10,11 @@ import { Chef, type ChefMood } from '@/components/common/chef';
 import { CheckMark } from '@/components/common/check-mark';
 import { DateMark } from '@/components/inventory/date-mark';
 import { FoodPicture } from '@/components/inventory/food-picture';
+import { RescueStreakCard } from '@/components/rescue/rescue-streak';
 import { colors, fonts, radius, spacing } from '@/constants/theme';
 import { formatClock } from '@/features/cooking/session';
+import { fridgeMood } from '@/features/rescue/chef-says';
+import { weekStart, type RescueStreak } from '@/features/rescue/streak';
 import { AI_IS_ON, type ChapterId } from '@/features/tour/chapters';
 import { useNow } from '@/hooks/use-now';
 import type { IngredientCategory } from '@/services/inventory';
@@ -182,6 +185,62 @@ function ShelfRow({ row, index }: { row: (typeof shelf)[number]; index: number }
         {line}
       </Enter>
     </Animated.View>
+  );
+}
+
+const SAVED_AT = 3400;
+
+/** Home, with the app's own words for the chef and the streak. */
+function Streak() {
+  const { today } = useNow();
+  const saved = useAfter(SAVED_AT + 300);
+  const spinach = { name: 'Spinach', expiration_date: today };
+  const soon = saved ? [] : [spinach];
+  const { line } = fridgeMood({
+    soon,
+    past: [],
+    rescuedToday: saved ? [spinach.name] : [],
+    isEmpty: false,
+    today,
+  });
+  const results = ['quiet', 'saved', 'saved', 'saved', saved ? 'saved' : 'open'] as const;
+  const streak: RescueStreak = {
+    weeks: saved ? 4 : 3,
+    savedThisWeek: saved,
+    today: saved ? [spinach.name] : [],
+    recent: results.map((result, index) => ({
+      start: addDays(weekStart(today), (index - 4) * 7),
+      result,
+    })),
+  };
+  const grow = useTrack([SAVED_AT + 300, SAVED_AT + 500, SAVED_AT + 800], [1, 1.05, 1]);
+  return (
+    <MiniScreen
+      title="Home"
+      moods={[
+        [900, 'worried'],
+        [SAVED_AT + 300, 'cheering'],
+      ]}
+    >
+      <Enter at={900} from="pop" style={styles.says}>
+        <AppText variant="strong">{line}</AppText>
+      </Enter>
+      <Enter at={300}>
+        <Animated.View style={{ transform: [{ scale: grow }] }}>
+          <RescueStreakCard streak={streak} soon={soon} past={[]} today={today} />
+        </Animated.View>
+      </Enter>
+      <Enter at={600} until={SAVED_AT + 300} style={styles.row}>
+        <FoodPicture name="Spinach" category="vegetables" size={44} />
+        <View style={styles.fill}>
+          <AppText variant="strong">Spinach</AppText>
+          <DateMark date={today} today={today} />
+        </View>
+        <Tapped at={SAVED_AT}>
+          <MiniButton look="quiet" label="Used it up" />
+        </Tapped>
+      </Enter>
+    </MiniScreen>
   );
 }
 
@@ -505,6 +564,7 @@ export const pictures: Record<ChapterId, () => ReactNode> = {
   hello: () => <ChefAndFood mood="happy" />,
   add: AddFood,
   kitchen: Kitchen,
+  streak: Streak,
   recipes: Recipes,
   week: Week,
   shopping: Shopping,
@@ -593,6 +653,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     gap: spacing.sm,
+  },
+
+  says: {
+    marginBottom: spacing.md,
+    padding: spacing.md,
+    borderRadius: radius.card,
+    backgroundColor: colors.forestTint,
   },
 
   recipe: { borderRadius: radius.card, backgroundColor: colors.raised, overflow: 'hidden' },
