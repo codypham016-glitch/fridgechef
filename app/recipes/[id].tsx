@@ -26,6 +26,7 @@ import {
   formatMinutes,
 } from '@/features/recipes/browse';
 import { useCooking } from '@/features/cooking/cooking-provider';
+import { lacksFor } from '@/features/kitchen/setup';
 import { matchRecipe } from '@/features/recipes/match';
 import { useRecipe, useSaveRecipe } from '@/features/recipes/queries';
 import { useStock } from '@/features/shopping/queries';
@@ -125,9 +126,10 @@ function RecipeDetails(props: {
   );
   const { session, start } = useCooking();
   const cooking = session?.recipe.id === recipe.id;
-  const match = matchRecipe(recipe, stock, today, servings);
+  const match = matchRecipe(recipe, stock, today, servings, preferences.always_home);
   const reasons = reasonsFor(recipe, match, preferences);
   const conflicts = conflictsWith(recipe, preferences);
+  const lacks = lacksFor(recipe, preferences.kitchen_equipment);
   const diets = checkedDiets.filter((diet) => fitsDiet(recipe, diet));
   const facts = [
     ['Prep', formatMinutes(recipe.prep_minutes)],
@@ -161,6 +163,20 @@ function RecipeDetails(props: {
               .map(({ restriction, found }) => `Contains ${found}. You told us: ${restriction}.`)
               .join(' ')}
           </ErrorNote>
+        </View>
+      )}
+      {lacks.length > 0 && (
+        <View style={styles.lacks}>
+          <AppText variant="strong">Not in your kitchen: {joinWords(lacks)}.</AppText>
+          <Button
+            variant="text"
+            label="Ask for another way"
+            href={{
+              pathname: '/cooking/ask',
+              params: { recipe: recipe.id, servings: String(servings) },
+            }}
+          />
+          <Button variant="text" label="Change my kitchen" href="/settings/kitchen" />
         </View>
       )}
       <View style={styles.facts}>
@@ -249,7 +265,7 @@ function RecipeDetails(props: {
       <Section title="Good to know">
         <View style={styles.notes}>
           {diets.length > 0 && (
-            <AppText>Going by the ingredient names, this looks {joinDiets(diets)}.</AppText>
+            <AppText>Going by the ingredient names, this looks {joinWords(diets)}.</AppText>
           )}
           <AppText>
             If you have an allergy, check every label and ask about cross-contact. FridgeChef
@@ -278,9 +294,9 @@ const describeRecipe = ({ title, description, ingredients, steps }: Recipe) =>
     steps: steps.map((step) => step.text),
   });
 
-const joinDiets = (diets: readonly string[]) =>
-  diets
-    .map((diet) => diet.toLowerCase())
+const joinWords = (words: readonly string[]) =>
+  words
+    .map((word) => word.toLowerCase())
     .join(', ')
     .replace(/, ([^,]*)$/, ' and $1');
 
@@ -301,6 +317,13 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     borderRadius: radius.card,
     backgroundColor: colors.clayTint,
+  },
+  lacks: {
+    marginTop: spacing.lg,
+    padding: spacing.lg,
+    alignItems: 'flex-start',
+    borderRadius: radius.card,
+    backgroundColor: colors.raised,
   },
   facts: {
     marginTop: spacing.lg,

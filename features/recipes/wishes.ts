@@ -35,17 +35,6 @@ export const shoppingOptions = [
   { value: 'any', label: 'Whatever it takes' },
 ] as const;
 
-export const equipmentOptions = [
-  'Stovetop',
-  'Oven',
-  'Microwave',
-  'Air fryer',
-  'Slow cooker',
-  'Pressure cooker',
-  'Blender',
-  'Grill',
-] as const;
-
 /** Starts from what the person told us, so most of the time there is nothing to fill in. */
 export function startingWishes(account: Account, use: string[]): WishValues {
   const usual = account.preferences.preferred_cooking_minutes?.toString();
@@ -59,7 +48,7 @@ export function startingWishes(account: Account, use: string[]): WishValues {
     shopping: 'few',
     easyOnly: account.profile.cooking_experience === 'beginner' ? 'yes' : 'no',
     leaveOut: [],
-    equipment: [],
+    equipment: [...account.preferences.kitchen_equipment],
     leftovers: 'no',
     leftoverAmount: '',
   };

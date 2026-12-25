@@ -71,6 +71,12 @@ it('stores preferences without inventing a budget or cooking time', () => {
     dislikes: ['Olives', ' olives '],
     diets: [],
     allergies: ['Peanuts'],
+    equipment: ['Oven'],
+    alwaysHome: [' Olive oil', 'olive oil'],
+    refrigeratorSpots: [],
+    freezerSpots: ['Garage freezer'],
+    pantrySpots: [],
+    notes: ' Our oven runs hot. ',
     cookingMinutes: null,
     weeklyBudget: '',
   };
@@ -78,6 +84,9 @@ it('stores preferences without inventing a budget or cooking time', () => {
   expect(changes.profile.weekly_budget).toBeNull();
   expect(changes.preferences).toMatchObject({
     disliked_ingredients: ['Olives'],
+    always_home: ['Olive oil'],
+    freezer_spots: ['Garage freezer'],
+    kitchen_notes: 'Our oven runs hot.',
     allergies: ['Peanuts'],
     preferred_cooking_minutes: null,
   });

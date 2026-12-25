@@ -11,6 +11,8 @@ export const ingredientSchema = z
     /** Set by scanning, never typed into the form. */
     barcode: z.string(),
     location: z.enum(['refrigerator', 'freezer', 'pantry']),
+    /** One of their own places there, or blank. */
+    spot: z.string(),
     category: z.enum([
       'fruits',
       'vegetables',
@@ -54,6 +56,7 @@ export const draftSchema = z
     name: z.string(),
     brand: z.string(),
     location: ingredientSchema.shape.location,
+    spot: z.string(),
     category: ingredientSchema.shape.category,
     quantity: z.string(),
     unit: z.string(),
@@ -71,6 +74,7 @@ export const emptyIngredient: IngredientValues = {
   brand: '',
   barcode: '',
   location: 'refrigerator',
+  spot: '',
   category: 'other',
   quantity: '',
   unit: '',
@@ -91,6 +95,7 @@ export function toIngredientValues(ingredient: Ingredient): IngredientValues {
     brand: brand ?? '',
     barcode: ingredient.barcode ?? '',
     location: ingredient.storage_location,
+    spot: ingredient.spot ?? '',
     category: ingredient.category,
     quantity: ingredient.quantity?.toString() ?? '',
     unit: ingredient.unit ?? '',
@@ -108,6 +113,7 @@ export function toIngredientFields(values: IngredientValues): IngredientFields {
     brand: values.brand === '' ? null : values.brand,
     barcode: values.barcode === '' ? null : values.barcode,
     storage_location: values.location,
+    spot: values.spot === '' ? null : values.spot,
     category: values.category,
     quantity: values.quantity === '' ? null : Number(values.quantity),
     unit: values.unit === '' ? null : values.unit,

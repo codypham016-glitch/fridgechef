@@ -1,3 +1,4 @@
+import { lacksFor, type KitchenSetup } from '@/features/kitchen/setup';
 import { fitsGoal, type FoodGoal } from '@/features/nutrition/goals';
 import type { Preferences } from '@/services/account';
 import type { Difficulty, Recipe, RecipeMeal } from '@/services/recipes';
@@ -82,7 +83,15 @@ export const conflictsWith = (recipe: Recipe, limits: Limits) =>
 export const fitsDiet = (recipe: Recipe, diet: CheckedDiet) =>
   findConflicts(toChecked(recipe), [diet]).length === 0;
 
-export type RecipeCard = { recipe: Recipe; match: RecipeMatch };
+export type RecipeCard = {
+  recipe: Recipe;
+  match: RecipeMatch;
+  /** Appliances it asks for that this kitchen doesn't have. */
+  lacks: readonly string[];
+};
+
+type Home = Pick<KitchenSetup, 'always_home' | 'kitchen_equipment'>;
+const unknownHome: Home = { always_home: [], kitchen_equipment: [] };
 
 /**
  * The recipes someone can be shown, compared with the kitchen. A suggestion that no longer fits
@@ -93,6 +102,7 @@ export function toCards(
   stock: readonly StockItem[],
   limits: Limits,
   today: DateKey,
+  home: Home = unknownHome,
 ): RecipeCard[] {
   return recipes
     .filter(
@@ -101,7 +111,11 @@ export function toCards(
         (conflictsWith(recipe, limits).length === 0 &&
           findDisliked(toChecked(recipe), limits.disliked_ingredients).length === 0),
     )
-    .map((recipe) => ({ recipe, match: matchRecipe(recipe, stock, today) }));
+    .map((recipe) => ({
+      recipe,
+      match: matchRecipe(recipe, stock, today, recipe.servings, home.always_home),
+      lacks: lacksFor(recipe, home.kitchen_equipment),
+    }));
 }
 
 export function filterCards(cards: readonly RecipeCard[], view: View, filters: Filters) {
@@ -119,10 +133,13 @@ export function filterCards(cards: readonly RecipeCard[], view: View, filters: F
   });
 }
 
-/** The best few for today: least to buy, then most food to use up. Never one that breaks a limit. */
+/** The best few for today: least to buy, then most food to use up. Never one that breaks a limit or can't be made here. */
 export function pickForToday(cards: readonly RecipeCard[], limits: Limits, count: number) {
   return cards
-    .filter(({ recipe, match }) => match.have > 0 && conflictsWith(recipe, limits).length === 0)
+    .filter(
+      ({ recipe, match, lacks }) =>
+        match.have > 0 && lacks.length === 0 && conflictsWith(recipe, limits).length === 0,
+    )
     .sort(
       (a, b) =>
         a.match.missing.length - b.match.missing.length ||
@@ -144,6 +161,7 @@ export function cardsForMeal(
     .sort(
       (a, b) =>
         suits(a) - suits(b) ||
+        a.lacks.length - b.lacks.length ||
         a.match.missing.length - b.match.missing.length ||
         b.match.usesSoon.length - a.match.usesSoon.length,
     );

@@ -22,7 +22,7 @@ import { ToBuy } from './to-buy';
 
 /** A recipe at a glance: what goes in, how long it takes, and what is already at home. */
 export function RecipeCard({ card, stock }: { card: Card; stock: readonly StockItem[] }) {
-  const { recipe, match } = card;
+  const { recipe, match, lacks } = card;
   const missing = describeMissing(match.missing);
   const soon = match.usesSoon[0];
   return (
@@ -51,6 +51,9 @@ export function RecipeCard({ card, stock }: { card: Card; stock: readonly StockI
                 {describeMatch(match)}
               </AppText>
             </View>
+            {lacks.length > 0 && (
+              <AppText variant="label">No {lacks[0]!.toLowerCase()} in your kitchen</AppText>
+            )}
             {missing && (
               <ToBuy
                 foods={match.missing.map(({ ingredient_name: name }) => ({

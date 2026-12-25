@@ -12,6 +12,7 @@ import { Screen } from '@/components/common/screen';
 import { TextField } from '@/components/common/text-field';
 import { Touchable } from '@/components/common/touchable';
 import { colors, MIN_TOUCH_TARGET, radius, spacing } from '@/constants/theme';
+import { useAccount } from '@/features/auth/use-account';
 import { helpErrorMessage, useAskHelp } from '@/features/cooking/queries';
 import { matchKey, matchKeys, matchRecipe } from '@/features/recipes/match';
 import { useRecipe } from '@/features/recipes/queries';
@@ -80,12 +81,13 @@ function Conversation(props: {
   const { recipe, stock, step, servings } = props;
   const { today } = useNow();
   const ask = useAskHelp();
+  const { always_home } = useAccount().preferences;
   // Each question costs money, so a double tap must not send two.
   const { busy, run } = useBusy();
   const [text, setText] = useState('');
   const [answers, setAnswers] = useState<(CookingHelp & { question: string })[]>([]);
 
-  const { missing } = matchRecipe(recipe, stock, today, servings);
+  const { missing } = matchRecipe(recipe, stock, today, servings, always_home);
   const ideas = [
     ...missing.slice(0, 2).map((item) => `What can I use instead of ${item.ingredient_name}?`),
     step ? 'What does this step mean?' : 'Can I make this ahead?',
@@ -160,8 +162,8 @@ function Conversation(props: {
       )}
       <AppText variant="fine">
         Answers come from Claude, an AI service from Anthropic, and can be wrong. Your question,
-        this recipe, the food in your kitchen, your allergies and diet are sent. Your name
-        isn&apos;t. Check labels, and use a thermometer for meat.
+        this recipe, the food in your kitchen, your allergies and diet, and what you wrote about
+        your kitchen are sent. Your name isn&apos;t. Check labels, and use a thermometer for meat.
       </AppText>
     </View>
   );

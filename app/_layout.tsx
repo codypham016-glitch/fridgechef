@@ -151,6 +151,7 @@ function RootNavigator() {
             }}
           />
           <Stack.Screen name="settings/preferences" options={{ title: 'Preferences' }} />
+          <Stack.Screen name="settings/kitchen" options={{ title: 'My kitchen' }} />
           <Stack.Screen name="settings/reminders" options={{ title: 'Reminders' }} />
           <Stack.Screen name="settings/email" options={{ title: 'Change your email' }} />
           <Stack.Screen name="nutrition" options={{ title: 'About nutrition' }} />

@@ -11,6 +11,7 @@ import { ErrorNote } from '@/components/common/feedback';
 import { Section } from '@/components/common/list';
 import { TextField } from '@/components/common/text-field';
 import { spacing } from '@/constants/theme';
+import { useAccount } from '@/features/auth/use-account';
 import { brandsFor } from '@/features/groceries/catalog';
 import {
   draftSchema,
@@ -28,11 +29,13 @@ import {
 } from '@/features/inventory/options';
 import { formatQuantity } from '@/features/inventory/quantity';
 import { useSaveIngredient } from '@/features/inventory/queries';
+import { spotsIn } from '@/features/kitchen/setup';
 import { useDraft } from '@/hooks/use-draft';
 import { useForm } from '@/hooks/use-form';
 import type { Ingredient, PhotoChange } from '@/services/inventory';
 import type { ProductDetails } from '@/services/open-food-facts';
 import { requestErrorMessage } from '@/utils/errors';
+import { uniqueTags } from '@/utils/text';
 
 import { PhotoField } from './photo-field';
 
@@ -51,6 +54,7 @@ export function IngredientForm(props: {
 }) {
   const { existing = null, packageSize } = props;
   const initial = existing ? toIngredientValues(existing) : (props.initial ?? emptyIngredient);
+  const { preferences } = useAccount();
   const saveIngredient = useSaveIngredient();
   const [id] = useState(() => existing?.id ?? randomUUID());
   const [photo, setPhoto] = useState<PhotoChange>({ kind: 'keep' });
@@ -76,6 +80,8 @@ export function IngredientForm(props: {
       return known.success;
     },
   });
+  // A place they renamed or removed stays with the food that is in it.
+  const spots = uniqueTags([...spotsIn(values.location, preferences), values.spot]);
   const brands = brandsFor(values.name, 6);
   const hasErrors = Object.values(errors).some(Boolean);
 
@@ -127,8 +133,24 @@ export function IngredientForm(props: {
           label="Where it lives"
           options={storageLocationOptions}
           value={values.location}
-          onChange={(value) => set('location', value)}
+          onChange={(value) => {
+            if (value !== values.location) set('spot', '');
+            set('location', value);
+          }}
         />
+        {spots.length > 0 && (
+          <View style={styles.spots}>
+            <ChoiceChips
+              label="Which part?"
+              options={[
+                { value: '', label: 'No special place' },
+                ...spots.map((spot) => ({ value: spot, label: spot })),
+              ]}
+              value={values.spot}
+              onChange={(value) => set('spot', value)}
+            />
+          </View>
+        )}
       </Section>
 
       <Section title="How much, how long" space="xxl">
@@ -255,6 +277,7 @@ const styles = StyleSheet.create({
   pair: { flexDirection: 'row', gap: spacing.md },
   amount: { flex: 3, minWidth: 0 },
   unit: { flex: 2, minWidth: 0 },
+  spots: { marginTop: spacing.lg },
   folded: { marginTop: spacing.xl },
   finish: { marginTop: spacing.xl, gap: spacing.lg },
   actions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg },

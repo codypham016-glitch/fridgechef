@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import Camera from 'lucide-react-native/icons/camera';
+import CookingPot from 'lucide-react-native/icons/cooking-pot';
 import Plus from 'lucide-react-native/icons/plus';
 import ScanBarcode from 'lucide-react-native/icons/scan-barcode';
 import Search from 'lucide-react-native/icons/search';
@@ -45,6 +46,11 @@ export default function KitchenScreen() {
       title="Kitchen"
       actions={
         <>
+          {mobile ? (
+            <IconButton onHeader icon={CookingPot} label="My kitchen" href="/settings/kitchen" />
+          ) : (
+            <Button variant="secondary" label="My kitchen" href="/settings/kitchen" />
+          )}
           <IconButton onHeader icon={ScanBarcode} label="Scan barcode" href="/ingredients/scan" />
           <IconButton onHeader icon={Camera} label="Add several" href="/ingredients/several" />
           {!mobile && <Button variant="accent" label="Add ingredient" href="/groceries" />}

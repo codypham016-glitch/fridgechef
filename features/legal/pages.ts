@@ -24,7 +24,7 @@ export const privacySections: readonly LegalSection[] = [
     title: 'What we keep',
     lines: [
       'Your account: email address, a protected form of your password and, if you give it, your name. If you sign in with Google, we get your name, email address and the address of your profile picture instead of a password.',
-      'What you tell us about your household: how many people, allergies, diet, tastes, food goals, cooking experience and budget. Allergies, diet and food goals can say something about your health. We use them only to check and suggest recipes.',
+      'What you tell us about your household: how many people, allergies, diet, tastes, food goals, cooking experience and budget, and what you write about your kitchen: appliances, places, food you always have and a note in your own words. Allergies, diet and food goals can say something about your health. We use them only to check and suggest recipes.',
       'What you save: food with its dates, notes and photos, recipes, planned meals, shopping lists, what you cooked and what you threw away. The place where a photo was taken is removed before the photo is saved.',
       'If you play the games: your best score of each week, the gifts and outfits you got, and a chef name the app made up for you.',
       'How often you use AI features, with the size of each request, to keep costs within limits. Not what was in them.',
@@ -37,7 +37,7 @@ export const privacySections: readonly LegalSection[] = [
     lines: [
       'Supabase stores the database, photos and sign-in details for us, and its servers keep short-lived technical logs that can hold your IP address. Vercel does the same for this website.',
       'Google signs you in, if you choose that. It learns that you use FridgeChef, but not what you save here.',
-      'Anthropic runs Claude, the AI service. When you use an AI feature it receives what it needs to answer: the food in your kitchen, your recipes, allergies, diet, tastes, food goals and cooking experience, what you typed, or the photo you chose. It never receives your name or email from us. Its terms with us forbid training its AI on them. It deletes requests and answers within 30 days, or later when the law or its safety checks require it.',
+      'Anthropic runs Claude, the AI service. When you use an AI feature it receives what it needs to answer: the food in your kitchen, your recipes, allergies, diet, tastes, food goals and cooking experience, what you told us about your kitchen, what you typed, or the photo you chose. It never receives your name or email from us. Its terms with us forbid training its AI on them. It deletes requests and answers within 30 days, or later when the law or its safety checks require it.',
       'Open Food Facts, a public product database, receives the number of a barcode you scan and, like any website, your IP address. Nothing else about you.',
       "On Android, Google's barcode scanner works on the phone itself. It can send Google technical data, such as the kind of device, a number for this installation and how well scanning went, but not your pictures.",
       "If you dictate a list in a browser, the browser's maker turns your voice into text. We receive only the text.",

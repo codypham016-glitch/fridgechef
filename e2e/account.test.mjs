@@ -23,6 +23,9 @@ test('someone signs up, confirms their email and sets up their kitchen', async (
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('heading', { name: "Anything you can't eat?" }).waitFor();
   await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('heading', { name: "What's your kitchen like?" }).waitFor();
+  await page.getByRole('checkbox', { name: 'Air fryer' }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('button', { name: 'Finish setup' }).click();
   await page.getByText('Your kitchen is ready').waitFor();
   await page.getByRole('link', { name: 'Kitchen' }).first().waitFor();

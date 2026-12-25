@@ -3,8 +3,9 @@ import { z } from 'npm:zod@4.6.7';
 import { askForData } from '../_shared/ai.ts';
 import { createAdminClient, requireUser } from '../_shared/auth.ts';
 import { cleanHelp } from '../_shared/clean-help.ts';
-import { describeFood, loadHousehold, usableFood } from '../_shared/household.ts';
+import { describeFood, describeHome, loadHousehold, usableFood } from '../_shared/household.ts';
 import { HttpError, json, servePost } from '../_shared/http.ts';
+import { KITCHEN_RULES } from '../_shared/recipe-answer.ts';
 
 const inputSchema = z.strictObject({
   today: z.iso.date(),
@@ -49,6 +50,10 @@ prefer what is in their kitchen. Otherwise an empty list.
   different, "not_recommended" when it is likely to disappoint in this recipe. Say so honestly.
 - Never suggest something that goes against allergies, diets or leave_out. If nothing works, say that in
   answer, and leave swaps empty.
+
+Their kitchen:
+${KITCHEN_RULES}
+- When the recipe needs an appliance they don't have, say how to do that step with what they have.
 
 Safety:
 - For meat, fish, eggs and leftovers give the safe temperature: poultry and leftovers 165°F (74°C), ground
@@ -118,6 +123,8 @@ servePost('cooking-help', async (request) => {
           allergies,
           diets,
           leave_out: dislikes,
+          equipment: household.preferences.kitchen_equipment,
+          ...describeHome(household),
           experience: household.experience,
           earlier,
           question,

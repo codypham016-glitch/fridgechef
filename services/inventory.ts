@@ -16,7 +16,15 @@ export type WasteReason = Public['Enums']['waste_reason'];
 /** The columns a person edits. */
 export type IngredientFields = Pick<
   IngredientInsert,
-  'name' | 'brand' | 'barcode' | 'storage_location' | 'category' | 'quantity' | 'unit' | 'notes'
+  | 'name'
+  | 'brand'
+  | 'barcode'
+  | 'storage_location'
+  | 'spot'
+  | 'category'
+  | 'quantity'
+  | 'unit'
+  | 'notes'
 > &
   Pick<IngredientInsert, 'purchase_date' | 'expiration_date' | 'expiration_date_type'>;
 

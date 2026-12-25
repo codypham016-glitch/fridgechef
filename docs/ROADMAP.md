@@ -117,6 +117,14 @@ Idea for later, not decided: a weekly mystery ingredient.
 
 Next: spring, summer and fall, then Soup Stack and Snack Match. The tour doesn't show the game yet.
 
+## 11. My kitchen: done
+
+- Appliances, food you always have, your own names for places, and a note in your own words
+- Asked during setup, and open to change from Kitchen and Profile
+- Used in recipes, the week, what to buy and every AI request
+
+Still to do: choosing a named place while putting shopping away or adding several.
+
 ## Known gaps
 
 - Reminders and background timers have only been tested against a stand-in for the phone. On Android 14 and
