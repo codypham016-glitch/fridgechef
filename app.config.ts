@@ -30,7 +30,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   version: '1.0.0',
   description: 'Everything in your kitchen, working together.',
   orientation: 'default',
-  userInterfaceStyle: 'automatic',
+  userInterfaceStyle: 'light',
   icon: './assets/images/icon.png',
   backgroundColor: '#FFF8E6',
   ios: {

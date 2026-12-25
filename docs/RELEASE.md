@@ -21,7 +21,7 @@ someone looked at it in a browser. Nothing has run on a real phone yet.
 | Offline: read, cook, cross off, catch up                   | Browser                                            | Phones                                           |
 | Slow or broken server, app restart                         | Browser                                            | Phones                                           |
 | Unfinished input kept                                      | Browser                                            | Phones                                           |
-| Dark mode, small and large screens                         | Contrast tests, by hand                            | Large text and screen readers on phones          |
+| Small and large screens                                    | Contrast tests, by hand                            | Large text and screen readers on phones          |
 | Nutrition, food goals, weekly insights                     | Unit, database and browser tests                   | Real recipes: how many ingredients have no value |
 | Permission before AI, reporting an AI answer               | Browser and server                                 |                                                  |
 | Landing page, privacy, terms, support, account deletion    | Browser                                            | Read by a lawyer                                 |

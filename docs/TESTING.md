@@ -41,7 +41,7 @@ npx supabase functions serve &
 npm run test:e2e
 ```
 
-`node e2e/shots.mjs <folder> [width] [height] [scale] [light|dark]` saves pictures of the main screens
+`node e2e/shots.mjs <folder> [width] [height] [scale]` saves pictures of the main screens
 with sample data.
 
 ## By hand, on phones
@@ -55,6 +55,6 @@ both and go through this list:
 - [ ] Turn on reminders, and get one the next morning
 - [ ] Start a cooking timer, lock the phone, and hear it ring
 - [ ] Turn on airplane mode, close the app, open it again, and cross off the shopping list
-- [ ] Largest text size, dark mode, and VoiceOver or TalkBack on Home, Kitchen and Shopping
+- [ ] Largest text size, and VoiceOver or TalkBack on Home, Kitchen and Shopping
 - [ ] Android's back gesture from every kind of screen
 - [ ] Delete the account

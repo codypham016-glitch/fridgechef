@@ -14,7 +14,7 @@ import Animated, {
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 
 import type { OutfitId } from '@/constants/game-art';
-import { chefColors, colors, isDark, radius, spacing } from '@/constants/theme';
+import { chefColors, colors, radius, spacing } from '@/constants/theme';
 
 import { Hat, Scarf } from './chef-outfit';
 import { Appear } from './motion';
@@ -38,13 +38,10 @@ export function Chef(props: {
   size: number;
   mood?: ChefMood;
   outfit?: OutfitId;
-  /** Stands in a drawing that stays light in the dark, such as the kitchen of the games. */
-  onLight?: boolean;
   /** One of many in a list: it doesn't move, and presses go to what it stands in. */
   still?: boolean;
 }) {
   const { size, mood = 'happy', outfit = 'chef' } = props;
-  const limb = props.onLight ? INK : LIMB;
   const reduced = useReducedMotion();
   const still = props.still || reduced;
   const height = useSharedValue(0);
@@ -80,16 +77,16 @@ export function Chef(props: {
       <Animated.View style={[StyleSheet.absoluteFill, jumping]}>
         <Animated.View style={[StyleSheet.absoluteFill, styles.feet, loop.whole]}>
           <Layer>
-            <Path d="M76 212v18M124 212v18" strokeWidth={12} stroke={limb} />
+            <Path d="M76 212v18M124 212v18" strokeWidth={12} stroke={INK} />
           </Layer>
           <Layer motion={loop.left} origin="25% 58%">
-            <Path d={arms[mood].left} strokeWidth={10} stroke={limb} />
+            <Path d={arms[mood].left} strokeWidth={10} stroke={INK} />
           </Layer>
           <Layer motion={loop.right} origin="75% 57%">
-            <Path d={arms[mood].right} strokeWidth={10} stroke={limb} />
+            <Path d={arms[mood].right} strokeWidth={10} stroke={INK} />
             {(mood === 'happy' || mood === 'cheering') && (
               <>
-                <Path d="M178 98l4-44" strokeWidth={7} stroke={limb} />
+                <Path d="M178 98l4-44" strokeWidth={7} stroke={INK} />
                 <Path d="M170 20h26l-3 36h-20z" fill={chefColors.scarf} />
               </>
             )}
@@ -126,8 +123,6 @@ export function ChefBody({ mood, outfit }: { mood: ChefMood; outfit: OutfitId })
 }
 
 const INK = chefColors.ink;
-/** Arms and legs stand on the page itself, where ink disappears in the dark. */
-const LIMB = isDark ? chefColors.door : INK;
 
 const arms: Record<ChefMood, { left: string; right: string }> = {
   happy: { left: 'M50 140c-20 4-30 18-32 34', right: 'M150 136c18-4 28-20 28-38' },

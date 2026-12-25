@@ -1,10 +1,10 @@
 // Pictures of the main screens with sample data.
-// Usage: node e2e/shots.mjs <folder> [width] [height] [scale] [light|dark]
+// Usage: node e2e/shots.mjs <folder> [width] [height] [scale]
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { createPerson, fillKitchen, PASSWORD } from './support.mjs';
 
-const [folder, width = 390, height = 844, scale = 2, scheme = 'light'] = process.argv.slice(2);
+const [folder, width = 390, height = 844, scale = 2] = process.argv.slice(2);
 const base = process.env.APP_URL ?? 'http://localhost:8081';
 mkdirSync(folder, { recursive: true });
 
@@ -17,7 +17,6 @@ const browser = await chromium.launch();
 const context = await browser.newContext({
   viewport: { width: Number(width), height: Number(height) },
   deviceScaleFactor: Number(scale),
-  colorScheme: scheme,
   hasTouch: Number(width) < 1100,
 });
 const page = await context.newPage();

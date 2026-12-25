@@ -1,4 +1,4 @@
-import { darkColors, darkFoodColors, lightColors, lightFoodColors } from '@/constants/theme';
+import { colors, foodColors } from '@/constants/theme';
 import { breakpointFor } from '@/hooks/use-breakpoint';
 
 function luminance(hex: string) {
@@ -14,14 +14,9 @@ function contrast(a: string, b: string) {
   return (light + 0.05) / (dark + 0.05);
 }
 
-type Color = keyof typeof lightColors;
+type Color = keyof typeof colors;
 
-const schemes = [
-  ['light', lightColors, lightFoodColors],
-  ['dark', darkColors, darkFoodColors],
-] as const;
-
-describe.each(schemes)('%s colors', (_scheme, colors, foodColors) => {
+describe('colors', () => {
   it.each<[Color, Color]>([
     ['ink', 'paper'],
     ['ink', 'raised'],

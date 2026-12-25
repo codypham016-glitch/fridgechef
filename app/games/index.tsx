@@ -60,7 +60,7 @@ export default function GamesScreen() {
                   />
                 </View>
                 <View style={[styles.chef, { bottom: 18 * scale }]}>
-                  <Chef size={138 * scale} outfit={outfit} onLight />
+                  <Chef size={138 * scale} outfit={outfit} />
                 </View>
               </>
             )}

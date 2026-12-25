@@ -60,7 +60,6 @@ const styles = StyleSheet.create({
   },
   active: { opacity: 0.9 },
   text: { flex: 1, minWidth: 0 },
-  /** The card is light in both schemes, so its text stays dark. */
   ink: { color: chefColors.ink },
   pieces: { flexDirection: 'row', alignItems: 'flex-end' },
   left: { transform: [{ rotate: '-14deg' }, { translateY: -10 }] },
