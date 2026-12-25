@@ -55,6 +55,7 @@ both and go through this list:
 - [ ] Turn on reminders, and get one the next morning
 - [ ] Start a cooking timer, lock the phone, and hear it ring
 - [ ] Turn on airplane mode, close the app, open it again, and cross off the shopping list
+- [ ] In Where to buy, open a store's weekly ad and its map
 - [ ] Largest text size, and VoiceOver or TalkBack on Home, Kitchen and Shopping
 - [ ] Android's back gesture from every kind of screen
 - [ ] Delete the account

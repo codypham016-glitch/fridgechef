@@ -8,6 +8,7 @@ const GRAMS: Readonly<Record<string, number>> = {
   oz: 28.35,
   ounce: 28.35,
   lb: 453.6,
+  lbs: 453.6,
   pound: 453.6,
 };
 
@@ -23,6 +24,12 @@ const MILLILITERS: Readonly<Record<string, number>> = {
   tablespoon: 15,
   'fl oz': 29.6,
   cup: 240,
+  pt: 473,
+  pint: 473,
+  qt: 946,
+  quart: 946,
+  gal: 3785,
+  gallon: 3785,
 };
 
 /** An amount in a unit that others of its kind can be compared with: grams, milliliters or cans. */

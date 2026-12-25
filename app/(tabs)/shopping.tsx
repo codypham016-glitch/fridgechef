@@ -14,6 +14,7 @@ import { AddTiles } from '@/components/shopping/add-tiles';
 import { AddLine } from '@/components/shopping/add-line';
 import { ItemRow } from '@/components/shopping/item-row';
 import { spacing } from '@/constants/theme';
+import { planStores } from '@/features/shopping/prices';
 import { useAccount } from '@/features/auth/use-account';
 import { staplesToBuy } from '@/features/inventory/starters';
 import type { Entry } from '@/features/shopping/entry';
@@ -28,6 +29,7 @@ import {
 import {
   useAddItem,
   useCrossOff,
+  usePriceNotes,
   usePurchases,
   useSetItemsCleared,
   useShoppingList,
@@ -137,6 +139,7 @@ export default function ShoppingScreen() {
                   </ListCard>
                 </Section>
               ))}
+              <WhereToBuy list={list} />
               <Total list={list} />
               <CrossedOff items={list.filter((item) => item.is_purchased)} onError={setError} />
             </>
@@ -172,7 +175,30 @@ export default function ShoppingScreen() {
   );
 }
 
-/** Only what people estimated themselves. The app has no source of real prices. */
+/** Opens the stores around, and the prices people wrote down. */
+function WhereToBuy({ list }: { list: readonly ShoppingItem[] }) {
+  const { stores } = planStores(list, usePriceNotes().data ?? []);
+  const priced = stores.reduce((sum, { items }) => sum + items.length, 0);
+  return (
+    <View style={styles.total}>
+      <ListCard label="Where to buy">
+        <ListRow
+          title="Where to buy"
+          href="/shopping/prices"
+          detail={
+            <AppText variant="fine">
+              {priced > 0
+                ? `You know the cheapest store for ${priced} of ${pluralize(list.length, 'thing')}.`
+                : 'Stores near you, their weekly ads and your own prices.'}
+            </AppText>
+          }
+        />
+      </ListCard>
+    </View>
+  );
+}
+
+/** Only what people estimated themselves. */
 function Total({ list }: { list: readonly ShoppingItem[] }) {
   const budget = useAccount().profile.weekly_budget;
   const cost = estimateCost(list, budget);
@@ -230,6 +256,7 @@ function CrossedOff(props: {
   return (
     <View style={styles.crossedOff}>
       <Button variant="secondary" label={`Put away ${count}`} href="/shopping/put-away" />
+      <Button variant="text" label="Write down prices" href="/shopping/prices" />
       <Button
         variant="text"
         label="Clear crossed off"

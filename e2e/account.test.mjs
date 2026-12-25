@@ -135,7 +135,13 @@ test('an account is deleted from the website, with everything in it', async () =
       .eq(column, person.id);
     assert.equal(count, 0, table);
   }
-  for (const table of ['ingredients', 'recipes', 'planned_meals', 'shopping_items']) {
+  for (const table of [
+    'ingredients',
+    'recipes',
+    'planned_meals',
+    'shopping_items',
+    'price_notes',
+  ]) {
     const { count } = await admin
       .from(table)
       .select('*', { count: 'exact', head: true })

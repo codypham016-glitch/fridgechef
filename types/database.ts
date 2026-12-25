@@ -508,6 +508,43 @@ export type Database = {
           },
         ];
       };
+      price_notes: {
+        Row: {
+          created_at: string;
+          id: string;
+          item_name: string;
+          noted_on: string;
+          price: number;
+          quantity: number | null;
+          store: string;
+          unit: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          item_name: string;
+          noted_on: string;
+          price: number;
+          quantity?: number | null;
+          store: string;
+          unit?: string | null;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          item_name?: string;
+          noted_on?: string;
+          price?: number;
+          quantity?: number | null;
+          store?: string;
+          unit?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           avatar_url: string | null;

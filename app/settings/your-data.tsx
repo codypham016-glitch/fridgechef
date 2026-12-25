@@ -12,7 +12,7 @@ const parts: { title: string; lines: string[] }[] = [
   {
     title: 'What we keep',
     lines: [
-      'Your name, email, preferences, allergies, food goals, what you tell us about your kitchen, and the food, recipes, meals and lists you save.',
+      'Your name, email, preferences, allergies, food goals, what you tell us about your kitchen, and the food, recipes, meals, lists and store prices you save.',
       'If you sign in with Google, it tells us your name, email and the address of your profile picture. It learns that you use FridgeChef, but not what you save here.',
       'If you play the games, your best score of each week, the gifts you got and a made-up chef name.',
       'When something in the app breaks, a technical description of it, for about 90 days.',
@@ -30,6 +30,12 @@ const parts: { title: string; lines: string[] }[] = [
     title: 'When you scan a barcode',
     lines: [
       'The number goes to Open Food Facts, a public product database. Nothing about you does.',
+    ],
+  },
+  {
+    title: 'When you look for stores',
+    lines: [
+      'The ZIP code you type goes to the public store list of the US Department of Agriculture. It stays on this device, not in your account, and the app never asks where you are.',
     ],
   },
   {

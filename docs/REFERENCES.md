@@ -81,7 +81,8 @@ screen readers. Show which fresh food goes into more than one meal. Done, apart 
 
 **Shopping.** The add line stays at the top and suggests as you type. Items sort themselves by aisle.
 One tap crosses an item off, and it stays visible, struck through, until cleared. Bought food can go
-into the kitchen. Costs are always called estimates. Done.
+into the kitchen. Costs are always called estimates. "Where to buy" groups the list by the store that was
+cheapest, from people's own prices, and shows nearby stores with their weekly ads. Done.
 
 **Profile.** Plain settings, nothing more.
 
