@@ -21,6 +21,7 @@ import { useCooking } from '@/features/cooking/cooking-provider';
 import { ingredientsByStep, usedFood, type StepIngredient } from '@/features/cooking/food';
 import { goToStep, type CookingSession } from '@/features/cooking/session';
 import { formatMinutes, totalMinutes } from '@/features/recipes/browse';
+import { useAccount } from '@/features/auth/use-account';
 import { matchRecipe } from '@/features/recipes/match';
 import { useRecipe } from '@/features/recipes/queries';
 import { formatAmount } from '@/features/recipes/units';
@@ -125,9 +126,10 @@ function Cooking({ session }: { session: CookingSession }) {
   const [listing, setListing] = useState(false);
   // Without a connection the steps still work. Only the comparison with the kitchen waits.
   const stock = useStock().data ?? [];
+  const { always_home } = useAccount().preferences;
 
   const { recipe, step, servings } = session;
-  const { ingredients } = matchRecipe(recipe, stock, today, servings);
+  const { ingredients } = matchRecipe(recipe, stock, today, servings, always_home);
   const count = recipe.steps.length;
   const done = step >= count;
   const go = (to: number) => {

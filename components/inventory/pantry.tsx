@@ -7,7 +7,7 @@ import { ChoiceChips } from '@/components/common/choice-chips';
 import { Disclosure } from '@/components/common/disclosure';
 import { EmptyState, ErrorState } from '@/components/common/feedback';
 import { Grid, GRID_GAP, useGridColumns } from '@/components/common/grid';
-import { LoadingRows, Section } from '@/components/common/list';
+import { ListCard, ListRow, LoadingRows, Section } from '@/components/common/list';
 import {
   ingredientCategories,
   ingredientCategoryOptions,
@@ -17,6 +17,8 @@ import {
 import { spacing } from '@/constants/theme';
 import { usableFoods } from '@/features/inventory/freshness';
 import { useIngredients } from '@/features/inventory/queries';
+import { groupBySpot, isDescribed, spotsIn } from '@/features/kitchen/setup';
+import { useAccount } from '@/features/auth/use-account';
 import type { IngredientCategory, IngredientSort, StorageLocation } from '@/services/inventory';
 import type { DateKey } from '@/utils/dates';
 import { requestErrorMessage } from '@/utils/errors';
@@ -61,6 +63,13 @@ export function Pantry(props: {
   });
   const ingredients = query.data?.pages.flat() ?? [];
   const columns = useGridColumns();
+  const { preferences } = useAccount();
+  const groups = locations.flatMap((location) =>
+    groupBySpot(
+      ingredients.filter((item) => item.storage_location === location),
+      spotsIn(location, preferences),
+    ).map((group) => ({ ...group, location })),
+  );
   const isFiltered = category !== 'all' || props.search !== '';
 
   return (
@@ -114,13 +123,14 @@ export function Pantry(props: {
         </EmptyState>
       ) : (
         <View style={styles.places}>
-          {locations.map((location) => {
-            const items = ingredients.filter((item) => item.storage_location === location);
-            if (items.length === 0) return null;
-            const { label } = storageLocations[location];
+          {groups.map(({ location, spot, items }) => {
+            const label = spot ?? storageLocations[location].label;
             const span = spanOf(items.length, columns);
             return (
-              <View key={location} style={[styles.place, { width: widthOf(span, columns) }]}>
+              <View
+                key={`${location} ${spot ?? ''}`}
+                style={[styles.place, { width: widthOf(span, columns) }]}
+              >
                 <Section title={label} space="sm">
                   <Grid label={label} columns={span}>
                     {items.map((item) => (
@@ -131,6 +141,21 @@ export function Pantry(props: {
               </View>
             );
           })}
+        </View>
+      )}
+      {!isFiltered && !isDescribed(preferences) && query.isSuccess && (
+        <View style={styles.setup}>
+          <ListCard label="My kitchen">
+            <ListRow
+              title="Make this your kitchen"
+              detail={
+                <AppText variant="fine">
+                  Your appliances, what you always have, and your own places
+                </AppText>
+              }
+              href="/settings/kitchen"
+            />
+          </ListCard>
         </View>
       )}
       {!isFiltered && <MakeItLast foods={usableFoods(ingredients, today)} limit={6} />}
@@ -156,6 +181,7 @@ export function Pantry(props: {
 const styles = StyleSheet.create({
   places: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -GRID_GAP / 2 },
   place: { paddingHorizontal: GRID_GAP / 2 },
+  setup: { marginTop: spacing.xl },
   loading: { marginTop: spacing.lg },
   more: { marginTop: spacing.xl, alignSelf: 'center' },
 });

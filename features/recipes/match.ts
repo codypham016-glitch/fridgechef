@@ -57,7 +57,7 @@ export type Status =
   /** At home, but past its date. Whether it is still good is for the person to decide. */
   | 'past'
   | 'missing'
-  /** Salt, pepper or water. */
+  /** Salt, pepper, water, or something this person never runs out of. */
   | 'staple';
 
 export type MatchedIngredient = RecipeIngredient & {
@@ -84,16 +84,23 @@ export type RecipeMatch = {
 
 const isHere = (status: Status) => status === 'have' || status === 'check';
 
+/** What someone never runs out of, by the names a recipe may use for it. */
+export const alwaysKeys = (alwaysHome: readonly string[]): ReadonlySet<string> =>
+  new Set(alwaysHome.flatMap(matchKeys));
+
 /** Compares a recipe with the kitchen. Says "have" only when nothing suggests otherwise. */
 export function matchRecipe(
   recipe: Pick<Recipe, 'servings' | 'ingredients'>,
   stock: readonly StockItem[],
   today: DateKey,
   servings = recipe.servings,
+  /** Food that is there even when the kitchen's list doesn't have it, or not enough of it. */
+  alwaysHome: readonly string[] = [],
 ): RecipeMatch {
   const here = stock
     .filter((item) => item.consumed_at === null)
     .map((item) => ({ ...item, keys: matchKeys(item.name) }));
+  const always = alwaysKeys(alwaysHome);
   const ingredients = recipe.ingredients.map((ingredient): MatchedIngredient => {
     const needed =
       ingredient.quantity === null ? null : (ingredient.quantity * servings) / recipe.servings;
@@ -103,7 +110,10 @@ export function matchRecipe(
 
     const owned = here.filter((item) => item.keys.includes(key));
     const usable = owned.filter((item) => !item.expiration_date || item.expiration_date >= today);
-    if (usable.length === 0) return { ...base, status: owned.length > 0 ? 'past' : 'missing' };
+    if (usable.length === 0) {
+      if (owned.length > 0) return { ...base, status: 'past' };
+      return { ...base, status: always.has(key) ? 'staple' : 'missing' };
+    }
 
     const days = usable.flatMap((item) =>
       item.expiration_date ? [daysBetween(today, item.expiration_date)] : [],
@@ -125,6 +135,7 @@ export function matchRecipe(
     if (amounts.some((amount) => amount?.kind !== want.kind)) {
       return { ...base, daysLeft, status: 'check' };
     }
+    if (always.has(key)) return { ...base, daysLeft, status: 'staple' };
     return { ...base, daysLeft, atHome: fromBase(total, ingredient.unit), status: 'short' };
   });
 

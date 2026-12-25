@@ -303,3 +303,41 @@ test('food goals explain a recipe, and replacing a meal changes the week', async
   await page.getByText('Fuel for active days: 1 of 1 meal clearly fits').waitFor();
   assert.deepEqual(faults, []);
 });
+
+test('someone describes their own kitchen, and food and recipes follow it', async () => {
+  const person = await createPerson();
+  const { recipeIds } = await fillKitchen(person.id);
+  await admin
+    .from('recipes')
+    .update({ equipment: ['Blender'] })
+    .eq('id', recipeIds[0]);
+  const { page, faults } = await signedIn(person);
+  await page.goto(`${APP}/kitchen`);
+  await page.getByRole('link', { name: /Make this your kitchen/ }).click();
+  await page.getByRole('checkbox', { name: 'Stovetop' }).click();
+  await page.getByRole('checkbox', { name: 'Honey' }).click();
+  await page.getByLabel('In the freezer').fill('Garage freezer');
+  await page.getByLabel('What should FridgeChef know?').fill('My son is allergic to nuts.');
+  await page.getByText('Add allergies in Preferences too.').waitFor();
+  await page.getByLabel('What should FridgeChef know?').fill('Our oven runs hot.');
+  await page.getByRole('button', { name: 'Save my kitchen' }).click();
+  await page.getByText('Your kitchen is saved').waitFor();
+  const [saved] = await rows('user_preferences', person.id);
+  assert.deepEqual(
+    [saved.kitchen_equipment, saved.always_home, saved.freezer_spots, saved.kitchen_notes],
+    [['Stovetop'], ['Honey'], ['Garage freezer'], 'Our oven runs hot.'],
+  );
+
+  const peas = (await rows('ingredients', person.id)).find(({ name }) => name === 'Peas');
+  await page.goto(`${APP}/ingredients/${peas.id}`);
+  await page.getByRole('button', { name: 'Edit' }).click();
+  await page.getByRole('radio', { name: 'Garage freezer' }).click();
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await page.goto(`${APP}/kitchen`);
+  await page.getByRole('region', { name: 'Garage freezer' }).getByText('Peas').waitFor();
+
+  await page.goto(`${APP}/recipes/${recipeIds[0]}`);
+  await page.getByText('Not in your kitchen: blender.').waitFor();
+  await page.getByText('You always have this').waitFor();
+  assert.deepEqual(faults, []);
+});

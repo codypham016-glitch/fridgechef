@@ -10,6 +10,7 @@ import { LoadingRows } from '@/components/common/list';
 import { WeekInsights } from '@/components/nutrition/week-insights';
 import { BuyMissing } from '@/components/recipes/buy-missing';
 import { colors, radius, spacing } from '@/constants/theme';
+import { useAccount } from '@/features/auth/use-account';
 import { usePlan } from '@/features/planner/queries';
 import {
   describeShared,
@@ -37,9 +38,10 @@ export function WeekPlan(props: {
   const { start, today, onStartChange } = props;
   const plan = usePlan(start);
   const stock = useStock();
+  const { always_home } = useAccount().preferences;
   const desktop = useBreakpoint() === 'desktop';
   const failed = [plan, stock].filter((query) => query.isError && !query.data);
-  const week = plan.data && stock.data && matchWeek(plan.data, stock.data, today);
+  const week = plan.data && stock.data && matchWeek(plan.data, stock.data, today, always_home);
 
   return (
     <View style={styles.page}>

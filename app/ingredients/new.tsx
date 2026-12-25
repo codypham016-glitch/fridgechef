@@ -23,8 +23,8 @@ export default function NewIngredientScreen() {
   const toast = useToast();
   const close = useClose('/kitchen');
 
-  function handleSaved({ name, location }: IngredientValues) {
-    toast(`${name} added to your ${storageLocations[location].label.toLowerCase()}`);
+  function handleSaved({ name, location, spot }: IngredientValues) {
+    toast(`${name} added to your ${spot || storageLocations[location].label.toLowerCase()}`);
     close();
   }
 

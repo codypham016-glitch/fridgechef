@@ -48,6 +48,20 @@ export default function ProfileScreen() {
     ['Weekly budget', profile.weekly_budget?.toString()],
   ] as const;
 
+  const kitchen = [
+    ['Appliances', preferences.kitchen_equipment.join(', ')],
+    ['Always at home', preferences.always_home.join(', ')],
+    [
+      'Your own places',
+      [
+        ...preferences.refrigerator_spots,
+        ...preferences.freezer_spots,
+        ...preferences.pantry_spots,
+      ].join(', '),
+    ],
+    ['In your own words', preferences.kitchen_notes],
+  ] as const;
+
   return (
     <TabScreen title={profile.full_name || 'Profile'}>
       <Section
@@ -59,15 +73,18 @@ export default function ProfileScreen() {
       >
         <ListCard label="Your preferences">
           {rows.map(([label, value]) => (
-            <ListRow
-              key={label}
-              title={label}
-              end={
-                <AppText color="inkSoft" style={styles.value}>
-                  {value || 'Not set'}
-                </AppText>
-              }
-            />
+            <Fact key={label} label={label} value={value} />
+          ))}
+        </ListCard>
+      </Section>
+
+      <Section
+        title="My kitchen"
+        aside={<Button variant="text" label="Edit" subject="my kitchen" href="/settings/kitchen" />}
+      >
+        <ListCard label="My kitchen">
+          {kitchen.map(([label, value]) => (
+            <Fact key={label} label={label} value={value} />
           ))}
         </ListCard>
       </Section>
@@ -124,6 +141,19 @@ export default function ProfileScreen() {
         BY 4.0.
       </AppText>
     </TabScreen>
+  );
+}
+
+function Fact({ label, value }: { label: string; value: string | number | null | undefined }) {
+  return (
+    <ListRow
+      title={label}
+      end={
+        <AppText color="inkSoft" style={styles.value}>
+          {value || 'Not set'}
+        </AppText>
+      }
+    />
   );
 }
 

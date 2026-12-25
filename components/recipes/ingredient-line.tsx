@@ -9,18 +9,24 @@ import { ListRow } from '@/components/common/list';
 import { FoodPicture } from '@/components/inventory/food-picture';
 import { colors, spacing } from '@/constants/theme';
 import { describeDate } from '@/features/inventory/freshness';
-import { categoryOf, type MatchedIngredient, type Status } from '@/features/recipes/match';
+import {
+  categoryOf,
+  matchKey,
+  STAPLES,
+  type MatchedIngredient,
+  type Status,
+} from '@/features/recipes/match';
 import { formatAmount } from '@/features/recipes/units';
 import type { StockItem } from '@/services/shopping';
 import { addDays, type DateKey } from '@/utils/dates';
 
-const icons: Record<Status, LucideIcon | null> = {
+const icons: Record<Status, LucideIcon> = {
   have: Check,
   check: CircleHelp,
   past: CircleHelp,
   short: ShoppingBasket,
   missing: ShoppingBasket,
-  staple: null,
+  staple: Check,
 };
 
 function describeStatus(item: MatchedIngredient, today: DateKey): string | null {
@@ -38,7 +44,8 @@ function describeStatus(item: MatchedIngredient, today: DateKey): string | null 
     case 'missing':
       return item.is_essential ? 'You need this' : 'You don’t have this';
     case 'staple':
-      return null;
+      // Nobody needs to hear that they have water.
+      return STAPLES.has(matchKey(item.ingredient_name)) ? null : 'You always have this';
   }
 }
 
@@ -51,6 +58,7 @@ export function IngredientLine(props: {
   const { item } = props;
   const status = describeStatus(item, props.today);
   const Icon = icons[item.status];
+  const here = item.status === 'have' || item.status === 'staple';
   const amount = formatAmount(item.needed, item.unit) ?? 'to taste';
   return (
     <ListRow
@@ -64,19 +72,15 @@ export function IngredientLine(props: {
       }
       detail={
         <>
-          {status && Icon && (
+          {status && (
             <View style={styles.status}>
               <Icon
                 size={15}
                 strokeWidth={2.4}
-                color={item.status === 'have' ? colors.leaf : colors.inkSoft}
+                color={here ? colors.leaf : colors.inkSoft}
                 aria-hidden
               />
-              <AppText
-                variant="label"
-                color={item.status === 'have' ? 'leaf' : 'inkSoft'}
-                style={styles.fill}
-              >
+              <AppText variant="label" color={here ? 'leaf' : 'inkSoft'} style={styles.fill}>
                 {status}
               </AppText>
             </View>

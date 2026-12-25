@@ -304,7 +304,7 @@ describe('answers from the AI', () => {
 describe('asking for recipes', () => {
   const account = {
     profile: { household_size: 3, cooking_experience: 'beginner' },
-    preferences: { preferred_cooking_minutes: 30 },
+    preferences: { preferred_cooking_minutes: 30, kitchen_equipment: ['Oven'] },
   } as Account;
 
   test('starts from the preferences', () => {
@@ -318,6 +318,7 @@ describe('asking for recipes', () => {
       meal: null,
       max_minutes: 30,
       leftovers: false,
+      equipment: ['Oven'],
     });
   });
 

@@ -19,10 +19,10 @@ import { FoodChooser } from '@/components/recipes/food-chooser';
 import { spacing } from '@/constants/theme';
 import { useAccount } from '@/features/auth/use-account';
 import { usableFoods } from '@/features/inventory/freshness';
+import { applianceOptions } from '@/features/kitchen/setup';
 import { mealOptions } from '@/features/recipes/browse';
 import { useSuggestRecipes } from '@/features/recipes/queries';
 import {
-  equipmentOptions,
   minuteOptions,
   recipeErrorMessage,
   shoppingOptions,
@@ -178,7 +178,7 @@ function WishForm(props: { foods: readonly StockItem[]; today: DateKey; onCancel
         <ChoiceChips
           multiple
           label="Only cook with"
-          options={equipmentOptions.map((label) => ({ value: label as string, label }))}
+          options={applianceOptions}
           value={values.equipment}
           onChange={(value) => set('equipment', value)}
         />

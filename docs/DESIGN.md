@@ -18,6 +18,10 @@ your food, and the food itself has faces.
   something that didn't work. `sleepy`: nothing to do yet.
 - It says one short, useful thing, always in words. The drawing is decorative for screen readers.
 - It guides the tour, looking over the top of each screen, and its mood follows what happens there.
+- Cute comes from its shape: a soft body with a heavy, round bottom, stubby arms and feet, big eyes set low
+  and far apart, round cheeks and a small mouth. It is our own character. Never borrow the ears, tail, marks,
+  colors or poses of a known one.
+- It never stops. It sways, breathes, looks around and gestures, each at its own pace. A rest is a small move.
 - It belongs in greetings, empty screens and finished meals. Not in lists, forms or error messages about
   someone's account.
 - It never jokes about food that is past its date, and never says food is safe.
@@ -115,6 +119,12 @@ has, and leave it out when there is nothing true to say.
 - Your own photo comes first on an ingredient's page.
 - Lucide for every other icon. No emoji.
 
+## My kitchen
+
+- Nothing is required, and an empty part is "Not set", never a fault.
+- People's own names for places are section titles in Kitchen, exactly as they wrote them.
+- A recipe that needs a missing appliance says it plainly and offers another way. It isn't hidden or red.
+
 ## Dates
 
 A badge in words: "today", "3 days left", "past date". Orange gets stronger as the date nears, and clay
@@ -129,7 +139,7 @@ Food and the chef feel alive, and controls answer the finger. The pieces are in
 - `Appear`: things come in once, a row one after the other. With `leaves`, a removed thing shrinks away and
   the rest closes the gap. `useSpringTo`: a change of state springs over instead of jumping.
 - `Fidget`: a short move every few seconds. `shiver` is for food to use very soon, `hop` for food on show.
-  Nothing else moves by itself except the chef, who blinks, breathes and gestures, and `Pulse` while loading.
+  Nothing else moves by itself except the chef, who is never still, and `Pulse` while loading.
 - `squish` on `Touchable`: what stands by itself gives under the finger. Rows in a list only change color.
 - Celebrate rarely. Food flies up when a meal is finished, and nowhere else.
 - Quick: under half a second, and nobody ever waits for it. Movement never says something the words don't.
