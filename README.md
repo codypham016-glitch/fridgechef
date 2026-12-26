@@ -152,6 +152,8 @@ are free. Until then the page shows only the stores and links to their weekly ad
 "Shop on Instacart" on the shopping list opens the list on Instacart, where people pick a store nearby and see its
 prices (`instacart-list`). The button stays hidden until a key is there.
 
+On December 26, 2026, Instacart took [no new developer applications](https://company.instacart.com/business/developers).
+
 1. Create a developer account at [Instacart](https://docs.instacart.com/developer_platform_api) and make a
    development key in its dashboard.
 2. Save the key and the email of the one account that tests it, then deploy:
