@@ -1,3 +1,4 @@
+import { brand } from '@/constants/brand';
 import { Platform } from 'react-native';
 import { z } from 'zod';
 
@@ -56,7 +57,7 @@ async function ask<T extends z.ZodType>(
     const response = await fetch(`${API}?${new URLSearchParams({ ...query, f: 'json' })}`, {
       signal: controller.signal,
       // Browsers send their own.
-      headers: Platform.OS === 'web' ? undefined : { 'User-Agent': 'FridgeChef/1.0' },
+      headers: Platform.OS === 'web' ? undefined : { 'User-Agent': `${brand.name}/1.0` },
     });
     if (!response.ok) throw new Error(`Store lookup failed with ${response.status}`);
     // A refused query also answers 200, without `features`.

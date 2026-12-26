@@ -35,6 +35,8 @@ type TextFieldProps = Omit<TextInputProps, 'style' | 'secureTextEntry'> & {
   icon?: LucideIcon;
   /** On the dark camera screen. */
   onDark?: boolean;
+  /** For long text: room for a whole recipe instead of a few lines. */
+  tall?: boolean;
 };
 
 export function TextField({
@@ -45,6 +47,7 @@ export function TextField({
   password = false,
   icon: Icon,
   onDark,
+  tall,
   ...input
 }: TextFieldProps) {
   const [visible, setVisible] = useState(false);
@@ -61,6 +64,7 @@ export function TextField({
             inputStyle,
             onDark && styles.onDark,
             input.multiline && styles.multiline,
+            tall && styles.tall,
             password && styles.withToggle,
             Icon && styles.withIcon,
             error && styles.invalid,
@@ -87,6 +91,7 @@ export function TextField({
 
 const styles = StyleSheet.create({
   multiline: { minHeight: 104, paddingVertical: spacing.md, textAlignVertical: 'top' },
+  tall: { minHeight: 220 },
   onDark: { borderColor: colors.white },
   invalid: { borderColor: colors.rust },
   withIcon: { paddingLeft: 44 },

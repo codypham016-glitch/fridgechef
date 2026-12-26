@@ -1,3 +1,4 @@
+import { brand } from '@/constants/brand';
 import { View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
@@ -89,9 +90,7 @@ export function RestrictionFields({ values, set }: FieldsProps) {
         onChange={(value) => set('diets', value)}
       />
       <AppText variant="fine">
-        {
-          "FridgeChef can't guarantee that a recipe or product is free of an allergen. Always check labels and ask about cross-contact."
-        }
+        {`${brand.name} can't guarantee that a recipe or product is free of an allergen. Always check labels and ask about cross-contact.`}
       </AppText>
     </>
   );

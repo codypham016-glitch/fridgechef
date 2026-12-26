@@ -10,7 +10,7 @@ import {
 } from '@/supabase/functions/_shared/food-rules';
 import type { DateKey } from '@/utils/dates';
 
-import { availabilityOf, matchRecipe, type RecipeMatch } from './match';
+import { availabilityOf, matchKey, matchKeys, matchRecipe, type RecipeMatch } from './match';
 
 export const mealOptions: readonly { value: RecipeMeal; label: string }[] = [
   { value: 'breakfast', label: 'Breakfast' },
@@ -133,20 +133,52 @@ export function filterCards(cards: readonly RecipeCard[], view: View, filters: F
   });
 }
 
-/** The best few for today: least to buy, then most food to use up. Never one that breaks a limit or can't be made here. */
-export function pickForToday(cards: readonly RecipeCard[], limits: Limits, count: number) {
+/** The recipes that use the chosen food, and those that use the most of it first. */
+export function cardsWith(
+  cards: readonly RecipeCard[],
+  chosen: readonly { name: string }[],
+): RecipeCard[] {
+  if (chosen.length === 0) return [...cards];
+  const foods = chosen.map(({ name }) => new Set(matchKeys(name)));
+  const used = ({ recipe }: RecipeCard) => {
+    const needs = recipe.ingredients.map((item) => matchKey(item.ingredient_name));
+    return foods.filter((keys) => needs.some((need) => keys.has(need))).length;
+  };
   return cards
-    .filter(
+    .map((card) => ({ card, uses: used(card) }))
+    .filter(({ uses }) => uses > 0)
+    .sort((a, b) => b.uses - a.uses)
+    .map(({ card }) => card);
+}
+
+/** At most two foods lower the count, so using food up never beats a whole thing less to buy. */
+const USE_UP_WORTH = 0.4;
+
+/** Least to buy first. Of two that need as much: food to use up, then most of it at home, then time. */
+export function rankCards(cards: readonly RecipeCard[]): RecipeCard[] {
+  const effort = ({ match, lacks }: RecipeCard) =>
+    // Nothing of it at home, or nothing to cook it with: that is not what this kitchen can make.
+    (match.have === 0 && match.total > 0 ? 100 : 0) +
+    lacks.length * 10 +
+    match.missing.length -
+    USE_UP_WORTH * Math.min(match.usesSoon.length, 2);
+  const share = ({ match }: RecipeCard) => match.have / Math.max(match.total, 1);
+  return [...cards].sort(
+    (a, b) =>
+      effort(a) - effort(b) ||
+      share(b) - share(a) ||
+      totalMinutes(a.recipe) - totalMinutes(b.recipe),
+  );
+}
+
+/** The best few for today. Never one that breaks a limit or can't be made here. */
+export function pickForToday(cards: readonly RecipeCard[], limits: Limits, count: number) {
+  return rankCards(
+    cards.filter(
       ({ recipe, match, lacks }) =>
         match.have > 0 && lacks.length === 0 && conflictsWith(recipe, limits).length === 0,
-    )
-    .sort(
-      (a, b) =>
-        a.match.missing.length - b.match.missing.length ||
-        b.match.usesSoon.length - a.match.usesSoon.length ||
-        totalMinutes(a.recipe) - totalMinutes(b.recipe),
-    )
-    .slice(0, count);
+    ),
+  ).slice(0, count);
 }
 
 /** Everything that can be planned: what suits the meal first, then the least to buy. */
@@ -172,6 +204,14 @@ export function describeMatch({ have, total }: Pick<RecipeMatch, 'have' | 'total
   if (total === 0) return 'Only needs the basics';
   if (have < total) return `You have ${have} of ${total}`;
   return total === 1 ? 'You have the ingredient' : `You have all ${total} ingredients`;
+}
+
+/** "Uses up spinach and milk". Null when nothing in it has to go soon. */
+export function describeUseUp({ usesSoon }: Pick<RecipeMatch, 'usesSoon'>): string | null {
+  if (usesSoon.length === 0) return null;
+  const [first, second] = usesSoon.map((name) => name.toLowerCase());
+  if (usesSoon.length > 2) return `Uses up ${usesSoon.length} foods due soon`;
+  return `Uses up ${second ? `${first} and ${second}` : first}`;
 }
 
 /** "To buy: Parmesan, Basil", "4 things to buy". */

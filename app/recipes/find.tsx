@@ -93,7 +93,7 @@ function WishForm(props: { foods: readonly StockItem[]; today: DateKey; onCancel
   const [values, setValues] = useState(() =>
     startingWishes(
       account,
-      foods.filter((food) => food.id === params.use).map((food) => food.id),
+      foods.filter((food) => params.use?.split(',').includes(food.id)).map((food) => food.id),
     ),
   );
   const set = <K extends keyof WishValues>(field: K, value: WishValues[K]) =>

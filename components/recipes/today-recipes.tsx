@@ -12,13 +12,13 @@ import type { DateKey } from '@/utils/dates';
 
 import { RecipeCard } from './recipe-card';
 
-/** The recipe or two that fit today best. Says nothing while loading or offline: Recipes does. */
+/** The recipes that fit today best, the first one large. Says nothing while loading or offline: Recipes does. */
 export function TodayRecipes({ today }: { today: DateKey }) {
   const { preferences } = useAccount();
   const { cards, stock } = useRecipeCards(today);
   const wide = useBreakpoint() !== 'mobile';
   if (!cards || !stock) return null;
-  const picks = pickForToday(cards, preferences, wide ? 2 : 1);
+  const picks = pickForToday(cards, preferences, 3);
   return (
     <Section
       title="Cook today"
@@ -35,12 +35,17 @@ export function TodayRecipes({ today }: { today: DateKey }) {
           <Button label="Find recipes" href="/recipes/find" style={styles.start} />
         </View>
       ) : (
-        <View role="list" aria-label="Cook today" style={styles.row}>
-          {picks.map((card) => (
-            <View key={card.recipe.id} role="presentation" style={styles.pick}>
-              <RecipeCard card={card} stock={stock} />
+        <View role="list" aria-label="Cook today" style={styles.list}>
+          <RecipeCard card={picks[0]!} stock={stock} lead={wide ? 'beside' : 'stacked'} />
+          {picks.length > 1 && (
+            <View role="presentation" style={styles.row}>
+              {picks.slice(1).map((card) => (
+                <View key={card.recipe.id} role="presentation" style={styles.pick}>
+                  <RecipeCard card={card} stock={stock} />
+                </View>
+              ))}
             </View>
-          ))}
+          )}
         </View>
       )}
     </Section>
@@ -55,6 +60,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.raised,
   },
   start: { alignSelf: 'flex-start' },
-  row: { flexDirection: 'row', gap: spacing.md },
+  list: { gap: spacing.md },
+  row: { flexDirection: 'row', gap: spacing.lg },
   pick: { flex: 1, minWidth: 0 },
 });

@@ -48,7 +48,7 @@ describe('foods to start with', () => {
 
 describe('dishes on the front page', () => {
   it('puts what is complete first', () => {
-    const [first] = dishesFrom(['Spinach', 'Eggs', 'Cheddar']);
+    const [first] = dishesFrom(['Spinach', 'Eggs', 'Cheddar', 'Butter']);
     expect(first).toMatchObject({ title: 'Spinach and cheddar omelette', missing: [] });
   });
 

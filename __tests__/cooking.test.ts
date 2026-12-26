@@ -34,6 +34,7 @@ const recipe: Recipe = {
   equipment: [],
   source: 'ai',
   is_favorite: false,
+  source_url: null,
   created_at: '2026-12-01T00:00:00Z',
   steps: [
     { text: 'Chop.', timer_seconds: null },

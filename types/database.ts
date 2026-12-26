@@ -158,6 +158,55 @@ export type Database = {
           },
         ];
       };
+      food_log: {
+        Row: {
+          calories: number | null;
+          carbs: number | null;
+          created_at: string;
+          eaten_on: string;
+          fat: number | null;
+          id: string;
+          is_partial: boolean;
+          meal: string;
+          portion: string | null;
+          protein: number | null;
+          source: string;
+          title: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          calories?: number | null;
+          carbs?: number | null;
+          created_at?: string;
+          eaten_on: string;
+          fat?: number | null;
+          id?: string;
+          is_partial?: boolean;
+          meal: string;
+          portion?: string | null;
+          protein?: number | null;
+          source: string;
+          title: string;
+          user_id?: string;
+        };
+        Update: {
+          calories?: number | null;
+          carbs?: number | null;
+          created_at?: string;
+          eaten_on?: string;
+          fat?: number | null;
+          id?: string;
+          is_partial?: boolean;
+          meal?: string;
+          portion?: string | null;
+          protein?: number | null;
+          source?: string;
+          title?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       food_waste_logs: {
         Row: {
           estimated_value: number | null;
@@ -391,6 +440,25 @@ export type Database = {
           storage_location?: Database['public']['Enums']['storage_location'];
           unit?: string | null;
           updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      lessons_done: {
+        Row: {
+          done_on: string;
+          lesson: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          done_on: string;
+          lesson: string;
+          user_id?: string;
+        };
+        Update: {
+          done_on?: string;
+          lesson?: string;
           user_id?: string;
         };
         Relationships: [];
@@ -647,6 +715,7 @@ export type Database = {
           prep_minutes: number;
           servings: number;
           source: Database['public']['Enums']['recipe_source'];
+          source_url: string | null;
           title: string;
           updated_at: string;
           user_id: string;
@@ -668,6 +737,7 @@ export type Database = {
           prep_minutes?: number;
           servings: number;
           source?: Database['public']['Enums']['recipe_source'];
+          source_url?: string | null;
           title: string;
           updated_at?: string;
           user_id?: string;
@@ -688,6 +758,7 @@ export type Database = {
           prep_minutes?: number;
           servings?: number;
           source?: Database['public']['Enums']['recipe_source'];
+          source_url?: string | null;
           title?: string;
           updated_at?: string;
           user_id?: string;
@@ -788,6 +859,7 @@ export type Database = {
           allergies: string[];
           always_home: string[];
           created_at: string;
+          daily_calories: number | null;
           dietary_preferences: string[];
           disliked_ingredients: string[];
           favorite_cuisines: string[];
@@ -812,6 +884,7 @@ export type Database = {
           allergies?: string[];
           always_home?: string[];
           created_at?: string;
+          daily_calories?: number | null;
           dietary_preferences?: string[];
           disliked_ingredients?: string[];
           favorite_cuisines?: string[];
@@ -835,6 +908,7 @@ export type Database = {
           allergies?: string[];
           always_home?: string[];
           created_at?: string;
+          daily_calories?: number | null;
           dietary_preferences?: string[];
           disliked_ingredients?: string[];
           favorite_cuisines?: string[];

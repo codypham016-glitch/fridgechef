@@ -11,10 +11,12 @@ export const colors = {
   raised: '#FFFFFF',
   /** Quiet fills on white: a pressed row, a tile without a photo. */
   neutral: '#F7EFD9',
+  /** Under a drawing on a photo. */
+  sticker: '#FFF1C9',
   ink: '#17352A',
   inkSoft: '#50635A',
   /** Hairlines. Too faint to be the only edge of an input. */
-  rule: '#F0E7CF',
+  rule: '#E8DCBC',
   /** Edges of inputs and chips. */
   edge: '#7F8A78',
 
@@ -61,6 +63,13 @@ export const foodColors = {
   butter: { tile: '#FFE9B0', line: '#7D5600' },
   blue: { tile: '#CDE8F8', line: '#285E7E' },
   gray: { tile: '#E9ECE4', line: '#50635A' },
+};
+
+/** Where food stands in the kitchen: the back wall of each place, and the edge of its shelves. */
+export const shelfColors = {
+  refrigerator: { back: '#E3F1F4', edge: '#B4D3DB' },
+  freezer: { back: '#DCE8F6', edge: '#ABC4E0' },
+  pantry: { back: '#FBE8C6', edge: '#D8A868' },
 };
 
 /** The chef in components/common/chef.tsx. */

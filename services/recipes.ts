@@ -31,6 +31,7 @@ export type Recipe = Pick<
   | 'equipment'
   | 'source'
   | 'is_favorite'
+  | 'source_url'
   | 'created_at'
 > & {
   steps: { text: string; timer_seconds: number | null }[];
@@ -55,7 +56,7 @@ export type RecipeWishes = {
 
 export const RECIPE_COLUMNS =
   `id, title, description, meals, prep_minutes, cook_minutes, difficulty, servings,
-  equipment, source, is_favorite, created_at, steps:instructions,
+  equipment, source, is_favorite, source_url, created_at, steps:instructions,
   ingredients:recipe_ingredients(id, ingredient_name, quantity, unit, is_essential, swap)` as const;
 const LIMIT = 200;
 /** Postgres: text that cannot be read as the column's type. */
@@ -104,6 +105,65 @@ export async function setRecipeSaved(id: string, saved: boolean): Promise<void> 
     .select('id')
     .single();
   if (error) throw error;
+}
+
+/**
+ * Stores a cookbook recipe as this person's own, so it can be saved, planned and cooked. The ids are
+ * made by the app, so doing it twice changes nothing.
+ */
+export async function keepRecipe(recipe: Recipe): Promise<void> {
+  const { error } = await getSupabase().from('recipes').upsert(
+    {
+      id: recipe.id,
+      source: recipe.source,
+      title: recipe.title,
+      description: recipe.description,
+      meals: recipe.meals,
+      prep_minutes: recipe.prep_minutes,
+      cook_minutes: recipe.cook_minutes,
+      difficulty: recipe.difficulty,
+      servings: recipe.servings,
+      equipment: recipe.equipment,
+      instructions: recipe.steps,
+      source_url: recipe.source_url,
+      is_favorite: recipe.is_favorite,
+    },
+    { ignoreDuplicates: true },
+  );
+  if (error) throw error;
+  const ingredients = await getSupabase()
+    .from('recipe_ingredients')
+    .upsert(
+      recipe.ingredients.map((item, position) => ({ ...item, recipe_id: recipe.id, position })),
+      { ignoreDuplicates: true },
+    );
+  if (ingredients.error) throw ingredients.error;
+}
+
+/** Removes a recipe of one's own. Meals planned with it go too, meals cooked with it stay. */
+export async function deleteRecipe(id: string): Promise<void> {
+  const { error } = await getSupabase().from('recipes').delete().eq('id', id).select('id').single();
+  if (error) throw error;
+}
+
+const pageSchema = z.object({
+  url: z.string().startsWith('https://'),
+  recipe: z.object({
+    title: z.string(),
+    description: z.string(),
+    ingredients: z.array(z.string()),
+    steps: z.array(z.string()),
+    servings: z.number().int().positive().nullable(),
+    prep_minutes: z.number().nullable(),
+    cook_minutes: z.number().nullable(),
+    text: z.string().nullable(),
+  }),
+});
+export type RecipePage = z.infer<typeof pageSchema>;
+
+/** Has the server read the recipe on a web page. Browsers may not open other people's pages. */
+export async function readRecipeLink(url: string): Promise<RecipePage> {
+  return pageSchema.parse(await callAi('import-recipe', { url }));
 }
 
 const answerSchema = z.object({ ids: z.array(z.uuid()).min(1) });

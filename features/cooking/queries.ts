@@ -2,14 +2,24 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { kitchenKey } from '@/features/inventory/queries';
 import { planKey } from '@/features/planner/queries';
+import { useKeepRecipe } from '@/features/recipes/queries';
 import { AiError } from '@/services/ai';
-import { askCookingHelp, finishCooking } from '@/services/cooking';
+import {
+  askCookingHelp,
+  finishCooking,
+  type CookingQuestion,
+  type FinishedMeal,
+} from '@/services/cooking';
 import { requestErrorMessage } from '@/utils/errors';
 
 export function useFinishCooking() {
   const client = useQueryClient();
+  const keep = useKeepRecipe();
   return useMutation({
-    mutationFn: finishCooking,
+    mutationFn: async (meal: FinishedMeal) => {
+      await keep(meal.recipeId);
+      await finishCooking(meal);
+    },
     onSuccess: () =>
       Promise.all([
         client.invalidateQueries({ queryKey: kitchenKey }),
@@ -18,7 +28,15 @@ export function useFinishCooking() {
   });
 }
 
-export const useAskHelp = () => useMutation({ mutationFn: askCookingHelp });
+export function useAskHelp() {
+  const keep = useKeepRecipe();
+  return useMutation({
+    mutationFn: async (question: CookingQuestion) => {
+      await keep(question.recipe_id);
+      return askCookingHelp(question);
+    },
+  });
+}
 
 export function helpErrorMessage(error: unknown): string {
   switch (error instanceof AiError ? error.code : null) {

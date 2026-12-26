@@ -33,7 +33,7 @@ export function AppNavigation({ breakpoint, activeRoute }: AppNavigationProps) {
     >
       {!mobile && (
         <View style={desktop ? styles.logo : styles.railLogo}>
-          <HomeLogo width={desktop ? 148 : 56} mark={!desktop} />
+          <HomeLogo height={desktop ? 46 : 62} mark={!desktop} />
         </View>
       )}
       {navigationItems.map((item) => (
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
     borderRightColor: colors.rule,
     gap: spacing.xs,
   },
-  logo: { marginBottom: spacing.xl, paddingHorizontal: spacing.xl },
+  logo: { marginBottom: spacing.xl, paddingHorizontal: spacing.lg },
   railLogo: { marginBottom: spacing.lg, alignSelf: 'center' },
   sidebarItem: {
     minHeight: 48,

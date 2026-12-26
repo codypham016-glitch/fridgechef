@@ -1,3 +1,4 @@
+import { brand } from '@/constants/brand';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -34,7 +35,7 @@ export function AuthLayout(props: { title: string; children: ReactNode }) {
   return (
     <View style={styles.spread}>
       {desktop && (
-        <View role="complementary" aria-label="About FridgeChef" style={styles.panel}>
+        <View role="complementary" aria-label={`About ${brand.name}`} style={styles.panel}>
           <View style={styles.foods}>
             {foods.map(([name, category]) => (
               <FoodPicture key={name} name={name} category={category} size={96} mood="happy" />
@@ -49,7 +50,7 @@ export function AuthLayout(props: { title: string; children: ReactNode }) {
         <Screen>
           <View style={styles.logo}>
             {/* Only the website has a front page to go back to. */}
-            {isWeb ? <HomeLogo width={desktop ? 240 : 200} /> : <Logo width={200} />}
+            {isWeb ? <HomeLogo height={88} /> : <Logo height={88} />}
           </View>
           {isWeb && <Button variant="text" label="Back to the homepage" href="/welcome" />}
           <AppText variant="title" headingLevel={1}>

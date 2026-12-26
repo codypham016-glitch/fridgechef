@@ -52,6 +52,19 @@ food without its own entry is unknown, never "something similar", and a lower bo
 something is low. The AI gets food goals as wishes and may not write about health. Don't add claims that food
 prevents or treats anything.
 
+**The cookbook is code** (`constants/cookbook.ts`). Each person's copy gets an id worked out from theirs, and is only
+stored once they save, plan or cook it (`useKeepRecipe`), so the same recipe has one id before and after.
+
+**Recipes from a link** are read by the `import-recipe` function, because browsers can't open other sites. It takes
+the recipe that websites publish for search engines (JSON-LD), or a TikTok caption, and stores nothing. It refuses
+private addresses at every redirect and stops at a size and a time limit. People check the result before saving.
+
+**What someone ate** is in `food_log`, with the numbers as they were that day, so changing a recipe never changes the
+past. They are worked out by `features/diary/`, never by AI, and never sent to it.
+
+**What things cost** is worked out in `features/shopping/meal-cost.ts`. Only things with a price in every compared
+store decide which is cheapest, for the same amount. `constants/price-averages.ts` has the US averages and their month.
+
 **"Ready to cook" is conservative.** `get_kitchen_overview` counts a recipe only if every essential
 ingredient is present in at least the required amount and the same unit.
 
@@ -201,7 +214,7 @@ Other stores get a web search for their ad. Check these addresses now and then, 
 - Hovering and pressing change opacity slightly. Going further drops text below AA contrast.
 - In browsers the date field shows words, with the real date input lying transparent on top. Tapping
   it opens the device's own picker.
-- App icons, splash and favicon are cut from `assets/brand/logo.webp`.
+- App icons, splash and favicon are drawn from `assets/brand/mark.svg` by `scripts/apply-brand.mjs`.
 
 Use `Touchable` for anything pressable. With `href` it is a real link on web, so opening in a new tab
 and screen readers work.

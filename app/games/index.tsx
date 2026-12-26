@@ -7,12 +7,14 @@ import { Chef } from '@/components/common/chef';
 import { ErrorState } from '@/components/common/feedback';
 import { LoadingRows } from '@/components/common/list';
 import { Screen } from '@/components/common/screen';
+import { Touchable } from '@/components/common/touchable';
 import { Closet } from '@/components/games/closet';
 import { GiftPanel } from '@/components/games/gift-panel';
+import { Kart } from '@/components/games/kart-art';
 import { KitchenScene } from '@/components/games/kitchen-scene';
 import { Leaderboard } from '@/components/games/leaderboard';
 import { chefColors, radius, spacing } from '@/constants/theme';
-import { gameColors } from '@/constants/game-art';
+import { gameColors, kartColors } from '@/constants/game-art';
 import { FIELD } from '@/features/games/fridge-catch';
 import { ownedDecorations, useChefOutfit, useGameHome } from '@/features/games/queries';
 import { seasonOf } from '@/features/games/seasons';
@@ -75,6 +77,7 @@ export default function GamesScreen() {
           )}
         </View>
         <View style={desktop ? styles.right : styles.below}>
+          <KartBanner />
           {home.data ? (
             <>
               <GiftPanel home={home.data} />
@@ -96,11 +99,46 @@ export default function GamesScreen() {
   );
 }
 
+/** The way to the other game. */
+function KartBanner() {
+  return (
+    <Touchable
+      squish
+      href="/kart"
+      accessibilityLabel="Play Produce Kart"
+      baseStyle={styles.kart}
+      hoverStyle={styles.active}
+      pressedStyle={styles.active}
+    >
+      <Kart build={{ body: 'banana', wheels: 'donut', extra: 'chili' }} width={112} />
+      <View style={styles.kartText}>
+        <AppText variant="heading" headingLevel={2} style={styles.ink}>
+          Produce Kart
+        </AppText>
+        <AppText style={styles.ink}>Build a kart out of food, then race it.</AppText>
+      </View>
+    </Touchable>
+  );
+}
+
 const styles = StyleSheet.create({
   columns: { flexDirection: 'row', gap: spacing.xxxl },
   left: { width: 380 },
   right: { flex: 1, minWidth: 0, paddingTop: spacing.sm },
   below: { marginTop: spacing.xl },
+  kart: {
+    marginBottom: spacing.lg,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: spacing.lg,
+    padding: spacing.lg,
+    borderRadius: radius.card,
+    backgroundColor: kartColors.wall,
+  },
+  kartText: { flex: 1, minWidth: 140 },
+  ink: { color: chefColors.ink },
+  active: { opacity: 0.9 },
   how: { marginTop: spacing.xs },
   scene: {
     marginTop: spacing.lg,

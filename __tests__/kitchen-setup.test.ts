@@ -36,6 +36,7 @@ const recipe = (ingredients: RecipeIngredient[], changes: Partial<Recipe> = {}):
   equipment: [],
   source: 'ai',
   is_favorite: false,
+  source_url: null,
   created_at: '2026-12-24T10:00:00Z',
   steps: [{ text: 'Cook it.', timer_seconds: null }],
   ingredients,

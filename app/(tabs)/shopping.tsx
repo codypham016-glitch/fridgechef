@@ -26,6 +26,7 @@ import {
   groupByAisle,
   suggestItems,
 } from '@/features/shopping/list';
+import { useChosenStore } from '@/features/shopping/chosen-store';
 import {
   useAddItem,
   useCrossOff,
@@ -178,10 +179,22 @@ export default function ShoppingScreen() {
 /** Opens the stores around, and the prices people wrote down. */
 function WhereToBuy({ list }: { list: readonly ShoppingItem[] }) {
   const { stores } = planStores(list, usePriceNotes().data ?? []);
+  const { store } = useChosenStore();
   const priced = stores.reduce((sum, { items }) => sum + items.length, 0);
   return (
     <View style={styles.total}>
-      <ListCard label="Where to buy">
+      <ListCard label="Stores">
+        <ListRow
+          title={store ? `Shopping at ${store}` : 'Compare stores'}
+          href="/shopping/compare"
+          detail={
+            <AppText variant="fine">
+              {store
+                ? 'Compare the cost again, or pick another store.'
+                : 'What this list costs at each store.'}
+            </AppText>
+          }
+        />
         <ListRow
           title="Where to buy"
           href="/shopping/prices"
@@ -189,7 +202,7 @@ function WhereToBuy({ list }: { list: readonly ShoppingItem[] }) {
             <AppText variant="fine">
               {priced > 0
                 ? `You know the cheapest store for ${priced} of ${pluralize(list.length, 'thing')}.`
-                : 'Stores near you, their weekly ads and your own prices.'}
+                : 'Every grocery store around, their weekly ads and your own prices.'}
             </AppText>
           }
         />

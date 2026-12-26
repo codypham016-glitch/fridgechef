@@ -56,6 +56,19 @@ pantry.
 **Samsung Food.** Recipes that use your food come first, plans favor food close to its date, and a
 whole week goes to the list at once.
 
+## The four apps behind the remodel
+
+Chosen by the product owner on December 26, 2026, to combine what they do. Read from their own sites and store pages.
+
+| From       | What we took                                                                         | What we left out                          |
+| ---------- | ------------------------------------------------------------------------------------ | ----------------------------------------- |
+| Savora     | Recipes from a link or a video's caption, the week as a list                         | Folders, for now                          |
+| PantryWise | What food at risk is worth, a match for every recipe, a list of only what is missing | A percentage: "5 of 6" says it plainly    |
+| Ingrio     | Pick up to three foods to build a meal around, cook-now, swaps with what they change | Leaving the matching to AI                |
+| Cal AI     | A day in one big number, protein, carbs and fat in three colors, label scans         | Guessed daily goals, streaks, weight loss |
+
+Our own: the chef, the games, freshness on shelves, honest store comparison and a cooking lesson a day.
+
 ## By screen
 
 **Home.** What to do with your food today: quick ways to add, what to use first, what is past its date,
@@ -91,8 +104,8 @@ build them in the MVP.
 
 ## Still open
 
-The brief asks for real food photography. Foods have drawings for now, because we found no set of
-licensed photos that covers everyday groceries in one consistent style. Recipes show drawings of their main ingredients until we choose a licensed photo source or an image-generation service.
+Six dishes of the cookbook and every recipe from AI or a link have no photograph, only drawings. Add one only when it
+is freely licensed and really shows the dish.
 
 ## What we took from food companies' websites
 

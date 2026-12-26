@@ -494,6 +494,11 @@
       "enabled": true,
       // Verifies the caller itself, as above.
       "verify_jwt": false
+    },
+    "import-recipe": {
+      "enabled": true,
+      // Verifies the caller itself, as above.
+      "verify_jwt": false
     }
   },
 

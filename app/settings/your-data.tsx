@@ -1,3 +1,4 @@
+import { brand } from '@/constants/brand';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
@@ -13,7 +14,8 @@ const parts: { title: string; lines: string[] }[] = [
     title: 'What we keep',
     lines: [
       'Your name, email, preferences, allergies, food goals, what you tell us about your kitchen, and the food, recipes, meals, lists and store prices you save.',
-      'If you sign in with Google, it tells us your name, email and the address of your profile picture. It learns that you use FridgeChef, but not what you save here.',
+      'If you keep track of what you eat: each thing with its calories, protein, carbs and fat, and a daily number if you set one. Which cooking lessons you finished.',
+      `If you sign in with Google, it tells us your name, email and the address of your profile picture. It learns that you use ${brand.name}, but not what you save here.`,
       'If you play the games, your best score of each week, the gifts you got and a made-up chef name.',
       'When something in the app breaks, a technical description of it, for about 90 days.',
       'Only your account can open them, photos included. If you join the leaderboard of a game, other players see your chef name, best score of the week and outfit. The place where a photo was taken is removed before it is saved.',
@@ -33,6 +35,12 @@ const parts: { title: string; lines: string[] }[] = [
     ],
   },
   {
+    title: 'When you add a recipe from a link',
+    lines: [
+      "Our server opens the page you paste and reads the recipe. The website sees our server, not you. We don't keep the page, only the recipe you save and its link.",
+    ],
+  },
+  {
     title: 'When you look for stores',
     lines: [
       'The ZIP code you type goes to the public store list of the US Department of Agriculture. It stays on this device, not in your account, and the app never asks where you are.',
@@ -41,7 +49,7 @@ const parts: { title: string; lines: string[] }[] = [
   {
     title: 'On this device',
     lines: [
-      'We keep you signed in, keep a copy of your food, recipes and lists for when you are offline, and remember the recipe you are cooking. Signing out removes them. If you speak a list in a browser, the browser turns your voice into text, and its maker may do that on its own servers.',
+      'We keep you signed in, keep a copy of your food, recipes, lists and what you ate for when you are offline, and remember the recipe you are cooking. Signing out removes them. If you speak a list in a browser, the browser turns your voice into text, and its maker may do that on its own servers.',
     ],
   },
   {

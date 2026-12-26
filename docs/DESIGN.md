@@ -29,8 +29,20 @@ your food, and the food itself has faces.
 - It wears what someone picked in the game, or the outfit of the season. Outfits are drawn in
   `components/common/chef-outfit.tsx`: a hat, and something around the neck. The face always stays free.
 
+## Prices, calories and lessons
+
+- A price says where it is from: "Your price" with its date, or "US average" with its month. What has no price is
+  named and not counted. Never call something a deal: stores only show those on their own pages.
+- Calories are a big number and three colors, for people who want them. The app never suggests a daily number,
+  never praises or scolds, and shows no zeros on an empty day. No streaks, gifts or ranking for eating.
+- Say "at least" when something could not be counted.
+- A lesson is one skill: why, a few steps, something to try and one question. A wrong answer gets the reason, not
+  a red cross. Lessons don't expire and nothing is lost by skipping a day.
+
 ## Games
 
+- Produce Kart (`/kart`) is open without an account and keeps its best time on the device. Its karts and drivers
+  are food and our chef, with the shared colors in `constants/game-art.ts`. Every part has a good and a weak side.
 - One fixed scene, the chef's kitchen, in `components/games/kitchen-scene.tsx`. It has its own colors in
   `constants/game-art.ts`, with the ink outline of everything else.
 - Cute through simple, round shapes, dots for eyes and one clear expression. Everything is drawn by us. No
@@ -46,9 +58,10 @@ your food, and the food itself has faces.
 
 ## Logo
 
-- `assets/brand/logo.webp` is the original. Everything in `assets/images` is cut from it. Don't redraw or
-  recolor it.
-- Always on white or off-white. Its lettering is dark green and disappears on dark green.
+- The chef in `assets/brand/mark.svg`, with the name in live Gabarito letters beside it. The product owner may
+  still change the name: edit `constants/brand.json`, then run `node scripts/apply-brand.mjs`, which also draws
+  the app icons and the favicon. Never type the name in a screen, use `brand.name`.
+- On white, off-white or the yellow header. The lettering is dark green and disappears on dark green.
 - `Logo` where the name can be read, from about 130 wide. `LogoMark` in smaller places.
 
 ## Color
@@ -76,10 +89,13 @@ labels, regular for the rest. Sizes come from `typography`. Inputs are at least 
 
 - **Tab screens** use `TabScreen`: colored header, light sheet. Home puts the chef in its `hero`. **Forms and details** use `Screen`: a plain
   page, one column.
-- White groups hold lists. A card never holds another card.
+- Lists lie on the page itself, with hairlines between the rows. White is for what someone fills in, opens or
+  chooses. A card never holds another card.
+- Food in the kitchen stands on `Shelves`: blue for the refrigerator and the freezer, wood for the pantry. The
+  words go under the shelf's edge, like the labels in a store.
 - Three radii: 16 for controls, 24 for groups, 32 for the sheet. Pills for tabs, chips and badges.
 - One shadow, on what floats: the + button and the toast.
-- Food appears as tiles in Kitchen, a sideways row on Home and rows in Shopping. Give a new screen the
+- Food stands on shelves in Kitchen and on Home, and lies in rows in Shopping. Give a new screen the
   shape its job needs, not the shape of the last one.
 - One filled main button per screen.
 
@@ -90,10 +106,10 @@ has, and leave it out when there is nothing true to say.
 
 - `MakeItLast`: how to keep the foods that are here fresh. The tips and their sources are in
   `features/inventory/keeping.ts`. They are about freshness, never about safety.
-- `StartWithFood`: new recipes for what is due soonest. `AddTiles`: everyday things not at home or on the list.
+- `PickFoods`: tap up to three foods, and the recipes that use them come first. `AddTiles`: everyday things not at home or on the list.
 - An empty kitchen is `FoodToggles`: tap what you have. No amount or date is made up.
 - `WhatsIn`: everyday dishes from the foods you tap, from a fixed list, without AI.
-- On desktop, places in the kitchen with little in them share a line, and "Use first" shows in lines of four.
+- On desktop, places in the kitchen with little in them share a line, and "Use first" shows on shelves of four.
 - On desktop, tools and side lists stand beside the main column, never a single column with a blank half.
 - The front page is a stack of wide bands. What waits for the Claude key says "Coming soon" there, as in the
   tour. No reviews, awards or numbers we don't have.
@@ -114,6 +130,11 @@ has, and leave it out when there is nothing true to say.
   past its date gets no face, and neither do small list pictures.
 - No two types of a food look the same, and a test checks that. Whole milk and oat milk are different
   packages. Our own drawings are in `constants/food-art.ts`: a shape, two colors and a sign of what is inside.
+- **Finished meals are photographs**, ingredients are drawings. `MealPhotoFrame` crops every photo to the same
+  shape, and `IngredientStickers` puts up to four of the dish's own ingredients on its edge, never over the food.
+- A photo must show the dish. They come from Wikimedia Commons under a free license, and each one is credited in
+  `constants/meal-photos.ts`, on the recipe and on `/photos`. **Never a photo made by AI.** Without a true photo
+  a recipe shows its ingredients on a plate, drawn.
 - Brands are words, never pictures. Don't copy a logo or a package, and don't dress a drawing in a brand's
   colors. The page with brands says that the names belong to their owners.
 - Your own photo comes first on an ingredient's page.
@@ -150,7 +171,7 @@ Food and the chef feel alive, and controls answer the finger. The pieces are in
 
 - The chef on Home reacts to the kitchen: cheering after a rescue today, worried about food for today or
   tomorrow, happy otherwise. `features/rescue/chef-says.ts` has the words.
-- It rewards cooking and saving food. Never eating less, calories, or eating something past its date.
+- It rewards cooking and saving food. Never eating less or eating something past its date.
 - A missed week is a quiet gray mark. The chef never blames anyone.
 
 ## Words

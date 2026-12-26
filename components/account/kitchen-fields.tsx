@@ -1,3 +1,4 @@
+import { brand } from '@/constants/brand';
 import { AppText } from '@/components/common/app-text';
 import { ChoiceChips } from '@/components/common/choice-chips';
 import { TagInput } from '@/components/common/tag-input';
@@ -77,7 +78,7 @@ export function NotesFields({ values, errors, set }: FieldsProps) {
   return (
     <>
       <TextField
-        label="What should FridgeChef know?"
+        label={`What should ${brand.name} know?`}
         placeholder="We cook for two kids who don't like spice. Our oven runs hot. Sunday is for big batches."
         hint="Used when you ask the AI for recipes, a plan or help while cooking."
         multiline

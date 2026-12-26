@@ -1,3 +1,4 @@
+import { brand } from '@/constants/brand';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -33,7 +34,7 @@ export function AiPermission(props: { onAllowed?: () => void; onDecline: () => v
       </AppText>
       <AppText>
         Recipes, plans, answers and photo reading are written by Claude, an AI service from
-        Anthropic. When you use one of them, FridgeChef sends Anthropic what it needs:
+        Anthropic. When you use one of them, {brand.name} sends Anthropic what it needs:
       </AppText>
       <View role="list" style={styles.list}>
         <AppText role="listitem">{'\u2022'} the food in your kitchen and your recipes</AppText>
@@ -49,7 +50,7 @@ export function AiPermission(props: { onAllowed?: () => void; onDecline: () => v
       </View>
       <AppText>
         Your name and email are never sent. You can turn this off in Profile at any time. Everything
-        else in FridgeChef works without it.
+        else in {brand.name} works without it.
       </AppText>
       {save.isError && <ErrorNote>{requestErrorMessage('save this')()}</ErrorNote>}
       <View style={styles.actions}>

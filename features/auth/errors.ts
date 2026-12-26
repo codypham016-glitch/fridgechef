@@ -1,3 +1,4 @@
+import { brand } from '@/constants/brand';
 import { isAuthApiError, isAuthRetryableFetchError } from '@supabase/supabase-js';
 
 const messages: Record<string, string> = {
@@ -17,7 +18,7 @@ const messages: Record<string, string> = {
 /** Plain-language text for a failed auth request. Never shows raw server messages. */
 export function authErrorMessage(error: unknown): string {
   if (isAuthRetryableFetchError(error)) {
-    return "We couldn't reach FridgeChef. Check your connection and try again.";
+    return `We couldn't reach ${brand.name}. Check your connection and try again.`;
   }
   if (isAuthApiError(error) && error.code && messages[error.code]) return messages[error.code]!;
   return 'Something went wrong. Please try again.';

@@ -135,7 +135,7 @@ function MealForm({ meal, onDone }: { meal: PlannedMeal; onDone: () => void }) {
     <View style={styles.form}>
       <View>
         <View style={styles.picture}>
-          <RecipePicture recipe={recipe} stock={stock.data ?? []} height={150} />
+          <RecipePicture recipe={recipe} stock={stock.data ?? []} ratio={3 / 2} />
         </View>
         <AppText variant="title" headingLevel={1} style={styles.title}>
           {recipe.title}

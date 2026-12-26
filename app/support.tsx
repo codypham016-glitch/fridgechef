@@ -1,3 +1,4 @@
+import { brand } from '@/constants/brand';
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { Section } from '@/components/common/list';
@@ -15,7 +16,7 @@ const answers = [
   ],
   [
     'A recipe has something I avoid',
-    'Check your allergies and diet in Profile, then report the recipe at the bottom of its page. Always read labels: FridgeChef goes by the names of ingredients.',
+    `Check your allergies and diet in Profile, then report the recipe at the bottom of its page. Always read labels: ${brand.name} goes by the names of ingredients.`,
   ],
   [
     'It says I am offline',
@@ -27,7 +28,7 @@ export default function SupportScreen() {
   return (
     <SitePage title="Support">
       <Section title="Write to us" space="lg">
-        <Contact label="Email support" subject="FridgeChef support" />
+        <Contact label="Email support" subject={`${brand.name} support`} />
       </Section>
       {answers.map(([question, answer]) => (
         <Section key={question} title={question} space="lg">

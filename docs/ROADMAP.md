@@ -21,7 +21,7 @@ Each milestone ends with passing checks, a tested flow and updated docs.
 - "Add several": typed or spoken words, or a photo, become a list to confirm before saving
 - Shared AI plumbing: provider call, response validation, limits per person and in total, usage log
 
-## 3. AI recipe discovery: built, except guest access and photos
+## 3. AI recipe discovery: built, except guest access
 
 - Find recipes from chosen food or the whole kitchen: meal, time, servings, shopping, equipment, leftovers
 - Allergies, diets and dislikes checked by our own rules after the AI answers, on the server and in the app
@@ -33,7 +33,6 @@ Each milestone ends with passing checks, a tested flow and updated docs.
 Still to do:
 
 - Guest access to Recipes without an account
-- Recipe photographs, once a licensed library or an image service is chosen
 - A budget filter. It needs real prices, not the AI's guess
 
 ## 4. Grocery management: done
@@ -89,14 +88,14 @@ Done:
 - An animated tour of every feature, to watch, skip or open again from the website, Profile and an empty kitchen
 - Website: landing page, privacy policy, terms, support and account deletion
 - Security headers, separate development, staging and store builds, and a check of the release settings
-- Browser tests of 15 everyday tasks, on GitHub for every pull request
+- Browser tests of everyday tasks, on GitHub for every pull request
 
 What is left before the stores is in [RELEASE.md](RELEASE.md).
 
 ## 8. Nutrition: done
 
 - Optional food goals: balanced, plant-forward, heart-conscious, more fiber, active days. No medical
-  conditions, calories or weight goals
+  conditions or weight goals
 - An estimate per serving from USDA values, never from the AI, that names what it couldn't count
 - "Why this recipe", from the kitchen, the time and the goals
 - Nutrition insights for a planned week: food groups, variety, goals and ideas that respect allergies
@@ -129,6 +128,25 @@ Next: spring, summer and fall, then Soup Stack and Snack Match. The tour doesn't
 - Used in recipes, the week, what to buy and every AI request
 
 Still to do: choosing a named place while putting shopping away or adding several.
+
+## 12. The remodel: done
+
+- New look: shelves, lists without cards, a new logo, and the name in one place (`constants/brand.json`)
+- A cookbook of 35 dishes that works without AI, 29 with a licensed photograph
+- Pick up to three foods, how many servings the kitchen can make, and swaps with what they change
+- Compare what is missing by store, from people's own prices and US averages, then make the list
+- What food to use this week is worth
+- What I ate: calories, protein, carbs and fat from recipes, foods, scanned labels or typed in
+- Recipes from a link, a TikTok caption or pasted text
+- A cooking lesson a day, 30 in all
+- Produce Kart
+
+Still to do:
+
+- Instagram, YouTube and Facebook don't let us read their posts, so people paste the words
+- Calories from a photo, once the AI key is there
+- Meal photographs for the six dishes without one
+- Nobody has cooked the 35 dishes from these pages yet
 
 ## Known gaps
 

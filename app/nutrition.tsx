@@ -1,3 +1,4 @@
+import { brand } from '@/constants/brand';
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ListCard, ListRow, Section } from '@/components/common/list';
@@ -13,7 +14,7 @@ export default function NutritionScreen() {
       </AppText>
       <Section title="Where the numbers come from" space="lg">
         <AppText>
-          FridgeChef adds up the ingredients of a recipe with values for raw food from the US
+          {brand.name} adds up the ingredients of a recipe with values for raw food from the US
           Department of Agriculture (FoodData Central, SR Legacy, 2018). AI writes many of the
           recipes, but never the numbers.
         </AppText>
@@ -24,6 +25,15 @@ export default function NutritionScreen() {
           have no value for is named and not guessed, and &quot;at least&quot; means the real value
           is higher. Salt you add to taste isn&apos;t counted.
         </AppText>
+      </Section>
+      <Section title="Calories and what you ate" space="lg">
+        <AppText>
+          Calories are worked out from protein, carbohydrates and fat: 4 for a gram of the first two
+          and 9 for a gram of fat. For a scanned product they come from its label in Open Food
+          Facts, which people fill in and which can be wrong. {brand.name} never says how much you
+          should eat. If you want to compare a day with a number, it is one you choose.
+        </AppText>
+        <Button variant="text" label="What I ate" href="/diary" />
       </Section>
       <Section title="Food goals" space="lg">
         <ListCard label="Food goals">
@@ -36,7 +46,7 @@ export default function NutritionScreen() {
       <Section title="If you have a medical condition" space="lg">
         <AppText>
           This is general information. It doesn&apos;t replace a diet from your doctor or dietitian,
-          so follow their advice, also when a recipe here says something else. FridgeChef
+          so follow their advice, also when a recipe here says something else. {brand.name}{' '}
           doesn&apos;t ask about conditions. You can enter allergies and foods to avoid.
         </AppText>
       </Section>

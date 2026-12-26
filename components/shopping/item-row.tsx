@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     minHeight: MIN_TOUCH_TARGET + 8,
-    paddingLeft: spacing.lg,
+    paddingLeft: spacing.sm,
     paddingRight: spacing.sm,
     paddingVertical: spacing.sm,
     flexDirection: 'row',
