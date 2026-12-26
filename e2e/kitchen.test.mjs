@@ -310,6 +310,30 @@ test('stores near a ZIP code are found, and a price says where something was che
       headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' },
     });
   });
+  // Instacart: the button makes a page from the list, only when it is pressed.
+  const sent = [];
+  await page.route('**/functions/v1/instacart-list', (route) => {
+    const input = route.request().postDataJSON();
+    if (input.items) sent.push(input.items);
+    const url = 'https://www.instacart.com/store/shopping_lists/1';
+    return route.fulfill({
+      json: input.items ? { status: 'ok', url } : { status: 'ready' },
+      headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' },
+    });
+  });
+  await page
+    .context()
+    .route('https://www.instacart.com/**', (route) => route.fulfill({ body: 'Instacart' }));
+  await page.reload();
+  const shop = page.getByRole('button', { name: 'Shop on Instacart' });
+  await shop.waitFor();
+  assert.deepEqual(sent, []);
+  const opened = page.waitForEvent('popup');
+  await shop.click();
+  await (await opened).waitForURL('https://www.instacart.com/store/shopping_lists/1');
+  assert.deepEqual(sent, [[{ name: 'eggs', quantity: null, unit: null }]]);
+  await (await opened).close();
+
   await page.getByRole('link', { name: /Deals near you/ }).click();
 
   await page.getByLabel('ZIP code').fill('77005');

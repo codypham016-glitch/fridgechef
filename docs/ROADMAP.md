@@ -47,9 +47,10 @@ Still to do:
 - Missing ingredients from a recipe, or from a whole week
 - Where to buy: prices people write down, the cheapest store for each item, and grocery stores near a ZIP code
   with links to their weekly ads
-
 - Deals near you: what the nearest Kroger store has on sale from the list, once its key is set. Tested only with
   answers shaped like Kroger's documentation until then
+- Shop on Instacart: opens the list on Instacart with a nearby store's prices, once its key is set. Not yet tried
+  with Instacart itself
 
 Left out: live prices and deals of every store inside the app. No permitted source has them all, see
 [ARCHITECTURE.md](ARCHITECTURE.md).
