@@ -32,6 +32,8 @@ describe('store names', () => {
     ["Trader Joe's 426", "Trader Joe's"],
     ['Walmart SC 2084', 'Walmart'],
     ['Smiths Food & Drug Center 170', "Smith's"],
+    ['Dillon Store 7', 'Dillons'],
+    ["Sam's Club 8208", "Sam's Club"],
     ['Hebron Market', 'Hebron Market'],
   ])('%s is %s', (given, name) =>
     expect(nearbyStores({ center, stores: [store(1, given, 29.73)] })[0]!.name).toBe(name),
