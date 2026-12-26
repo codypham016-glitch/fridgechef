@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Animated, Easing, StyleSheet, View, type GestureResponderEvent } from 'react-native';
+import { Animated, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
-import { AppText } from '@/components/common/app-text';
 import type { ChefMood } from '@/components/common/chef';
+import type { GameSound } from '@/constants/game-sounds';
 import type { DecorationId, OutfitId } from '@/constants/game-art';
-import { chefColors, colors, isWeb, radius, spacing } from '@/constants/theme';
+import { isWeb } from '@/constants/theme';
 import {
   advance,
   FIELD,
@@ -17,6 +17,7 @@ import {
   startRound,
   timesFor,
   type Drop,
+  type PowerId,
   type Round,
   type RoundEvent,
   type Steering,
@@ -24,18 +25,31 @@ import {
 import type { Season } from '@/features/games/seasons';
 
 import { KitchenScene } from './kitchen-scene';
+import { Note, type NoteTone } from './note';
 import { CATCHER, ChefWithBasket, GamePiece } from './pieces';
 
 const FOOD_SIZE = 52;
 const CHEF_SIZE = 96;
 /** More than can ever fall at the same time. */
-const SLOTS = 8;
+const SLOTS = 12;
 /** A slow frame moves the round on by this much at most, so food never jumps past the basket. */
 const LONGEST_STEP = 0.05;
 const MOOD_MS = 700;
 
-export type Hud = { score: number; streak: number; seconds: number };
-export type RoundResult = { score: number; caught: number };
+export type Hud = {
+  score: number;
+  streak: number;
+  seconds: number;
+  /** What helps right now, with the seconds left. */
+  powers: { id: PowerId; seconds: number }[];
+};
+export type RoundResult = { score: number; caught: number; perfect: number; longest: number };
+
+const powerWords: Record<PowerId, string> = {
+  honey: 'Sticky basket!',
+  ice: 'Slow motion!',
+  mitt: 'Mold bounces off!',
+};
 
 const newSlot = () => ({
   x: new Animated.Value(0),
@@ -51,6 +65,7 @@ export function FridgeCatch(props: {
   outfit: OutfitId;
   decorations: readonly DecorationId[];
   running: boolean;
+  play: (sound: GameSound) => void;
   onHud: (hud: Hud) => void;
   onOver: (result: RoundResult) => void;
 }) {
@@ -65,7 +80,11 @@ export function FridgeCatch(props: {
   const [lean] = useState(() => new Animated.Value(0));
   const [squash] = useState(() => new Animated.Value(0));
   const [mood, setMood] = useState<ChefMood>('happy');
-  const [notes, setNotes] = useState<{ id: number; x: number; text: string; bad: boolean }[]>([]);
+  const [notes, setNotes] = useState<
+    { id: number; x: number; y: number; text: string; tone: NoteTone }[]
+  >([]);
+  const [basket, setBasket] = useState<Drop[]>([]);
+  const [shake] = useState(() => new Animated.Value(0));
 
   const steering = useRef<Steering>({ to: FIELD.width / 2, with: 'pointer' });
   const field = useRef<ComponentRef<typeof View>>(null);
@@ -127,14 +146,54 @@ export function FridgeCatch(props: {
       clearTimeout(calm);
       calm = setTimeout(() => setMood('happy'), MOOD_MS);
     };
+    const say = (id: number, text: string, tone: NoteTone, x: number, y = RIM_Y - 40) =>
+      setNotes((all) => [...all.slice(-4), { id, x, y, text, tone }]);
     const react = (event: RoundEvent) => {
       if (event.type === 'missed') return;
+      const { play } = latest.current;
+      if (event.type === 'rush') {
+        play('rush');
+        say(-1, 'Dinner rush!', 'great', FIELD.width / 2, 300);
+        return;
+      }
+      const { drop } = event;
       const bad = event.type === 'moldy';
-      const text = bad ? 'Yuck!' : `+${event.points}`;
-      setNotes((all) => [...all.slice(-3), { id: event.drop.id, x: event.drop.x, text, bad }]);
+      if (event.type === 'power') {
+        play('power');
+        say(drop.id, powerWords[drop.food as PowerId], 'great', FIELD.width / 2, 300);
+      } else if (bad) {
+        play('bad');
+        say(drop.id, event.points < 0 ? `Yuck! ${event.points}` : 'Yuck!', 'bad', drop.x);
+        setBasket([]);
+      } else if (event.type === 'batted') {
+        play('jump');
+        say(drop.id, `Bonk! +${event.points}`, 'plain', drop.x);
+      } else {
+        const times = timesFor(round.streak);
+        play(drop.kind === 'treat' ? 'treat' : `catch-${times as 1 | 2 | 3}`);
+        const isUp = times > timesFor(round.streak - 1);
+        const words = isUp ? `${times}x points!` : event.perfect ? 'Perfect!' : '';
+        say(
+          drop.id,
+          `${words} +${event.points}`.trim(),
+          isUp || event.perfect ? 'great' : 'plain',
+          drop.x,
+        );
+        setBasket((all) => [...all.filter(({ id }) => id % 3 !== drop.id % 3), drop]);
+      }
       feel(bad ? 'worried' : 'cheering');
       if (still) return;
-      squash.setValue(1);
+      if (bad) {
+        shake.setValue(1);
+        Animated.spring(shake, {
+          toValue: 0,
+          stiffness: 900,
+          damping: 9,
+          mass: 0.5,
+          useNativeDriver: false,
+        }).start();
+      }
+      squash.setValue(event.type === 'caught' && event.perfect ? 1.6 : 1);
       Animated.spring(squash, {
         toValue: 0,
         stiffness: 420,
@@ -176,7 +235,7 @@ export function FridgeCatch(props: {
         const values = slots[slot]!;
         const age = round.time - item.at;
         const waiting = item.y <= 94;
-        values.x.setValue(item.x);
+        values.x.setValue(item.x + (still ? 0 : item.swung));
         values.y.setValue(item.y);
         // Wobbles on the shelf, then tumbles a little to one side.
         const side = item.id % 2 === 0 ? 1 : -1;
@@ -196,21 +255,27 @@ export function FridgeCatch(props: {
         score: round.score,
         streak: round.streak,
         seconds: Math.ceil(ROUND_SECONDS - round.time),
+        powers: (Object.keys(round.powers) as PowerId[])
+          .filter((id) => round.powers[id] > 0)
+          .map((id) => ({ id, seconds: Math.ceil(round.powers[id]) })),
       };
-      const key = `${next.score}/${next.streak}/${next.seconds}`;
+      const helped = next.powers.map(({ id, seconds: left }) => id + left).join();
+      const key = `${next.score}/${next.streak}/${next.seconds}/${helped}`;
       if (key !== hud) {
         hud = key;
         latest.current.onHud(next);
       }
-      if (isOver(round)) latest.current.onOver({ score: round.score, caught: round.caught });
-      else frame = requestAnimationFrame(tick);
+      if (isOver(round)) {
+        const { score, caught, perfect, longest } = round;
+        latest.current.onOver({ score, caught, perfect, longest });
+      } else frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(calm);
     };
-  }, [running, round, slots, chefX, lean, squash, still]);
+  }, [running, round, slots, chefX, lean, squash, shake, still]);
   // Which food each slot shows, for the loop. `shown` is the same for drawing.
   const shownIds = useRef<(number | null)[]>(slots.map(() => null));
 
@@ -239,7 +304,15 @@ export function FridgeCatch(props: {
       })}
       style={[styles.field, { width, height: FIELD.height * scale }]}
     >
-      <KitchenScene width={width} season={season.id} decorations={props.decorations} />
+      <Animated.View
+        style={{
+          transform: [
+            { translateX: shake.interpolate({ inputRange: [-1, 1], outputRange: [-9, 9] }) },
+          ],
+        }}
+      >
+        <KitchenScene width={width} season={season.id} decorations={props.decorations} />
+      </Animated.View>
       {shown.map((drop, index) => (
         <Animated.View
           key={index}
@@ -288,55 +361,18 @@ export function FridgeCatch(props: {
           },
         ]}
       >
-        <ChefWithBasket size={chefWidth} mood={mood} outfit={props.outfit} />
+        <ChefWithBasket size={chefWidth} mood={mood} outfit={props.outfit} basket={basket} />
       </Animated.View>
       {notes.map((note) => (
         <Note
           key={note.id}
           text={note.text}
-          bad={note.bad}
-          x={note.x * scale}
-          y={(RIM_Y - 34) * scale}
+          tone={note.tone}
+          x={Math.max(80, Math.min(width - 80, note.x * scale))}
+          y={note.y * scale}
         />
       ))}
     </View>
-  );
-}
-
-/** What a catch was worth, rising from the basket. */
-function Note(props: { text: string; bad: boolean; x: number; y: number }) {
-  const [risen] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    const run = Animated.timing(risen, {
-      toValue: 1,
-      duration: 750,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: false,
-    });
-    run.start();
-    return () => run.stop();
-  }, [risen]);
-  return (
-    <Animated.View
-      style={[
-        styles.note,
-        {
-          left: props.x - NOTE_WIDTH / 2,
-          top: props.y,
-          opacity: risen.interpolate({ inputRange: [0, 0.6, 1], outputRange: [1, 1, 0] }),
-          transform: [
-            { translateY: risen.interpolate({ inputRange: [0, 1], outputRange: [0, -46] }) },
-            { scale: risen.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0.6, 1.1, 1] }) },
-          ],
-        },
-      ]}
-    >
-      <View style={[styles.noteText, props.bad && styles.bad]}>
-        <AppText variant="button" style={props.bad ? styles.onBad : styles.onGood}>
-          {props.text}
-        </AppText>
-      </View>
-    </Animated.View>
   );
 }
 
@@ -346,20 +382,9 @@ export const streakLabel = (streak: number) => {
   return times > 1 ? `${times}x points` : null;
 };
 
-const NOTE_WIDTH = 110;
-
 const styles = StyleSheet.create({
   field: {
     ...(isWeb && ({ touchAction: 'none', userSelect: 'none', cursor: 'none' } as object)),
   },
   piece: { position: 'absolute', left: 0, top: 0, pointerEvents: 'none' },
-  note: { position: 'absolute', width: NOTE_WIDTH, alignItems: 'center', pointerEvents: 'none' },
-  noteText: {
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.pill,
-    backgroundColor: chefColors.hat,
-  },
-  bad: { backgroundColor: colors.clay },
-  onGood: { color: chefColors.ink },
-  onBad: { color: colors.white },
 });

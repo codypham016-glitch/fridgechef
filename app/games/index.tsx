@@ -40,7 +40,7 @@ export default function GamesScreen() {
     <Screen
       wide={desktop}
       title="Fridge Catch"
-      summary={`Slide your chef to catch fresh food, and dodge the mold. ${season.treatNames} are worth the most.`}
+      summary={`Catch fresh food and dodge the mold. Bubbles bring help, and it ends in a dinner rush. ${season.treatNames} are worth the most.`}
       onBack={useClose('/')}
     >
       <View style={desktop && styles.columns}>
@@ -113,7 +113,7 @@ function KartBanner() {
         <AppText variant="heading" headingLevel={2} style={styles.ink}>
           Produce Kart
         </AppText>
-        <AppText style={styles.ink}>Build a kart out of food, then race it.</AppText>
+        <AppText style={styles.ink}>Three tracks, four rivals and eggs to throw.</AppText>
       </View>
     </Touchable>
   );

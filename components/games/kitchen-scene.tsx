@@ -3,6 +3,8 @@ import { Animated, Easing, StyleSheet, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, Path, Rect } from 'react-native-svg';
 
+import { FoodDrawing } from '@/components/inventory/food-drawing';
+import type { FoodDrawing as FoodName } from '@/constants/food-drawings';
 import { gameColors as art, type DecorationId } from '@/constants/game-art';
 import { chefColors } from '@/constants/theme';
 import { FIELD } from '@/features/games/fridge-catch';
@@ -98,6 +100,56 @@ export function KitchenScene(props: {
         {has('gingerbread_house') && <GingerbreadHouse />}
         {has('tree') && <Tree />}
       </Layer>
+    </View>
+  );
+}
+
+const pantry: FoodName[][] = [
+  ['tomato', 'honey', 'lemon', 'bell pepper', 'milk'],
+  ['pumpkin', 'garlic', 'strawberry', 'avocado', 'rice'],
+];
+
+/** Shelves of food beside the field, where a wide screen has room for them. */
+export function SideShelves({ room, scale }: { room: number; scale: number }) {
+  const count = Math.min(4, Math.floor((room - 60 * scale) / (62 * scale)));
+  if (count < 1) return null;
+  return (['left', 'right'] as const).map((side) =>
+    pantry.map((foods, row) => (
+      <View
+        key={`${side}${row}`}
+        aria-hidden
+        pointerEvents="none"
+        style={[
+          styles.pantry,
+          {
+            [side]: (room - count * 62 * scale) / 2 - 14 * scale,
+            bottom: (FIELD.height - (row === 0 ? 290 : 440)) * scale,
+          },
+        ]}
+      >
+        <View style={[styles.foods, { gap: 10 * scale, paddingHorizontal: 14 * scale }]}>
+          {(side === 'left' ? foods : [...foods].reverse()).slice(0, count).map((food) => (
+            <FoodDrawing key={food} drawing={food} size={52 * scale} mood="happy" />
+          ))}
+        </View>
+        <View style={[styles.board, { height: 13 * scale, borderWidth: 3 * scale }]} />
+      </View>
+    )),
+  );
+}
+
+/** Cupboards over the shelf, where a tall screen has room for them. `height` is down to their lower edge. */
+export function Cupboards({ width, height }: { width: number; height: number }) {
+  if (height < 110) return null;
+  const count = Math.max(3, Math.round(width / 130));
+  const each = width / count;
+  return (
+    <View aria-hidden pointerEvents="none" style={[styles.cupboards, { height }]}>
+      {Array.from({ length: count }, (_, index) => (
+        <View key={index} style={[styles.door, { width: each - 12 }]}>
+          <View style={[styles.knob, index % 2 === 0 ? { right: 14 } : { left: 14 }]} />
+        </View>
+      ))}
     </View>
   );
 }
@@ -327,6 +379,39 @@ function Snow(props: {
 }
 
 const styles = StyleSheet.create({
+  cupboards: {
+    position: 'absolute',
+    top: -4,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    paddingBottom: 12,
+    borderBottomWidth: 4,
+    borderColor: chefColors.ink,
+    backgroundColor: art.shelf,
+  },
+  door: {
+    borderWidth: 3,
+    borderTopWidth: 0,
+    borderColor: chefColors.ink,
+    borderBottomLeftRadius: 14,
+    borderBottomRightRadius: 14,
+    backgroundColor: art.frame,
+  },
+  knob: {
+    position: 'absolute',
+    bottom: 16,
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    borderWidth: 3,
+    borderColor: chefColors.ink,
+    backgroundColor: art.gold,
+  },
+  pantry: { position: 'absolute' },
+  foods: { flexDirection: 'row' },
+  board: { borderRadius: 99, borderColor: chefColors.ink, backgroundColor: art.shelf },
   panes: { position: 'absolute', overflow: 'hidden' },
   sheet: { position: 'absolute', left: 0, right: 0, top: 0 },
 });
