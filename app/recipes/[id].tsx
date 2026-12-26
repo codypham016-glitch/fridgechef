@@ -66,10 +66,7 @@ export default function RecipeScreen() {
 
   if (recipe.data === null) {
     return (
-      <Screen>
-        <AppText variant="title" headingLevel={1}>
-          This recipe is gone
-        </AppText>
+      <Screen title="This recipe is gone">
         <AppText style={styles.after}>Ideas make room for new ones unless you save them.</AppText>
         <Button label="Go to Recipes" href="/recipes" replace style={styles.start} />
       </Screen>
@@ -78,6 +75,8 @@ export default function RecipeScreen() {
   return (
     <Screen
       wide={desktop}
+      title={recipe.data?.title}
+      summary={recipe.data?.description}
       onBack={close}
       actions={recipe.data && <SaveButton recipe={recipe.data} />}
     >
@@ -187,18 +186,11 @@ function RecipeDetails(props: {
         <View style={[styles.picture, desktop && styles.left]}>
           <RecipePicture
             recipe={recipe}
-            stock={stock}
             stickers={stickersOf({ match })}
             ratio={desktop ? 4 / 3 : 3 / 2}
           />
         </View>
         <View style={desktop && styles.right}>
-          <AppText variant="title" headingLevel={1} style={!desktop && styles.title}>
-            {recipe.title}
-          </AppText>
-          {recipe.description !== '' && (
-            <AppText style={styles.description}>{recipe.description}</AppText>
-          )}
           {recipe.source_url && (
             <Button
               variant="text"
@@ -475,9 +467,7 @@ const styles = StyleSheet.create({
   columns: { flexDirection: 'row', gap: spacing.xxxl },
   left: { flex: 1, minWidth: 0 },
   right: { flex: 1.1, minWidth: 0 },
-  description: { marginTop: spacing.xs },
   serving: { marginTop: spacing.lg, gap: spacing.xs },
-  title: { marginTop: spacing.xl, marginBottom: spacing.xs },
   warning: {
     marginTop: spacing.lg,
     padding: spacing.lg,

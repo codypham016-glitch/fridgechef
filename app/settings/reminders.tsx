@@ -72,10 +72,7 @@ export default function RemindersScreen() {
   }
 
   return (
-    <Screen onBack={close}>
-      <AppText variant="title" headingLevel={1} style={styles.title}>
-        Reminders
-      </AppText>
+    <Screen title="Reminders" onBack={close}>
       <View style={styles.page}>
         <View role="group" aria-label="Reminders" style={styles.card}>
           {choices.map(({ key, label, detail }) => (
@@ -111,7 +108,6 @@ export default function RemindersScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { marginTop: spacing.sm, marginBottom: spacing.lg },
   page: { gap: spacing.lg },
   card: { borderRadius: radius.card, backgroundColor: colors.raised, overflow: 'hidden' },
   blocked: { gap: spacing.md },

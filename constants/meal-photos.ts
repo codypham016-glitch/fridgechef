@@ -2,8 +2,8 @@ import type { ImageSource } from 'expo-image';
 
 /**
  * Real photographs of finished dishes, each from Wikimedia Commons under a license that allows this
- * use. Every one was looked at beside its recipe. A dish without a photo that matches has none, and
- * gets a drawing instead. Never add a photo made by AI.
+ * use. Every one was looked at beside its recipe. Every dish in the cookbook has one, and the
+ * tests check that. Never add a photo made by AI.
  *
  * All are cropped to 4:3 and brightened or darkened a little, which the credits must say.
  */
@@ -76,6 +76,54 @@ export const mealPhotos: Readonly<Record<string, MealPhoto>> = {
     license: 'CC BY-SA 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
     page: 'https://commons.wikimedia.org/wiki/File:004_2015_06_07_Kurven_und_Spiralen.jpg',
+  },
+  'roast-chicken': {
+    image: require('@/assets/meals/roast-chicken.webp'),
+    title: 'Chicken and potatoes',
+    author: 'Biser Todorov',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0',
+    page: 'https://commons.wikimedia.org/wiki/File:Chicken_and_potatoes.jpg',
+  },
+  'chicken-stir-fry': {
+    image: require('@/assets/meals/chicken-stir-fry.webp'),
+    title: 'Kung Pao Chicken - Keung Kee Restaurant, Montreal (6650429089)',
+    author: 'John Thompson from Iqaluit',
+    license: 'CC BY-SA 2.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0',
+    page: 'https://commons.wikimedia.org/wiki/File:Kung_Pao_Chicken_-_Keung_Kee_Restaurant,_Montreal_(6650429089).jpg',
+  },
+  frittata: {
+    image: require('@/assets/meals/frittata.webp'),
+    title: '-2019-10-27 Potato & onion frittata, Cromer',
+    author: 'Kolforn',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    page: 'https://commons.wikimedia.org/wiki/File:-2019-10-27_Potato_%26_onion_frittata,_Cromer.JPG',
+  },
+  oatmeal: {
+    image: require('@/assets/meals/oatmeal.webp'),
+    title: 'Blueberry oatmeal',
+    author: 'Shisma',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0',
+    page: 'https://commons.wikimedia.org/wiki/File:Blueberry_oatmeal.jpg',
+  },
+  'mushroom-risotto': {
+    image: require('@/assets/meals/mushroom-risotto.webp'),
+    title: 'Risotto med karl johan-svampe (6977536742)',
+    author: 'cyclonebill from Copenhagen, Denmark',
+    license: 'CC BY-SA 2.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0',
+    page: 'https://commons.wikimedia.org/wiki/File:Risotto_med_karl_johan-svampe_(6977536742).jpg',
+  },
+  'rice-and-beans': {
+    image: require('@/assets/meals/rice-and-beans.webp'),
+    title: 'Frijoles Negros, 26 Nov 2020',
+    author: 'Thraddax',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    page: 'https://commons.wikimedia.org/wiki/File:Frijoles_Negros,_26_Nov_2020.jpg',
   },
   'beef-broccoli': {
     image: require('@/assets/meals/beef-broccoli.webp'),

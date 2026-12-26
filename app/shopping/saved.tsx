@@ -30,10 +30,7 @@ export default function SavedListsScreen() {
   const close = useClose('/shopping');
 
   return (
-    <Screen onBack={close}>
-      <AppText variant="title" headingLevel={1} style={styles.title}>
-        Saved lists
-      </AppText>
+    <Screen title="Saved lists" onBack={close}>
       {saved.isPending ? (
         <LoadingRows count={4} />
       ) : saved.isLoadingError ? (
@@ -178,7 +175,6 @@ function SaveCurrent({ count }: { count: number }) {
 }
 
 const styles = StyleSheet.create({
-  title: { marginTop: spacing.sm, marginBottom: spacing.lg },
   list: { gap: spacing.md },
   row: {
     paddingTop: spacing.md,

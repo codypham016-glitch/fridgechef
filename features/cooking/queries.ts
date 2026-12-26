@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { kitchenKey } from '@/features/inventory/queries';
 import { planKey } from '@/features/planner/queries';
@@ -6,11 +6,16 @@ import { useKeepRecipe } from '@/features/recipes/queries';
 import { AiError } from '@/services/ai';
 import {
   askCookingHelp,
+  fetchCookedMeals,
   finishCooking,
   type CookingQuestion,
   type FinishedMeal,
 } from '@/services/cooking';
 import { requestErrorMessage } from '@/utils/errors';
+
+const cookedKey = ['cooked'] as const;
+
+export const useCookedMeals = () => useQuery({ queryKey: cookedKey, queryFn: fetchCookedMeals });
 
 export function useFinishCooking() {
   const client = useQueryClient();
@@ -24,6 +29,7 @@ export function useFinishCooking() {
       Promise.all([
         client.invalidateQueries({ queryKey: kitchenKey }),
         client.invalidateQueries({ queryKey: planKey }),
+        client.invalidateQueries({ queryKey: cookedKey }),
       ]),
   });
 }

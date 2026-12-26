@@ -60,10 +60,13 @@ export function FoodToggle(props: {
   /** Small print under the name. */
   note?: string | null;
   chosen: boolean;
+  /** Ticking takes the food away instead of picking it. */
+  leaves?: boolean;
   size: number;
   onPress: () => void;
 }) {
-  const { name, category, note, chosen } = props;
+  const { name, category, note, chosen, leaves = false } = props;
+  const away = leaves && chosen;
   const spring = useSpringTo('transform');
   return (
     <Touchable
@@ -79,12 +82,18 @@ export function FoodToggle(props: {
       ]}
       hoverStyle={styles.hover}
     >
-      <Animated.View style={[{ transform: [{ scale: chosen ? 1.1 : 0.95 }] }, spring]}>
+      <Animated.View
+        style={[
+          { transform: [{ scale: away ? 0.7 : chosen ? 1.1 : 0.95 }] },
+          spring,
+          away && styles.away,
+        ]}
+      >
         <FoodPicture
           name={name}
           category={category}
           size={props.size}
-          mood={chosen ? 'happy' : undefined}
+          mood={chosen !== leaves ? 'happy' : undefined}
         />
       </Animated.View>
       <AppText style={styles.name}>{name}</AppText>
@@ -115,6 +124,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   chosen: { borderColor: colors.leaf },
+  away: { opacity: 0.35 },
   hover: { opacity: 0.9 },
   name: { fontFamily: fonts.display, fontSize: 16, lineHeight: 20, textAlign: 'center' },
   note: { textAlign: 'center' },

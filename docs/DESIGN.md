@@ -2,14 +2,34 @@
 
 How FridgeChef looks and reads. Read it before building or changing a screen. It replaces the earlier
 "kitchen ledger" direction: the product owner chose the apps in [REFERENCES.md](REFERENCES.md) as the
-visual reference, gave us the logo, and picked the "Little chef" look.
+visual reference, gave us the logo, picked the "Little chef" look, and on December 26, 2026 asked for the app to be completely different on the same
+foundation.
 
 ## The idea
 
-A real grocery app, not a dashboard. Food is always shown as a picture with its name, and the next thing
-to do with it is one tap away. A sunny yellow header holds the title and tools. The content sits on a
-light sheet that curves up over it. The little fridge from the logo is a character who talks you through
+A home with rooms, not a dashboard. Every section is a room in a color of its own: a wall with a very big
+title, a striped awning, and a pale floor with the content. You know where you are before you read a word.
+Food is always shown as a picture with its name, and the next thing to do with it is one tap away. The little fridge from the logo is a character who talks you through
 your food, and the food itself has faces.
+
+## Rooms
+
+| Room     | Color       | Pages in it                                      |
+| -------- | ----------- | ------------------------------------------------ |
+| Today    | Butter      | Today, games, onboarding, signing in             |
+| Kitchen  | Mint        | Kitchen, fridge check, everything about one food |
+| Recipes  | Soft orange | Recipes, the week, cooking, lessons              |
+| Shopping | Rose        | The list, stores and prices                      |
+| Me       | Sky         | Profile, settings, what I ate, nutrition         |
+
+- `rooms` in `constants/theme.ts` has a `wall`, a `stripe` for the awning and a `floor`. `Screen` finds its room
+  from the page's address, `TabScreen` is told. The title goes on the wall: pass `title`, don't write a heading.
+- `Awning` is the one decoration. Only between a wall and what lies under it, never on a card.
+- The navigation is dark forest: a floating bar with the orange + in the middle on phones, a sidebar with an
+  orange "Add" button on wider screens. The current room lights up in its own color. Profile is in the corner on phones.
+- The + opens `/add`, every way to add something in one place. Don't put more add buttons on a page.
+- Today answers one question, "What's for dinner?", with one dish and the reasons for it. "Something else"
+  brings the next. It is never a list.
 
 ## The chef
 
@@ -68,9 +88,10 @@ your food, and the food itself has faces.
 
 Tokens are in `constants/theme.ts`, and `__tests__/theme.test.ts` checks their contrast.
 
-- **Sunny header**: `header`, yellow. Text and controls on it use
-  `onHeader`, `headerSoft`, `headerLift` and `onHeaderLift`. The current tab uses it too.
-- **Forest**: the main button, whatever is selected. Not headings, not cards.
+- **Walls**: the five colors above. Text and controls on any of them use
+  `onHeader`, `headerSoft`, `headerLift` and `onHeaderLift`. `header` is the yellow by itself.
+- **Forest**: the main button, whatever is selected. Not headings. The navigation, cooking's header and
+  the next meal on Today are the only large surfaces in it.
 - **Orange**: adding food, and food to use soon. The text on it is ink, never white.
 - **Clay**: past its date, errors, throwing away. Nothing else.
 - **Paper, white, neutral**: the page, the groups on it, and pressed rows.
@@ -87,15 +108,15 @@ labels, regular for the rest. Sizes come from `typography`. Inputs are at least 
 
 ## Layout
 
-- **Tab screens** use `TabScreen`: colored header, light sheet. Home puts the chef in its `hero`. **Forms and details** use `Screen`: a plain
-  page, one column.
+- **Tab screens** use `TabScreen`. Today puts the chef in its `figure`, standing on the awning. **Forms and
+  details** use `Screen`: one column, or `wide` for two.
 - Lists lie on the page itself, with hairlines between the rows. White is for what someone fills in, opens or
   chooses. A card never holds another card.
 - Food in the kitchen stands on `Shelves`: blue for the refrigerator and the freezer, wood for the pantry. The
   words go under the shelf's edge, like the labels in a store.
-- Three radii: 16 for controls, 24 for groups, 32 for the sheet. Pills for tabs, chips and badges.
-- One shadow, on what floats: the + button and the toast.
-- Food stands on shelves in Kitchen and on Home, and lies in rows in Shopping. Give a new screen the
+- Three radii: 16 for controls, 24 for groups, 32 for large panels. Pills for tabs, chips and badges.
+- One shadow, on what floats: the navigation bar on phones and the toast.
+- Food stands on shelves in Kitchen and in a wooden box on Today, and lies in rows in Shopping. Give a new screen the
   shape its job needs, not the shape of the last one.
 - One filled main button per screen.
 
@@ -109,7 +130,7 @@ has, and leave it out when there is nothing true to say.
 - `PickFoods`: tap up to three foods, and the recipes that use them come first. `AddTiles`: everyday things not at home or on the list.
 - An empty kitchen is `FoodToggles`: tap what you have. No amount or date is made up.
 - `WhatsIn`: everyday dishes from the foods you tap, from a fixed list, without AI.
-- On desktop, places in the kitchen with little in them share a line, and "Use first" shows on shelves of four.
+- On desktop, places in the kitchen with little in them share a line.
 - On desktop, tools and side lists stand beside the main column, never a single column with a blank half.
 - The front page is a stack of wide bands. What waits for the Claude key says "Coming soon" there, as in the
   tour. No reviews, awards or numbers we don't have.
@@ -133,8 +154,9 @@ has, and leave it out when there is nothing true to say.
 - **Finished meals are photographs**, ingredients are drawings. `MealPhotoFrame` crops every photo to the same
   shape, and `IngredientStickers` puts up to four of the dish's own ingredients on its edge, never over the food.
 - A photo must show the dish. They come from Wikimedia Commons under a free license, and each one is credited in
-  `constants/meal-photos.ts`, on the recipe and on `/photos`. **Never a photo made by AI.** Without a true photo
-  a recipe shows its ingredients on a plate, drawn.
+  `constants/meal-photos.ts`, on the recipe and on `/photos`. **Never a photo made by AI.** Every dish in
+  the cookbook has one, and a test checks that. Any other recipe shows a handwritten card with its name and what
+  goes in. A drawing never stands where a photo of the dish would.
 - Brands are words, never pictures. Don't copy a logo or a package, and don't dress a drawing in a brand's
   colors. The page with brands says that the names belong to their owners.
 - Your own photo comes first on an ingredient's page.
@@ -149,8 +171,8 @@ has, and leave it out when there is nothing true to say.
 ## Dates
 
 A badge in words: "today", "3 days left", "past date". Orange gets stronger as the date nears, and clay
-means it has passed. A date never says food is safe or unsafe, so past-date food is kept apart from "Use
-first" and has no "Used it up" shortcut.
+means it has passed. A date never says food is safe or unsafe, so past-date food is kept apart from "Eat
+me first" and has no "Used it up" shortcut.
 
 ## Motion
 
@@ -169,7 +191,7 @@ Food and the chef feel alive, and controls answer the finger. The pieces are in
 
 ## The happy fridge
 
-- The chef on Home reacts to the kitchen: cheering after a rescue today, worried about food for today or
+- The chef on Today reacts to the kitchen: cheering after a rescue today, worried about food for today or
   tomorrow, happy otherwise. `features/rescue/chef-says.ts` has the words.
 - It rewards cooking and saving food. Never eating less or eating something past its date.
 - A missed week is a quiet gray mark. The chef never blames anyone.
@@ -183,7 +205,7 @@ Food and the chef feel alive, and controls answer the finger. The pieces are in
 
 ## Every platform
 
-- Phones: five bottom tabs and the + button. Tablets: a narrow rail. Desktop: a sidebar and more columns.
+- Phones: four sections and the +. Tablets: a narrow rail. Desktop: a sidebar and more columns.
 - Touch targets of 44 or more, safe areas respected, and the device's own date picker.
 - Selected is never shown by color alone.
 - Hovering fades by 15% at most, so text stays readable.

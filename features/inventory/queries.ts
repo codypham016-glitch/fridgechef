@@ -14,6 +14,9 @@ import {
   fetchIngredientsDatedBy,
   fetchKitchenOverview,
   fetchPreviousIngredient,
+  moveIngredient,
+  setIngredientsUsed,
+  type Whereabouts,
   INGREDIENT_PAGE_SIZE,
   removeIngredient,
   saveIngredient,
@@ -122,6 +125,16 @@ export const useRemoveIngredient = () => useKitchenMutation(removeIngredient);
 export const useSetIngredientUsed = () =>
   useKitchenMutation((input: { id: string; used: boolean }) =>
     setIngredientUsed(input.id, input.used),
+  );
+
+export const useSetIngredientsUsed = () =>
+  useKitchenMutation((input: { ids: readonly string[]; used: boolean }) =>
+    setIngredientsUsed(input.ids, input.used),
+  );
+
+export const useMoveIngredient = () =>
+  useKitchenMutation((input: { id: string; to: Whereabouts }) =>
+    moveIngredient(input.id, input.to),
   );
 
 export const useDiscardIngredient = () =>

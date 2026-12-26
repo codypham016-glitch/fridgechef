@@ -25,11 +25,13 @@ await page.goto(`${base}/login`);
 await page.getByLabel('Email').fill(person.email);
 await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
 await page.getByRole('button', { name: 'Sign in' }).click();
-await page.getByText('Use first').first().waitFor();
+await page.getByText('Eat me first').first().waitFor();
 
 const screens = [
   ['home', '/'],
   ['kitchen', '/kitchen'],
+  ['add-anything', '/add'],
+  ['check', '/check'],
   ['recipes', '/recipes'],
   ['recipe', `/recipes/${recipeIds[0]}`],
   ['week', '/recipes?section=week'],

@@ -137,6 +137,8 @@ export default function GroceriesScreen() {
   const shelf = choices.find(({ id }) => id === shelfId)!;
   return (
     <TabScreen
+      away
+      room={toShopping ? 'shopping' : 'kitchen'}
       title="Add groceries"
       summary={
         picks.length > 0

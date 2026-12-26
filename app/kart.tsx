@@ -55,12 +55,17 @@ export default function KartScreen() {
     return <KartRace key={round} build={build} onOver={finish} onStop={() => setRound(null)} />;
   }
   return (
-    <Screen wide onBack={close}>
+    <Screen
+      wide
+      title={result ? results[result.place - 1] : 'Produce Kart'}
+      summary={
+        !result &&
+        'Build a kart from your groceries and race it down the counter. Go around the butter and the flour.'
+      }
+      onBack={close}
+    >
       {result ? (
         <View role="status" style={[styles.result, result.place === 1 && styles.won]}>
-          <AppText variant="title" headingLevel={1} style={styles.big}>
-            {results[result.place - 1]}
-          </AppText>
           <AppText variant="strong">
             {formatSeconds(result.seconds)}
             {result.record ? ', your best time so far.' : `. Your best is ${formatSeconds(best!)}.`}
@@ -69,18 +74,9 @@ export default function KartScreen() {
           <Button label="Race again" onPress={race} style={styles.start} />
         </View>
       ) : (
-        <View style={styles.intro}>
-          <AppText variant="title" headingLevel={1} style={styles.big}>
-            Produce Kart
-          </AppText>
-          <AppText>
-            Build a kart from your groceries and race it down the counter. Go around the butter and
-            the flour.
-          </AppText>
-          {best !== null && (
-            <AppText variant="label">Your best on this device: {formatSeconds(best)}</AppText>
-          )}
-        </View>
+        best !== null && (
+          <AppText variant="label">Your best on this device: {formatSeconds(best)}</AppText>
+        )
       )}
       <KartGarage
         build={build}
@@ -102,8 +98,6 @@ function describeSlides(slides: number): string {
 }
 
 const styles = StyleSheet.create({
-  intro: { gap: spacing.xs, maxWidth: 560 },
-  big: { fontSize: 44, lineHeight: 46 },
   result: {
     gap: spacing.xs,
     padding: spacing.xl,

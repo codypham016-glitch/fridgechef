@@ -58,10 +58,10 @@ describe('the cookbook', () => {
     expect(all.filter(({ title }) => title === own.title)).toEqual([own]);
   });
 
-  it('credits every photograph, and has none without a recipe', () => {
+  it('has a credited photograph for every recipe, and none without one', () => {
     const slugs = new Set(cookbook.map(({ slug }) => slug));
-    for (const [slug, photo] of Object.entries(mealPhotos)) {
-      expect(slugs).toContain(slug);
+    expect(new Set(Object.keys(mealPhotos))).toEqual(slugs);
+    for (const photo of Object.values(mealPhotos)) {
       expect(photo.author).not.toBe('');
       expect(photo.license).toMatch(/^(CC|Public domain)/);
       if (!/^(CC0|Public domain)/.test(photo.license)) {

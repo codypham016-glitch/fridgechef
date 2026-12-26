@@ -2,7 +2,6 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ChoiceChips } from '@/components/common/choice-chips';
 import { ErrorNote, ErrorState } from '@/components/common/feedback';
@@ -35,7 +34,16 @@ export default function ShoppingItemScreen() {
   if (!item && found) setItem(found);
 
   return (
-    <Screen onBack={close}>
+    <Screen
+      title={
+        item
+          ? `Edit ${item.ingredient_name}`
+          : query.isSuccess
+            ? "This isn't on your list"
+            : undefined
+      }
+      onBack={close}
+    >
       {item ? (
         <ItemForm item={item} onDone={close} />
       ) : query.isPending ? (
@@ -47,12 +55,7 @@ export default function ShoppingItemScreen() {
           retrying={query.isFetching}
         />
       ) : (
-        <>
-          <AppText variant="title" headingLevel={1} style={styles.missing}>
-            This isn&apos;t on your list
-          </AppText>
-          <Button label="Go to Shopping" href="/shopping" replace style={styles.start} />
-        </>
+        <Button label="Go to Shopping" href="/shopping" replace style={styles.start} />
       )}
     </Screen>
   );
@@ -102,9 +105,6 @@ function ItemForm({ item, onDone }: { item: ShoppingItem; onDone: () => void }) 
 
   return (
     <>
-      <AppText variant="title" headingLevel={1} style={styles.title}>
-        Edit {item.ingredient_name}
-      </AppText>
       <View style={styles.fields}>
         <TextField
           label="Name"

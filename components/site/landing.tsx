@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
+import { Awning } from '@/components/common/awning';
 import { Button } from '@/components/common/button';
 import { ChefSays } from '@/components/common/chef';
 import { Appear, Fidget } from '@/components/common/motion';
@@ -11,7 +12,8 @@ import { Logo } from '@/components/common/logo';
 import { FoodDrawing } from '@/components/inventory/food-drawing';
 import { TipCards } from '@/components/inventory/make-it-last';
 import { WhatsIn } from '@/components/recipes/whats-in';
-import { colors, layout, spacing } from '@/constants/theme';
+import { kartColors } from '@/constants/game-art';
+import { colors, layout, rooms, spacing } from '@/constants/theme';
 import { keepingTip } from '@/features/inventory/keeping';
 import { categoryOf } from '@/features/inventory/starters';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
@@ -44,23 +46,27 @@ const benefits = [
 const steps = [
   {
     chapter: 'kitchen',
+    room: 'kitchen',
     title: 'Put your food in',
     text: 'Scan a barcode, tap what you see or type a list. What is closest to its date moves to the top.',
   },
   {
     chapter: 'recipes',
+    room: 'recipes',
     title: 'Pick a meal you can nearly make',
     text: 'Every recipe shows what you have, what is missing, and what could stand in for it.',
   },
   {
     chapter: 'shopping',
+    room: 'shopping',
     title: 'Buy only what is missing',
     text: 'Compare the cost at your stores, choose one, and get a list sorted by aisle.',
   },
   {
     chapter: 'cooking',
+    room: 'today',
     title: 'Cook one step at a time',
-    text: 'Big steps, timers that keep running, and your kitchen is up to date when you finish.',
+    text: 'Big steps and timers that keep running. When you finish, your kitchen is up to date and the leftovers are in it.',
   },
 ] as const;
 
@@ -166,13 +172,20 @@ export function Landing() {
       >
         <WhatsIn start={['Eggs', 'Cheddar', 'Spinach', 'Butter']} />
       </Band>
-      <Band title="From the fridge to the table">
-        <View role="list" style={styles.steps}>
+      <View role="region" aria-label="From the fridge to the table">
+        <View role="list">
           {steps.map((step, index) => (
-            <Step key={step.chapter} step={step} flipped={index % 2 === 1} />
+            <Step
+              key={step.chapter}
+              step={step}
+              flipped={index % 2 === 1}
+              under={
+                index + 1 < steps.length ? rooms[steps[index + 1]!.room].wall : kartColors.wall
+              }
+            />
           ))}
         </View>
-      </Band>
+      </View>
       <KartBand />
       <Band title="Make it last" text="A few ways to keep food fresh for longer.">
         <TipCards tips={keeping} />
@@ -212,7 +225,7 @@ function Band(props: { title: string; text?: string; tint?: string; children: Re
     >
       <Column>
         <View style={styles.bandTitle}>
-          <AppText variant="title" headingLevel={2}>
+          <AppText variant="display" headingLevel={2}>
             {props.title}
           </AppText>
           {props.text && <AppText style={styles.lead}>{props.text}</AppText>}
@@ -223,22 +236,36 @@ function Band(props: { title: string; text?: string; tint?: string; children: Re
   );
 }
 
-function Step({ step, flipped }: { step: (typeof steps)[number]; flipped: boolean }) {
+function Step({
+  step,
+  flipped,
+  under,
+}: {
+  step: (typeof steps)[number];
+  flipped: boolean;
+  under: string;
+}) {
   const wide = useBreakpoint() !== 'mobile';
   return (
-    <View
-      role="listitem"
-      style={[styles.step, wide && styles.stepRow, wide && flipped && styles.flipped]}
-    >
-      <View style={[styles.stepText, wide && styles.fill]}>
-        <AppText variant="title" headingLevel={3} style={wide && styles.stepTitle}>
-          {step.title}
-        </AppText>
-        <AppText style={styles.lead}>{step.text}</AppText>
+    <View role="listitem">
+      <View style={[styles.stepWall, { backgroundColor: rooms[step.room].wall }]}>
+        <Column>
+          <View style={[styles.step, wide && styles.stepRow, wide && flipped && styles.flipped]}>
+            <View style={[styles.stepText, wide && styles.fill]}>
+              <AppText variant={wide ? 'hero' : 'display'} color="onHeader" headingLevel={2}>
+                {step.title}
+              </AppText>
+              <AppText color="onHeader" style={styles.lead}>
+                {step.text}
+              </AppText>
+            </View>
+            <View style={[styles.stepPicture, wide && styles.fill]}>
+              <MovingPicture chapter={step.chapter} label={step.title} scale={wide ? 0.95 : 0.85} />
+            </View>
+          </View>
+        </Column>
       </View>
-      <View style={[styles.stepPicture, wide && styles.fill]}>
-        <MovingPicture chapter={step.chapter} label={step.title} scale={wide ? 0.95 : 0.85} />
-      </View>
+      <Awning room={step.room} under={under} />
     </View>
   );
 }
@@ -286,12 +313,11 @@ const styles = StyleSheet.create({
   },
   band: { paddingVertical: spacing.xxxl + spacing.md, backgroundColor: colors.paper },
   bandTitle: { marginBottom: spacing.xl, gap: spacing.xs },
-  steps: { gap: spacing.xxxl },
+  stepWall: { paddingTop: spacing.xxxl, paddingBottom: spacing.xl },
   step: { gap: spacing.xl, alignItems: 'center' },
   stepRow: { flexDirection: 'row', gap: spacing.xxxl },
   flipped: { flexDirection: 'row-reverse' },
   stepText: { gap: spacing.sm },
-  stepTitle: { fontSize: 40, lineHeight: 42 },
   stepPicture: { alignItems: 'center' },
   half: { width: '48%', flexGrow: 1 },
   fill: { flex: 1 },

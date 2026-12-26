@@ -208,6 +208,31 @@ export async function setIngredientUsed(id: string, used: boolean): Promise<void
   if (error) throw error;
 }
 
+/** Takes several foods out of the kitchen as used up, or puts them back, all or none. */
+export async function setIngredientsUsed(ids: readonly string[], used: boolean): Promise<void> {
+  const { error } = await getSupabase()
+    .from('ingredients')
+    .update({ consumed_at: used ? new Date().toISOString() : null })
+    .in('id', [...ids]);
+  if (error) throw error;
+}
+
+/** Where a food is and until when, which change together when it moves to the freezer. */
+export type Whereabouts = Pick<
+  Ingredient,
+  'storage_location' | 'spot' | 'expiration_date' | 'expiration_date_type'
+>;
+
+export async function moveIngredient(id: string, to: Whereabouts): Promise<void> {
+  const { error } = await getSupabase()
+    .from('ingredients')
+    .update(to)
+    .eq('id', id)
+    .select('id')
+    .single();
+  if (error) throw error;
+}
+
 /** Records food as thrown away and takes it out of the kitchen. */
 export async function discardIngredient(ingredient: Ingredient, reason: WasteReason) {
   const { error } = await getSupabase().rpc('discard_ingredient', {

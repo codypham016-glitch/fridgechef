@@ -28,6 +28,8 @@ import type { IngredientCategory } from '@/services/inventory';
 import { addDays } from '@/utils/dates';
 
 import { Enter, Tapped, useAfter, usePassed, useTrack } from './clock';
+import { MealPhotoFrame } from '@/components/recipes/meal-picture';
+import { mealPhotos } from '@/constants/meal-photos';
 import { ComingSoon, MiniButton, MiniScreen, STAGE } from './parts';
 
 type Food = readonly [name: string, category: IngredientCategory];
@@ -75,7 +77,7 @@ function AddFood() {
     ['Spinach', 'vegetables'],
   ];
   return (
-    <MiniScreen title="Add food" moods={[[6700, 'cheering']]}>
+    <MiniScreen room="kitchen" title="Add food" moods={[[6700, 'cheering']]}>
       <View style={styles.input}>
         <AppText variant="strong" numberOfLines={1} style={styles.fill}>
           {typed.slice(0, letters)}
@@ -131,6 +133,7 @@ const shelf: readonly { food: Food; days: number; amount: string; places: number
 function Kitchen() {
   return (
     <MiniScreen
+      room="kitchen"
       title="Kitchen"
       moods={[
         [SORT_AT + 500, 'worried'],
@@ -254,34 +257,33 @@ function Streak() {
 function Recipes() {
   const listed = useAfter(5600);
   const foods: readonly Food[] = [
-    ['Chicken breast', 'meat'],
     ['Spinach', 'vegetables'],
-    ['Lemon', 'fruits'],
-    ['Garlic', 'vegetables'],
+    ['Cheddar', 'dairy'],
+    ['Butter', 'dairy'],
   ];
   return (
-    <MiniScreen title="Recipes" moods={[[3000, 'cheering']]}>
+    <MiniScreen room="recipes" title="Recipes" moods={[[3000, 'cheering']]}>
       <Enter at={1900} style={styles.recipe}>
-        <View style={styles.recipeTop} />
+        <MealPhotoFrame photo={mealPhotos['spinach-omelette']!} height={118} />
         <View style={styles.recipeText}>
           <Enter at={2300}>
-            <AppText variant="heading">Lemon chicken with spinach</AppText>
-            <AppText variant="label">30 min, easy</AppText>
+            <AppText variant="heading">Spinach and cheddar omelette</AppText>
+            <AppText variant="label">11 min, easy</AppText>
           </Enter>
           <Enter at={3000} style={styles.line}>
             <Check size={18} strokeWidth={2.6} color={colors.leaf} />
             <AppText variant="strong" color="leaf">
-              You have 4 of 5
+              You have 3 of 4
             </AppText>
           </Enter>
           <Enter at={3700}>
-            <AppText>To buy: Honey</AppText>
+            <AppText>To buy: Eggs</AppText>
           </Enter>
           <Enter at={4400}>
             <Tapped at={5600}>
               <MiniButton
                 look={listed ? 'quiet' : 'primary'}
-                label={listed ? 'Honey is on your list' : 'Add 1 item to shopping list'}
+                label={listed ? 'Eggs are on your list' : 'Add 1 item to shopping list'}
               />
             </Tapped>
           </Enter>
@@ -290,7 +292,7 @@ function Recipes() {
       <View style={styles.recipeFoods}>
         {foods.map(([name, category], index) => (
           <Enter key={name} at={250 + index * 260} from="down">
-            <FoodPicture name={name} category={category} size={62} />
+            <FoodPicture name={name} category={category} size={48} />
           </Enter>
         ))}
       </View>
@@ -299,18 +301,19 @@ function Recipes() {
 }
 
 const PLAN_AT = 3300;
-const days: readonly { day: string; meal: string; food: Food; at: number }[] = [
-  { day: 'Mon', meal: 'Lemon chicken', food: ['Chicken breast', 'meat'], at: 600 },
-  { day: 'Tue', meal: 'Spinach omelette', food: ['Eggs', 'eggs'], at: PLAN_AT + 300 },
-  { day: 'Wed', meal: 'Tomato pasta', food: ['Pasta', 'pasta'], at: 1500 },
-  { day: 'Thu', meal: 'Salmon and rice', food: ['Salmon', 'seafood'], at: PLAN_AT + 550 },
-  { day: 'Fri', meal: 'Mushroom soup', food: ['Mushroom', 'vegetables'], at: PLAN_AT + 800 },
+const days: readonly { day: string; meal: string; slug: string; at: number }[] = [
+  { day: 'Mon', meal: 'Spinach omelette', slug: 'spinach-omelette', at: 600 },
+  { day: 'Tue', meal: 'Lemon salmon', slug: 'lemon-salmon', at: PLAN_AT + 300 },
+  { day: 'Wed', meal: 'Tomato pasta', slug: 'tomato-pasta', at: 1500 },
+  { day: 'Thu', meal: 'Fried rice', slug: 'fried-rice', at: PLAN_AT + 550 },
+  { day: 'Fri', meal: 'Beef and broccoli', slug: 'beef-broccoli', at: PLAN_AT + 800 },
 ];
 
 function Week() {
   const listed = useAfter(6300);
   return (
     <MiniScreen
+      room="recipes"
       title="My week"
       moods={[[PLAN_AT + 1100, 'cheering']]}
       tool={
@@ -320,14 +323,16 @@ function Week() {
       }
     >
       <View style={styles.days}>
-        {days.map(({ day, meal, food, at }) => (
+        {days.map(({ day, meal, slug, at }) => (
           <View key={day} style={styles.day}>
             <AppText variant="label" style={styles.dayName}>
               {day}
             </AppText>
             <View style={styles.slot}>
               <Enter at={at} from="down" style={styles.meal}>
-                <FoodPicture name={food[0]} category={food[1]} size={36} />
+                <View style={styles.mealPhoto}>
+                  <MealPhotoFrame photo={mealPhotos[slug]!} height={36} />
+                </View>
                 <AppText variant="strong" numberOfLines={1} style={styles.fill}>
                   {meal}
                 </AppText>
@@ -356,14 +361,14 @@ const aisles: readonly { aisle: string; items: readonly { food: Food; at: number
       { food: ['Bananas', 'fruits'], at: 2700 },
     ],
   },
-  { aisle: 'Pantry', items: [{ food: ['Honey', 'condiments'], at: 3400 }] },
-  { aisle: 'Dairy', items: [{ food: ['Yogurt', 'dairy'], at: 4100 }] },
+  { aisle: 'Pantry', items: [{ food: ['Pasta', 'pasta'], at: 3400 }] },
+  { aisle: 'Dairy', items: [{ food: ['Eggs', 'eggs'], at: 4100 }] },
 ];
 
 function Shopping() {
   const away = useAfter(5900);
   return (
-    <MiniScreen title="Shopping list" moods={[[5900, 'cheering']]}>
+    <MiniScreen room="shopping" title="Shopping" moods={[[5900, 'cheering']]}>
       {aisles.map(({ aisle, items }, index) => (
         <Enter key={aisle} at={200 + index * 250}>
           <AppText variant="label" style={styles.aisle}>
@@ -414,7 +419,7 @@ const seconds = Array.from({ length: 6 }, (_, index) => TIMER_AT + (index + 1) *
 function Cooking() {
   const next = useAfter(NEXT_AT);
   const started = useAfter(TIMER_AT);
-  const time = formatClock((600 - usePassed(seconds)) * 1000);
+  const time = formatClock((60 - usePassed(seconds)) * 1000);
   const step = next ? 2 : 1;
   return (
     <MiniScreen
@@ -436,25 +441,26 @@ function Cooking() {
     >
       <View style={styles.fill}>
         <Enter at={100} until={NEXT_AT + 50} style={styles.instruction}>
-          <AppText style={styles.big}>Cook the chicken in the oil until it is done inside.</AppText>
+          <AppText style={styles.big}>Melt the butter and wilt the spinach.</AppText>
           <View style={styles.chips}>
-            <MiniButton look="quiet" label="400 g chicken breast" />
-            <MiniButton look="quiet" label="2 tbsp olive oil" />
+            <MiniButton look="quiet" label="2 oz spinach" />
+            <MiniButton look="quiet" label="1 tbsp butter" />
           </View>
           <Tapped at={TIMER_AT}>
             <View style={styles.timer}>
               <TimerIcon size={24} color={colors.leaf} />
               <AppText style={started ? styles.time : styles.timeIdle}>
-                {started ? time : 'Start timer, 10 min'}
+                {started ? time : 'Start timer, 1 min'}
               </AppText>
             </View>
           </Tapped>
         </Enter>
         <Enter at={NEXT_AT + 200} style={styles.instruction}>
-          <AppText style={styles.big}>Add the garlic, lemon juice and honey.</AppText>
+          <AppText style={styles.big}>
+            Pour in the eggs and pull the edges toward the middle.
+          </AppText>
           <View style={styles.chips}>
-            <MiniButton look="quiet" label="1 lemon" />
-            <MiniButton look="quiet" label="1 tbsp honey" />
+            <MiniButton look="quiet" label="3 eggs" />
           </View>
           <View style={styles.chips}>
             <MiniButton
@@ -485,7 +491,7 @@ const groups: readonly { food: Food; label: string; meals: number }[] = [
 
 function Insights() {
   return (
-    <MiniScreen title="Nutrition insights">
+    <MiniScreen room="me" title="Nutrition insights">
       <View style={styles.groups}>
         {groups.map((group, index) => (
           <Group key={group.label} group={group} at={300 + index * 450} />
@@ -650,7 +656,7 @@ function Yours() {
     ['AI features', 'Off until you say yes'],
   ];
   return (
-    <MiniScreen title="Your preferences">
+    <MiniScreen room="me" title="Your preferences">
       <View style={styles.card}>
         {rows.map(([label, value], index) => (
           <Enter key={label} at={250 + index * 200} style={styles.setting}>
@@ -776,18 +782,16 @@ const styles = StyleSheet.create({
   },
 
   recipe: { borderRadius: radius.card, backgroundColor: colors.raised, overflow: 'hidden' },
-  recipeTop: { height: 94, backgroundColor: colors.forestTint },
-  recipeText: { padding: spacing.md, gap: spacing.sm },
+  recipeText: { padding: spacing.md, paddingTop: spacing.lg, gap: spacing.sm },
   recipeFoods: {
     position: 'absolute',
-    top: spacing.lg * 2,
-    left: spacing.lg,
-    right: spacing.lg,
-    paddingHorizontal: spacing.md,
+    top: 88,
+    right: spacing.xl,
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    gap: spacing.xs,
   },
 
+  mealPhoto: { width: 36, borderRadius: radius.pill, overflow: 'hidden' },
   days: { gap: 6 },
   day: { flexDirection: 'row', alignItems: 'center' },
   dayName: { width: 40 },

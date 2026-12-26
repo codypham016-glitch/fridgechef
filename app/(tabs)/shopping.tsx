@@ -95,7 +95,8 @@ export default function ShoppingScreen() {
   const left = list.filter((item) => !item.is_purchased).length;
   return (
     <TabScreen
-      title="Shopping list"
+      room="shopping"
+      title="Shopping"
       summary={list.length > 0 && (left > 0 ? `${pluralize(left, 'thing')} to buy` : 'All done')}
       actions={<IconButton onHeader icon={BookMarked} label="Saved lists" href="/shopping/saved" />}
       tools={<AddLine suggest={(typed) => suggestItems(typed, known)} onAdd={add} />}

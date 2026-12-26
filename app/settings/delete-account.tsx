@@ -33,10 +33,7 @@ export default function DeleteAccountScreen() {
   }
 
   return (
-    <Screen onBack={close}>
-      <AppText variant="title" headingLevel={1}>
-        Delete account
-      </AppText>
+    <Screen title="Delete account" onBack={close}>
       <View style={styles.content}>
         <AppText>
           This permanently deletes your profile, ingredients, recipes, meal plans, shopping lists

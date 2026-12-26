@@ -30,6 +30,7 @@ import { requestErrorMessage } from '@/utils/errors';
 
 import { PickFoods } from './pick-foods';
 import { RecipeCard } from './recipe-card';
+import { Usuals } from './usuals';
 import { WhatsIn } from './whats-in';
 
 const emptyMessages: Record<RecipeView, string> = {
@@ -43,15 +44,19 @@ const emptyMessages: Record<RecipeView, string> = {
 /** Ideas and saved recipes, compared with the kitchen. */
 export function RecipeBrowser({
   first = 'all',
+  use,
 }: {
-  /** What is shown to begin with. */ first?: RecipeView;
+  /** What is shown to begin with. */
+  first?: RecipeView;
+  /** The id of a food to cook with, chosen before coming here. */
+  use?: string;
 }) {
   const { today } = useNow();
   const { cards, stock, isError, isFetching, retry } = useRecipeCards(today);
   const wide = useBreakpoint() !== 'mobile';
   const [view, setView] = useState<RecipeView>(first);
   const [filters, setFilters] = useState(noFilters);
-  const [chosen, setChosen] = useState<readonly string[]>([]);
+  const [chosen, setChosen] = useState<readonly string[]>(use ? [use] : []);
   const [filtering, setFiltering] = useState(false);
 
   if (!cards || !stock) {
@@ -91,6 +96,7 @@ export function RecipeBrowser({
   const active = describeFilters(filters);
   return (
     <View style={styles.page}>
+      {foods.length === 0 && view === 'all' && !active && <Usuals cards={cards} />}
       <PickFoods stock={stock} today={today} value={chosen} onChange={setChosen} />
       <PillTabs onSheet label="Show" options={views} value={view} onChange={setView} />
       <Disclosure

@@ -2,7 +2,6 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ErrorState } from '@/components/common/feedback';
 import { LoadingRows } from '@/components/common/list';
@@ -29,10 +28,7 @@ export default function NewIngredientScreen() {
   }
 
   return (
-    <Screen onBack={close}>
-      <AppText variant="title" headingLevel={1}>
-        Add ingredient
-      </AppText>
+    <Screen title="Add ingredient" onBack={close}>
       {barcode ? (
         <ScannedProduct key={barcode} barcode={barcode} onSaved={handleSaved} onCancel={close} />
       ) : (

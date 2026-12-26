@@ -1,6 +1,7 @@
 import { foodDrawings, type FoodDrawing } from '@/constants/food-drawings';
-import type { ArtColor, FoodArt } from '@/constants/food-art';
+import { readArt, type ArtColor, type FoodArt } from '@/constants/food-art';
 import { drawingTints, type FoodTint } from '@/constants/food-tints';
+import { isLeftovers } from '@/features/cooking/leftovers';
 import { foodKey, groceries, shelves } from '@/features/groceries/catalog';
 
 /** Everyday names for foods that are drawn under another name. */
@@ -83,6 +84,8 @@ const stands = new Map(
   ),
 );
 
+const leftoverBox = readArt('dish sky orange');
+
 /** One of the drawings from the collection, by name, or one of our own. */
 export type FoodLook = FoodDrawing | FoodArt;
 
@@ -98,6 +101,7 @@ function lookOf(key: string): FoodLook | null {
  * thing is, so "organic baby spinach" is spinach, but "chicken casserole" gets no chicken.
  */
 export function findDrawing(name: string): FoodLook | null {
+  if (isLeftovers(name)) return leftoverBox;
   const words = foodKey(name).split(' ');
   for (let start = 0; start < words.length; start++) {
     const key = words.slice(start).join(' ');

@@ -49,10 +49,7 @@ export default function MyKitchenScreen() {
   });
 
   return (
-    <Screen onBack={close}>
-      <AppText variant="title" headingLevel={1}>
-        My kitchen
-      </AppText>
+    <Screen title="My kitchen" onBack={close}>
       <AppText>No two are the same. Fill in what helps and skip the rest.</AppText>
       {parts.map(({ title, Fields }) => (
         <Section key={title} title={title}>

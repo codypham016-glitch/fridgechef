@@ -1,3 +1,4 @@
+import { randomUUID } from 'expo-crypto';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -8,12 +9,14 @@ import { ChefSays } from '@/components/common/chef';
 import { ChoiceChips } from '@/components/common/choice-chips';
 import { ErrorNote } from '@/components/common/feedback';
 import { Section } from '@/components/common/list';
+import { Stepper } from '@/components/common/stepper';
 import { useToast } from '@/components/common/toast';
-import { colors, spacing } from '@/constants/theme';
+import { colors, foodColors, radius, spacing } from '@/constants/theme';
 import { CheckRow } from '@/components/common/check-row';
 import { useAccount } from '@/features/auth/use-account';
 import { useCooking } from '@/features/cooking/cooking-provider';
 import type { UsedFood } from '@/features/cooking/food';
+import { LEFTOVER_DAYS, leftoverFields } from '@/features/cooking/leftovers';
 import { useFinishCooking } from '@/features/cooking/queries';
 import {
   describeCalories,
@@ -23,11 +26,14 @@ import {
 } from '@/features/diary/diary';
 import { useSaveEntry } from '@/features/diary/queries';
 import { goToStep, type CookingSession } from '@/features/cooking/session';
+import { useAddIngredients } from '@/features/inventory/queries';
+import { MAX_SERVINGS } from '@/features/recipes/match';
 import { formatAmount } from '@/features/recipes/units';
 import { useBusy } from '@/hooks/use-busy';
 import { useNow } from '@/hooks/use-now';
 import type { CookingFeedback } from '@/services/cooking';
 import { requestErrorMessage } from '@/utils/errors';
+import { pluralize } from '@/utils/text';
 
 import { FoodConfetti } from './food-confetti';
 
@@ -59,6 +65,9 @@ export function FinishCooking(props: { session: CookingSession; food: readonly U
   const [log, setLog] = useState(daily !== null);
   const saveEntry = useSaveEntry();
   const [choices, setChoices] = useState<Readonly<Record<string, Outcome>>>({});
+  const [leftovers, setLeftovers] = useState(0);
+  const [leftoverId] = useState(randomUUID);
+  const addFood = useAddIngredients();
   const outcomeOf = (item: UsedFood) => choices[item.id] ?? suggested(item);
 
   async function save() {
@@ -78,6 +87,11 @@ export function FinishCooking(props: { session: CookingSession; food: readonly U
         mealId: session.mealId,
         today,
       });
+      if (leftovers > 0) {
+        await addFood.mutateAsync([
+          { id: leftoverId, ...leftoverFields(session.recipe.title, leftovers, today) },
+        ]);
+      }
       if (log) {
         await saveEntry.mutateAsync({
           // The same as the cooking's, so trying again never writes it down twice.
@@ -93,7 +107,7 @@ export function FinishCooking(props: { session: CookingSession; food: readonly U
     } catch {
       return;
     }
-    toast(changed.length > 0 ? 'Your kitchen is up to date' : 'Enjoy your meal');
+    toast(changed.length > 0 || leftovers > 0 ? 'Your kitchen is up to date' : 'Enjoy your meal');
     router.dismissTo('/');
     stop();
   }
@@ -143,13 +157,28 @@ export function FinishCooking(props: { session: CookingSession; food: readonly U
           </View>
         </Section>
       )}
+      <View style={styles.leftovers}>
+        <Stepper
+          label="Any leftovers?"
+          value={leftovers}
+          min={0}
+          max={MAX_SERVINGS}
+          format={(value) => (value === 0 ? 'None' : pluralize(value, 'serving'))}
+          onChange={setLeftovers}
+        />
+        <AppText variant="fine">
+          {leftovers > 0
+            ? `They go in your kitchen, to eat within ${LEFTOVER_DAYS} days.`
+            : 'Cooked food keeps 3 to 4 days in the refrigerator.'}
+        </AppText>
+      </View>
       <CheckRow
         label="Add my serving to what I ate"
         detail={describeCalories(eaten)}
         checked={log}
         onPress={() => setLog(!log)}
       />
-      {(finish.isError || saveEntry.isError) && !busy && (
+      {(finish.isError || saveEntry.isError || addFood.isError) && !busy && (
         <ErrorNote>{requestErrorMessage('save this')()}</ErrorNote>
       )}
       <View style={styles.actions}>
@@ -166,15 +195,19 @@ export function FinishCooking(props: { session: CookingSession; food: readonly U
           onPress={() => update((current) => goToStep(current, current.recipe.steps.length - 1))}
         />
       </View>
-      <AppText variant="fine">
-        Put leftovers in the refrigerator within 2 hours. Most cooked food keeps 3 to 4 days there.
-      </AppText>
+      <AppText variant="fine">Put leftovers in the refrigerator within 2 hours.</AppText>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   page: { gap: spacing.xl },
+  leftovers: {
+    padding: spacing.lg,
+    gap: spacing.sm,
+    borderRadius: radius.card,
+    backgroundColor: foodColors.blue.tile,
+  },
   card: { borderTopWidth: 1, borderTopColor: colors.rule },
   food: {
     gap: spacing.sm,

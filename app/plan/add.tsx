@@ -48,10 +48,12 @@ export default function AddMealScreen() {
   const { cards, stock, isError, isFetching, retry } = useRecipeCards(today);
 
   return (
-    <Screen onBack={close}>
-      <AppText variant="title" headingLevel={1} style={styles.title}>
-        {params.replace ? 'Choose another recipe' : params.recipe ? 'Add to my week' : 'Add a meal'}
-      </AppText>
+    <Screen
+      title={
+        params.replace ? 'Choose another recipe' : params.recipe ? 'Add to my week' : 'Add a meal'
+      }
+      onBack={close}
+    >
       {cards && stock && (plan.data || plan.isError) ? (
         <AddMeal
           cards={cards}
@@ -222,7 +224,6 @@ function Choice(props: {
 }
 
 const styles = StyleSheet.create({
-  title: { marginBottom: spacing.lg },
   form: { gap: spacing.xl },
   actions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg, rowGap: spacing.sm },
   cancel: { alignSelf: 'flex-start' },

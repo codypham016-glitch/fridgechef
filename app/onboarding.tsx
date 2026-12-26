@@ -86,19 +86,25 @@ export default function OnboardingScreen() {
   }
 
   return (
-    <Screen key={stepIndex}>
-      <View style={styles.top}>
-        <Logo height={56} />
-        <AppText variant="label">{`${stepIndex + 1} of ${steps.length}`}</AppText>
-      </View>
-      <View style={styles.title}>
-        <ChefSays size={104} mood={last ? 'cheering' : 'happy'}>
-          <AppText variant="title" headingLevel={1} style={styles.question}>
-            {step.title}
-          </AppText>
-          {step.subtitle && <AppText>{step.subtitle}</AppText>}
-        </ChefSays>
-      </View>
+    <Screen
+      key={stepIndex}
+      top={
+        <>
+          <View style={styles.top}>
+            <Logo height={56} />
+            <AppText variant="label">{`${stepIndex + 1} of ${steps.length}`}</AppText>
+          </View>
+          <View style={styles.title}>
+            <ChefSays size={104} mood={last ? 'cheering' : 'happy'}>
+              <AppText variant="title" headingLevel={1} style={styles.question}>
+                {step.title}
+              </AppText>
+              {step.subtitle && <AppText>{step.subtitle}</AppText>}
+            </ChefSays>
+          </View>
+        </>
+      }
+    >
       <View style={styles.fields}>
         <step.Fields values={form.values} errors={form.errors} set={form.set} />
       </View>
@@ -125,8 +131,8 @@ export default function OnboardingScreen() {
 
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: { marginTop: spacing.xxl },
+  title: { marginTop: spacing.lg },
   question: { fontSize: 27, lineHeight: 31 },
-  fields: { marginTop: spacing.xl, marginBottom: spacing.xxl, gap: spacing.xl },
+  fields: { marginBottom: spacing.xxl, gap: spacing.xl },
   actions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg },
 });

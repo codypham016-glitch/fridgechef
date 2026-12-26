@@ -8,10 +8,7 @@ import { useClose } from '@/hooks/use-close';
 
 export default function NutritionScreen() {
   return (
-    <Screen onBack={useClose('/profile')}>
-      <AppText variant="title" headingLevel={1}>
-        About nutrition
-      </AppText>
+    <Screen title="About nutrition" onBack={useClose('/profile')}>
       <Section title="Where the numbers come from" space="lg">
         <AppText>
           {brand.name} adds up the ingredients of a recipe with values for raw food from the US

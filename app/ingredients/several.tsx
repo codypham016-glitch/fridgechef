@@ -55,10 +55,10 @@ export default function AddSeveralScreen() {
   };
 
   return (
-    <Screen onBack={suggested ? () => setSuggested(null) : close}>
-      <AppText variant="title" headingLevel={1} style={styles.title}>
-        {suggested ? 'Check the list' : 'Add several'}
-      </AppText>
+    <Screen
+      title={suggested ? 'Check the list' : 'Add several'}
+      onBack={suggested ? () => setSuggested(null) : close}
+    >
       {suggested ? (
         <Confirm
           initial={suggested.drafts}
@@ -336,7 +336,6 @@ function Confirm(props: {
 }
 
 const styles = StyleSheet.create({
-  title: { marginBottom: spacing.lg },
   start: { alignSelf: 'flex-start' },
   error: { marginTop: spacing.lg, gap: spacing.md },
   actions: {

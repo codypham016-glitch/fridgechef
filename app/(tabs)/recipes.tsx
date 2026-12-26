@@ -16,7 +16,12 @@ const sections = [
 
 /** Finding something to cook, and planning when to cook it. The section is in the address. */
 export default function RecipesScreen() {
-  const params = useLocalSearchParams<{ section?: string; start?: string; view?: string }>();
+  const params = useLocalSearchParams<{
+    section?: string;
+    start?: string;
+    view?: string;
+    use?: string;
+  }>();
   const router = useRouter();
   const { today } = useNow();
   const section = params.section === 'week' ? 'week' : 'ideas';
@@ -24,6 +29,7 @@ export default function RecipesScreen() {
 
   return (
     <TabScreen
+      room="recipes"
       title={section === 'week' ? 'My week' : 'Recipes'}
       actions={
         section === 'week' ? (
@@ -56,7 +62,8 @@ export default function RecipesScreen() {
         />
       ) : (
         <RecipeBrowser
-          key={params.view}
+          key={`${params.view} ${params.use}`}
+          use={params.use}
           first={views.find(({ value }) => value === params.view)?.value}
         />
       )}
