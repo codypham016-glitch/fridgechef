@@ -142,6 +142,7 @@ function RootNavigator() {
             name="shopping/saved"
             options={{ presentation: 'modal', title: 'Saved lists' }}
           />
+          <Stack.Screen name="shopping/compare" options={{ title: 'Compare stores' }} />
           <Stack.Screen name="games/index" options={{ title: 'Fridge Catch' }} />
           <Stack.Screen
             name="games/play"
@@ -171,6 +172,8 @@ function RootNavigator() {
         <Stack.Screen name="tour" options={{ title: `Tour of ${brand.name}` }} />
         <Stack.Screen name="privacy" options={{ title: 'Privacy policy' }} />
         <Stack.Screen name="terms" options={{ title: 'Terms of use' }} />
+        <Stack.Screen name="photos" options={{ title: 'Photo credits' }} />
+        <Stack.Screen name="kart" options={{ title: 'Produce Kart' }} />
         <Stack.Screen name="support" options={{ title: 'Support' }} />
         <Stack.Screen name="delete-account" options={{ title: 'Delete your account' }} />
         {/* Reached from emails, whatever the sign-in state. */}

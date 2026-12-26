@@ -49,6 +49,7 @@ export function SiteLinks() {
       <Button variant="text" label="Tour" href="/tour" />
       <Button variant="text" label="Privacy" href="/privacy" />
       <Button variant="text" label="Terms" href="/terms" />
+      <Button variant="text" label="Photo credits" href="/photos" />
       <Button variant="text" label="Support" href="/support" />
       <Button variant="text" label="Delete an account" href="/delete-account" />
     </View>

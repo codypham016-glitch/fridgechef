@@ -16,6 +16,7 @@ import { useToast } from '@/components/common/toast';
 import { BuyMissing } from '@/components/recipes/buy-missing';
 import { IngredientLine } from '@/components/recipes/ingredient-line';
 import { stickersOf } from '@/components/recipes/recipe-card';
+import { PhotoCredit } from '@/components/recipes/photo-credit';
 import { RecipePicture } from '@/components/recipes/recipe-picture';
 import { colors, radius, spacing } from '@/constants/theme';
 import { useAccount } from '@/features/auth/use-account';
@@ -29,7 +30,8 @@ import {
 } from '@/features/recipes/browse';
 import { useCooking } from '@/features/cooking/cooking-provider';
 import { lacksFor } from '@/features/kitchen/setup';
-import { matchRecipe } from '@/features/recipes/match';
+import { enoughFor, matchRecipe, MAX_SERVINGS, type Enough } from '@/features/recipes/match';
+import { photoOf } from '@/features/recipes/photos';
 import { useRecipe, useSaveRecipe } from '@/features/recipes/queries';
 import { useStock } from '@/features/shopping/queries';
 import { useBusy } from '@/hooks/use-busy';
@@ -124,15 +126,21 @@ function RecipeDetails(props: {
   const { today } = useNow();
   const { preferences } = useAccount();
   const [servings, setServings] = useState(
-    planned && planned >= 1 && planned <= 20 ? Math.round(planned) : recipe.servings,
+    planned && planned >= 1 && planned <= MAX_SERVINGS ? Math.round(planned) : recipe.servings,
   );
   const { session, start } = useCooking();
   const cooking = session?.recipe.id === recipe.id;
   const match = matchRecipe(recipe, stock, today, servings, preferences.always_home);
+  const enough = enoughFor(recipe, stock, today, preferences.always_home);
+  const needed = match.ingredients.filter((item) =>
+    ['missing', 'short', 'past'].includes(item.status),
+  );
+  const here = match.ingredients.filter((item) => !needed.includes(item));
   const reasons = reasonsFor(recipe, match, preferences);
   const conflicts = conflictsWith(recipe, preferences);
   const lacks = lacksFor(recipe, preferences.kitchen_equipment);
   const diets = checkedDiets.filter((diet) => fitsDiet(recipe, diet));
+  const photo = photoOf(recipe.title);
   const facts = [
     ['Prep', formatMinutes(recipe.prep_minutes)],
     ['Cook', formatMinutes(recipe.cook_minutes)],
@@ -224,17 +232,51 @@ function RecipeDetails(props: {
             label="Servings"
             value={servings}
             min={1}
-            max={20}
+            max={MAX_SERVINGS}
             format={(value) => pluralize(value, 'serving')}
             onChange={setServings}
           />
         </View>
-        <ListCard label="Ingredients">
-          {match.ingredients.map((item) => (
-            <IngredientLine key={item.id} item={item} stock={stock} today={today} />
-          ))}
-        </ListCard>
-        <BuyMissing secondary missing={match.missing} stock={stock} />
+        {match.have > 0 && <HowMuch enough={enough} wanted={servings} />}
+        {(
+          [
+            ['To buy', needed],
+            ['At home', here],
+          ] as const
+        ).map(
+          ([title, items]) =>
+            items.length > 0 && (
+              <View key={title} style={styles.group}>
+                <AppText variant="strong" headingLevel={3}>
+                  {title}
+                </AppText>
+                <ListCard label={title}>
+                  {items.map((item) => (
+                    <IngredientLine
+                      key={item.id}
+                      item={item}
+                      stock={stock}
+                      today={today}
+                      limits={preferences}
+                    />
+                  ))}
+                </ListCard>
+              </View>
+            ),
+        )}
+        {match.missing.length > 0 && (
+          <View style={styles.buy}>
+            <Button
+              label="Compare the cost at stores"
+              variant="secondary"
+              href={{
+                pathname: '/shopping/compare',
+                params: { recipe: recipe.id, servings: String(servings) },
+              }}
+            />
+            <BuyMissing secondary missing={match.missing} stock={stock} />
+          </View>
+        )}
       </Section>
 
       {recipe.equipment.length > 0 && (
@@ -278,6 +320,7 @@ function RecipeDetails(props: {
             If you have an allergy, check every label and ask about cross-contact. {brand.name}{' '}
             can&apos;t guarantee that a recipe is free of an allergen.
           </AppText>
+          {photo && <PhotoCredit photo={photo} />}
           {recipe.source === 'ai' && (
             <AppText variant="fine">
               Written by AI and not tested in a kitchen. Salt, pepper and water aren&apos;t counted.
@@ -289,6 +332,22 @@ function RecipeDetails(props: {
         </View>
       </Section>
     </>
+  );
+}
+
+/** How far the food at home goes, when that isn't what was asked for. */
+function HowMuch({ enough, wanted }: { enough: Enough; wanted: number }) {
+  const { servings, runsOut, unsure } = enough;
+  if (servings === 0) return null;
+  const more = servings >= MAX_SERVINGS ? 'at least ' : '';
+  const first = joinWords(runsOut.slice(0, 2));
+  return (
+    <AppText style={styles.howMuch}>
+      Your kitchen has enough for {more}
+      {pluralize(servings, 'serving')}.
+      {servings < wanted && first && ` After that you run out of ${first}.`}
+      {unsure.length > 0 && ` Check how much ${joinWords(unsure)} you have.`}
+    </AppText>
   );
 }
 
@@ -341,6 +400,9 @@ const styles = StyleSheet.create({
   },
   fact: { gap: 2 },
   servings: { marginBottom: spacing.lg },
+  howMuch: { marginBottom: spacing.lg },
+  group: { gap: spacing.sm, marginBottom: spacing.lg },
+  buy: { gap: spacing.xs, alignItems: 'flex-start' },
   steps: { gap: spacing.lg },
   step: { flexDirection: 'row', gap: spacing.md },
   number: {

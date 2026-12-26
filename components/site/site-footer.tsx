@@ -12,6 +12,7 @@ const columns: readonly { title: string; links: readonly (readonly [string, Href
     title: brand.name,
     links: [
       ['Tour', '/tour'],
+      ['Produce Kart', '/kart'],
       ['Create account', '/signup'],
       ['Sign in', '/login'],
     ],
@@ -24,10 +25,11 @@ const columns: readonly { title: string; links: readonly (readonly [string, Href
     ],
   },
   {
-    title: 'Your data',
+    title: 'About',
     links: [
       ['Privacy', '/privacy'],
       ['Terms', '/terms'],
+      ['Photo credits', '/photos'],
     ],
   },
 ];

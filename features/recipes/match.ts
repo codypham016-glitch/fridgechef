@@ -152,6 +152,38 @@ export function matchRecipe(
   };
 }
 
+/** The most servings the servings picker offers. */
+export const MAX_SERVINGS = 20;
+
+export type Enough = {
+  /** How many servings the kitchen has food for. Stops counting at MAX_SERVINGS. */
+  servings: number;
+  /** What there is too little of for one serving more. */
+  runsOut: string[];
+  /** At home, but in an amount nobody recorded or that can't be compared. */
+  unsure: string[];
+};
+
+/** How much of a recipe the kitchen can make as it is. */
+export function enoughFor(
+  recipe: Pick<Recipe, 'servings' | 'ingredients'>,
+  stock: readonly StockItem[],
+  today: DateKey,
+  alwaysHome: readonly string[] = [],
+): Enough {
+  const names = (items: readonly MatchedIngredient[]) => items.map((item) => item.ingredient_name);
+  let match = matchRecipe(recipe, stock, today, 1, alwaysHome);
+  const unsure = names(
+    match.ingredients.filter(({ is_essential, status }) => is_essential && status === 'check'),
+  );
+  let servings = 0;
+  while (match.missing.length === 0 && servings < MAX_SERVINGS) {
+    servings += 1;
+    match = matchRecipe(recipe, stock, today, servings + 1, alwaysHome);
+  }
+  return { servings, runsOut: names(match.missing), unsure };
+}
+
 export type Availability = 'ready' | 'almost' | 'shopping';
 
 export function availabilityOf({ missing }: Pick<RecipeMatch, 'missing'>): Availability {

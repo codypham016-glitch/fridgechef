@@ -7,7 +7,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/common/app-text';
 import { ListRow } from '@/components/common/list';
 import { FoodPicture } from '@/components/inventory/food-picture';
-import { colors, spacing } from '@/constants/theme';
+import { colors, radius, spacing } from '@/constants/theme';
 import { describeDate } from '@/features/inventory/freshness';
 import {
   categoryOf,
@@ -16,6 +16,7 @@ import {
   type MatchedIngredient,
   type Status,
 } from '@/features/recipes/match';
+import { swapsFor } from '@/features/recipes/swaps';
 import { formatAmount } from '@/features/recipes/units';
 import type { StockItem } from '@/services/shopping';
 import { addDays, type DateKey } from '@/utils/dates';
@@ -54,11 +55,13 @@ export function IngredientLine(props: {
   item: MatchedIngredient;
   stock: readonly StockItem[];
   today: DateKey;
+  limits: Parameters<typeof swapsFor>[2];
 }) {
   const { item } = props;
   const status = describeStatus(item, props.today);
   const Icon = icons[item.status];
   const here = item.status === 'have' || item.status === 'staple';
+  const [swap] = here ? [] : swapsFor(item.ingredient_name, props.stock, props.limits, props.today);
   const amount = formatAmount(item.needed, item.unit) ?? 'to taste';
   return (
     <ListRow
@@ -85,7 +88,19 @@ export function IngredientLine(props: {
               </AppText>
             </View>
           )}
-          {item.swap && <AppText variant="fine">Or use {item.swap}</AppText>}
+          {swap ? (
+            <View style={[styles.swap, swap.atHome && styles.swapHere]}>
+              <AppText variant="label" color="ink">
+                Or use {swap.use.toLowerCase()}
+                {swap.atHome && ', which you have'}
+              </AppText>
+              <AppText variant="fine">
+                {swap.how}. {swap.effect}
+              </AppText>
+            </View>
+          ) : (
+            item.swap && <AppText variant="fine">Or use {item.swap}</AppText>
+          )}
         </>
       }
       end={<AppText variant="label">{amount}</AppText>}
@@ -96,4 +111,11 @@ export function IngredientLine(props: {
 const styles = StyleSheet.create({
   status: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs + 2 },
   fill: { flex: 1 },
+  swap: { marginTop: spacing.xs },
+  swapHere: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.control,
+    backgroundColor: colors.forestTint,
+  },
 });
