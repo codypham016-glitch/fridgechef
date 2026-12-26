@@ -5,6 +5,7 @@ import { Button } from '@/components/common/button';
 import { Touchable } from '@/components/common/touchable';
 import { FoodPicture, tileColor } from '@/components/inventory/food-picture';
 import { colors, radius, spacing } from '@/constants/theme';
+import { isLeftovers } from '@/features/cooking/leftovers';
 import { usableFoods } from '@/features/inventory/freshness';
 import type { StockItem } from '@/services/shopping';
 import type { DateKey } from '@/utils/dates';
@@ -21,7 +22,9 @@ export function PickFoods(props: {
   onChange: (value: readonly string[]) => void;
 }) {
   const { value, onChange } = props;
-  const foods = usableFoods(props.stock, props.today).slice(0, VISIBLE);
+  const foods = usableFoods(props.stock, props.today)
+    .filter(({ name }) => !isLeftovers(name))
+    .slice(0, VISIBLE);
   if (foods.length < 2) return null;
   const full = value.length >= MAX_PICKED;
   return (

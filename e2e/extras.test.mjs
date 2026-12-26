@@ -93,7 +93,7 @@ test('picked foods narrow the recipes, and stores are compared for what is missi
   const { page, faults } = await signedIn(person);
   await page.goto(`${APP}/recipes`);
   await page.getByRole('checkbox', { name: 'Strawberries' }).click();
-  await page.getByRole('link', { name: /Oatmeal with berries/ }).waitFor();
+  await page.getByRole('link', { name: /French toast/ }).waitFor();
   assert.equal(await page.getByRole('link', { name: /Tomato and pea pasta/ }).count(), 0);
 
   await page.goto(`${APP}/recipes/${recipeIds[0]}`);

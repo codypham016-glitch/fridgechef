@@ -52,12 +52,7 @@ export function RecipeCard(props: {
         pressedStyle={styles.active}
       >
         <View style={lead === 'beside' && styles.half}>
-          <RecipePicture
-            recipe={recipe}
-            stock={stock}
-            stickers={stickersOf(card)}
-            ratio={lead ? 3 / 2 : 4 / 3}
-          />
+          <RecipePicture recipe={recipe} stickers={stickersOf(card)} ratio={lead ? 3 / 2 : 4 / 3} />
           {recipe.is_favorite && (
             <View role="img" aria-label="Saved" style={styles.saved}>
               <Bookmark size={16} color={colors.leaf} fill={colors.leaf} aria-hidden />

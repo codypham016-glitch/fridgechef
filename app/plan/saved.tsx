@@ -36,10 +36,7 @@ export default function SavedWeeksScreen() {
   const close = useClose({ pathname: '/recipes', params: { section: 'week' } });
 
   return (
-    <Screen onBack={close}>
-      <AppText variant="title" headingLevel={1} style={styles.title}>
-        Saved weeks
-      </AppText>
+    <Screen title="Saved weeks" onBack={close}>
       {saved.isPending ? (
         <LoadingRows count={4} />
       ) : saved.isLoadingError ? (
@@ -190,7 +187,6 @@ function SaveCurrent({ count, start }: { count: number; start: DateKey }) {
 }
 
 const styles = StyleSheet.create({
-  title: { marginTop: spacing.sm, marginBottom: spacing.lg },
   list: { gap: spacing.md },
   row: {
     paddingTop: spacing.md,

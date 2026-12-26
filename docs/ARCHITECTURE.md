@@ -123,7 +123,7 @@ never counts, and throwing it away never costs anything: a streak must not be a 
 **Every kitchen is described by its owner.** `user_preferences` holds appliances, food that never runs out, named
 places and a note, and `features/kitchen/setup.ts` has the rules. Empty means "not told", so nothing is
 flagged. Food someone always has counts as at home in every recipe and in the week, unless what is there is
-past its date. A recipe that names a missing appliance says so, and isn't offered under "Cook today". The
+past its date. A recipe that names a missing appliance says so, and isn't offered on Today. The
 note goes to the AI with every request for recipes, a plan or help. It never replaces the allergy list, which
 is what recipes are checked against. `ingredients.spot` holds the name of a place as words, so removing a
 place leaves its food alone.
@@ -202,7 +202,7 @@ Other stores get a web search for their ad. Check these addresses now and then, 
 
 - Tokens are in `constants/theme.ts`, and components never use raw colors. Text pairs are tested for
   WCAG AA contrast.
-- `components/common/tab-screen.tsx` is the frame of the five tabs: colored header, light sheet. `Screen`
+- `components/common/tab-screen.tsx` is the frame of the main sections: a wall in the room's color, an awning, the floor. `Screen`
   frames forms and details. `list.tsx` has `Section`, `ListCard` and `ListRow`, and `grid.tsx` the tiles.
 - `constants/groceries.ts` lists the groceries people can pick from: foods, their types, and brands that make
   them. Add one there and it can be searched, suggested, drawn and sorted into an aisle.

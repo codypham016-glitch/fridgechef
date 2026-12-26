@@ -15,15 +15,20 @@ import { useHome } from '@/hooks/use-home';
 export function SitePage(props: { title: string; intro?: string; children: ReactNode }) {
   const close = useClose(useHome());
   return (
-    <Screen>
-      <View style={styles.top}>
-        <Button variant="text" label="Back" onPress={close} />
-        <HomeLogo height={48} />
-      </View>
-      <AppText variant="title" headingLevel={1}>
-        {props.title}
-      </AppText>
-      {props.intro && <AppText variant="label">{props.intro}</AppText>}
+    <Screen
+      top={
+        <>
+          <View style={styles.top}>
+            <Button variant="text" label="Back" onPress={close} />
+            <HomeLogo height={48} />
+          </View>
+          <AppText variant="title" headingLevel={1}>
+            {props.title}
+          </AppText>
+          {props.intro && <AppText color="headerSoft">{props.intro}</AppText>}
+        </>
+      }
+    >
       {props.children}
       <SiteLinks />
     </Screen>

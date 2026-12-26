@@ -1,13 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import Camera from 'lucide-react-native/icons/camera';
-import CookingPot from 'lucide-react-native/icons/cooking-pot';
-import Plus from 'lucide-react-native/icons/plus';
-import ScanBarcode from 'lucide-react-native/icons/scan-barcode';
 import Search from 'lucide-react-native/icons/search';
+import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import { useState } from 'react';
 
 import { Button } from '@/components/common/button';
-import { FloatingButton } from '@/components/common/floating-button';
 import { IconButton } from '@/components/common/icon-button';
 import { PillTabs } from '@/components/common/pill-tabs';
 import { TabScreen } from '@/components/common/tab-screen';
@@ -16,7 +12,6 @@ import { EmptyKitchen } from '@/components/inventory/empty-kitchen';
 import { Pantry } from '@/components/inventory/pantry';
 import { storageLocationOptions, storageLocations } from '@/features/inventory/options';
 import { useKitchenOverview } from '@/features/inventory/queries';
-import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useDebounced } from '@/hooks/use-debounced';
 import { useNow } from '@/hooks/use-now';
 import type { StorageLocation } from '@/services/inventory';
@@ -33,7 +28,6 @@ export default function KitchenScreen() {
   const router = useRouter();
   const { today } = useNow();
   const overview = useKitchenOverview(today);
-  const mobile = useBreakpoint() === 'mobile';
   const [searchText, setSearchText] = useState('');
   const search = useDebounced(searchText.trim(), SEARCH_DELAY_MS);
   const isEmpty = overview.data?.tracked_ingredients === 0;
@@ -43,17 +37,17 @@ export default function KitchenScreen() {
 
   return (
     <TabScreen
+      room="kitchen"
       title="Kitchen"
       actions={
         <>
-          {mobile ? (
-            <IconButton onHeader icon={CookingPot} label="My kitchen" href="/settings/kitchen" />
-          ) : (
-            <Button variant="secondary" label="My kitchen" href="/settings/kitchen" />
-          )}
-          <IconButton onHeader icon={ScanBarcode} label="Scan barcode" href="/ingredients/scan" />
-          <IconButton onHeader icon={Camera} label="Add several" href="/ingredients/several" />
-          {!mobile && <Button variant="accent" label="Add ingredient" href="/groceries" />}
+          {!isEmpty && <Button variant="accent" label="Fridge check" href="/check" />}
+          <IconButton
+            onHeader
+            icon={SlidersHorizontal}
+            label="My kitchen"
+            href="/settings/kitchen"
+          />
         </>
       }
       tools={
@@ -78,7 +72,6 @@ export default function KitchenScreen() {
           </>
         )
       }
-      floating={mobile && <FloatingButton icon={Plus} label="Add ingredient" href="/groceries" />}
     >
       {isEmpty ? (
         <EmptyKitchen />

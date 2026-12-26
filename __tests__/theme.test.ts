@@ -1,4 +1,4 @@
-import { colors, foodColors } from '@/constants/theme';
+import { colors, foodColors, rooms } from '@/constants/theme';
 import { breakpointFor } from '@/hooks/use-breakpoint';
 
 function luminance(hex: string) {
@@ -43,6 +43,17 @@ describe('colors', () => {
     ['onHeaderLift', 'headerLift'],
   ])('text in %s on %s meets WCAG AA (4.5:1)', (text, background) => {
     expect(contrast(colors[text], colors[background])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(Object.entries(rooms))('words can be read everywhere in the %s room', (_name, room) => {
+    for (const ground of [room.wall, room.stripe, room.floor]) {
+      expect(contrast(colors.ink, ground)).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(contrast(colors.headerSoft, room.wall)).toBeGreaterThanOrEqual(4.5);
+    for (const soft of [colors.inkSoft, colors.leaf, colors.rust]) {
+      expect(contrast(soft, room.floor)).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(contrast(colors.edge, room.floor)).toBeGreaterThanOrEqual(3);
   });
 
   it('input and chip edges are visible (3:1)', () => {

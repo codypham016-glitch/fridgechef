@@ -47,11 +47,14 @@ export function AuthLayout(props: { title: string; children: ReactNode }) {
         </View>
       )}
       <View style={styles.form}>
-        <Screen>
-          <View style={styles.logo}>
-            {/* Only the website has a front page to go back to. */}
-            {isWeb ? <HomeLogo height={88} /> : <Logo height={88} />}
-          </View>
+        <Screen
+          top={
+            <View style={styles.logo}>
+              {/* Only the website has a front page to go back to. */}
+              {isWeb ? <HomeLogo height={88} /> : <Logo height={88} />}
+            </View>
+          }
+        >
           {isWeb && <Button variant="text" label="Back to the homepage" href="/welcome" />}
           <AppText variant="title" headingLevel={1}>
             {props.title}
@@ -75,6 +78,6 @@ const styles = StyleSheet.create({
   },
   foods: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   form: { flex: 1 },
-  logo: { alignItems: 'center', marginBottom: spacing.xl },
+  logo: { alignItems: 'center' },
   fields: { marginTop: spacing.lg, gap: spacing.lg },
 });

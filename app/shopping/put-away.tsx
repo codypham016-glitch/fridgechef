@@ -41,10 +41,7 @@ export default function PutAwayScreen() {
   if (!items && bought && bought.length > 0 && !stock.isPending) setItems(bought);
 
   return (
-    <Screen onBack={close}>
-      <AppText variant="title" headingLevel={1} style={styles.title}>
-        Put away
-      </AppText>
+    <Screen title="Put away" onBack={close}>
       {items ? (
         <PutAwayForm items={items} stock={stock.data ?? []} onDone={close} />
       ) : list.isLoadingError ? (
@@ -145,7 +142,6 @@ function PutAwayForm(props: {
 }
 
 const styles = StyleSheet.create({
-  title: { marginBottom: spacing.lg },
   start: { alignSelf: 'flex-start', marginTop: spacing.lg },
   error: { marginTop: spacing.xl },
   actions: { marginTop: spacing.xl, flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg },

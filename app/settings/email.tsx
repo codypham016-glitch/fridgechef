@@ -29,10 +29,7 @@ export default function EmailScreen() {
   });
 
   return (
-    <Screen onBack={close}>
-      <AppText variant="title" headingLevel={1} style={styles.title}>
-        Change your email
-      </AppText>
+    <Screen title="Change your email" onBack={close}>
       {sentTo ? (
         <View role="status" style={styles.form}>
           <AppText>
@@ -69,7 +66,6 @@ export default function EmailScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { marginTop: spacing.sm, marginBottom: spacing.lg },
   form: { gap: spacing.lg },
   start: { alignSelf: 'flex-start' },
 });

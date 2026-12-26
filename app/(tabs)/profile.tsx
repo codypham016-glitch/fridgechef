@@ -8,7 +8,10 @@ import { Button } from '@/components/common/button';
 import { ErrorNote } from '@/components/common/feedback';
 import { ListCard, ListRow, Section } from '@/components/common/list';
 import { TabScreen } from '@/components/common/tab-screen';
-import { spacing } from '@/constants/theme';
+import { Touchable } from '@/components/common/touchable';
+import { FoodDrawing } from '@/components/inventory/food-drawing';
+import { radius, rooms, spacing } from '@/constants/theme';
+import { findDrawing } from '@/features/inventory/food-picture';
 import { authErrorMessage } from '@/features/auth/errors';
 import { goalLabel } from '@/features/nutrition/goals';
 import { useAccount } from '@/features/auth/use-account';
@@ -16,6 +19,18 @@ import { experienceOptions } from '@/features/preferences/options';
 import { wantsReminders } from '@/features/reminders/plan-reminders';
 import { signOut } from '@/services/auth';
 import { pluralize } from '@/utils/text';
+
+const yours = [
+  { label: 'What I ate', href: '/diary', food: 'Avocado', color: rooms.me.wall },
+  { label: 'Cooking lessons', href: '/lessons', food: 'Carrots', color: rooms.recipes.wall },
+  {
+    label: 'Saved recipes',
+    href: '/recipes?view=saved',
+    food: 'Tomatoes',
+    color: rooms.kitchen.wall,
+  },
+  { label: 'Games', href: '/games', food: 'Strawberries', color: rooms.today.wall },
+] as const;
 
 export default function ProfileScreen() {
   const { profile, preferences, email } = useAccount();
@@ -64,14 +79,27 @@ export default function ProfileScreen() {
   ] as const;
 
   return (
-    <TabScreen title={profile.full_name || 'Profile'}>
+    <TabScreen room="me" title={profile.full_name || 'Profile'}>
       <Section title="Yours" space="none">
-        <ListCard label="Yours">
-          <ListRow title="What I ate" href="/diary" />
-          <ListRow title="Cooking lessons" href="/lessons" />
-          <ListRow title="Saved recipes" href="/recipes?view=saved" />
-          <ListRow title="Games" href="/games" />
-        </ListCard>
+        <View role="list" aria-label="Yours" style={styles.yours}>
+          {yours.map(({ label, href, food, color }) => {
+            const drawing = findDrawing(food);
+            return (
+              <View key={label} role="listitem" style={styles.cell}>
+                <Touchable
+                  squish
+                  href={href}
+                  baseStyle={[styles.tile, { backgroundColor: color }]}
+                  hoverStyle={styles.dim}
+                  pressedStyle={styles.dim}
+                >
+                  {drawing && <FoodDrawing drawing={drawing} size={64} mood="happy" />}
+                  <AppText variant="heading">{label}</AppText>
+                </Touchable>
+              </View>
+            );
+          })}
+        </View>
       </Section>
 
       <Section
@@ -180,6 +208,17 @@ function Facts({ rows }: { rows: readonly Fact[] }) {
 }
 
 const styles = StyleSheet.create({
+  yours: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  cell: { flexGrow: 1, flexBasis: 150 },
+  tile: {
+    flexGrow: 1,
+    minHeight: 128,
+    padding: spacing.lg,
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    borderRadius: radius.card,
+  },
+  dim: { opacity: 0.88 },
   value: { textAlign: 'right' },
   skipped: { padding: spacing.sm },
   credit: { marginTop: spacing.xxl },

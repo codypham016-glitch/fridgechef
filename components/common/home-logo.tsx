@@ -11,9 +11,9 @@ export function HomeLogo(props: {
   height: number;
   /** The picture alone, where the name is too small to read. */
   mark?: boolean;
+  onForest?: boolean;
 }) {
   const home = useHome();
-  const Picture = props.mark ? LogoMark : Logo;
   return (
     <Touchable
       squish
@@ -23,7 +23,11 @@ export function HomeLogo(props: {
       hoverStyle={styles.active}
       pressedStyle={styles.active}
     >
-      <Picture height={props.height} />
+      {props.mark ? (
+        <LogoMark height={props.height} />
+      ) : (
+        <Logo height={props.height} onForest={props.onForest} />
+      )}
     </Touchable>
   );
 }

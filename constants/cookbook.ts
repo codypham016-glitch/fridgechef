@@ -179,6 +179,7 @@ export const cookbook: readonly CookbookRecipe[] = [
       [0.5, 'cup', 'Milk'],
       [1, 'tbsp', 'Butter'],
       [0.5, 'tsp', 'Cinnamon', 'optional'],
+      [6, 'oz', 'Strawberries', 'optional'],
       [null, null, 'Maple syrup', 'optional'],
     ],
     steps: [
@@ -189,7 +190,7 @@ export const cookbook: readonly CookbookRecipe[] = [
         180,
       ],
       ['Turn and cook the other side until golden and no longer wet in the middle.', 180],
-      ['Serve warm with maple syrup or any fruit that needs eating.'],
+      ['Serve warm with maple syrup and strawberries, or any other fruit that needs eating.'],
     ],
   },
   {
@@ -771,7 +772,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   },
   {
     slug: 'oatmeal',
-    title: 'Oatmeal with berries',
+    title: 'Oatmeal with blueberries',
     description: 'Creamy oats, and the berries that won’t last until the weekend.',
     meals: ['breakfast'],
     prep: 2,
@@ -782,13 +783,16 @@ export const cookbook: readonly CookbookRecipe[] = [
     ingredients: [
       [1, 'cup', 'Oats'],
       [1, 'cup', 'Milk'],
-      [6, 'oz', 'Strawberries'],
+      [6, 'oz', 'Blueberries'],
+      [1, 'oz', 'Walnuts', 'optional'],
       [1, 'tbsp', 'Honey', 'optional'],
     ],
     steps: [
       ['Put the oats, milk, a cup of water and a pinch of salt in a saucepan over medium heat.'],
       ['Stir often until thick and creamy.', 360],
-      ['Slice the strawberries. Spoon the oatmeal into bowls and top with the berries and honey.'],
+      [
+        'Chop the walnuts. Spoon the oatmeal into bowls and top with the blueberries, walnuts and honey.',
+      ],
     ],
   },
   {

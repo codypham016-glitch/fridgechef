@@ -5,6 +5,7 @@ import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, floatShadow, isWeb, MIN_TOUCH_TARGET, radius, spacing } from '@/constants/theme';
+import { BAR_HEIGHT } from '@/hooks/use-bar-clearance';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 
 import { AppText } from './app-text';
@@ -15,7 +16,7 @@ const VISIBLE_MS = 4000;
 /** Longer when there is something to press. */
 const ACTION_VISIBLE_MS = 10_000;
 /** Keeps messages above the bottom tabs on phones. */
-const TAB_BAR_CLEARANCE = 76;
+const TAB_BAR_CLEARANCE = BAR_HEIGHT + spacing.xl;
 
 type ToastOptions = {
   action?: { label: string; onPress: () => void };

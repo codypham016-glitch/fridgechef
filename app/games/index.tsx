@@ -37,16 +37,14 @@ export default function GamesScreen() {
   const scale = width / FIELD.width;
 
   return (
-    <Screen wide={desktop} onBack={useClose('/')}>
+    <Screen
+      wide={desktop}
+      title="Fridge Catch"
+      summary={`Slide your chef to catch fresh food, and dodge the mold. ${season.treatNames} are worth the most.`}
+      onBack={useClose('/')}
+    >
       <View style={desktop && styles.columns}>
         <View style={desktop && styles.left}>
-          <AppText variant="title" headingLevel={1}>
-            Fridge Catch
-          </AppText>
-          <AppText style={styles.how}>
-            Slide your chef to catch fresh food, and dodge the mold. {season.treatNames} are worth
-            the most.
-          </AppText>
           <View
             aria-hidden
             onLayout={(event) => setWidth(event.nativeEvent.layout.width)}

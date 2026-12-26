@@ -34,7 +34,7 @@ export const colors = {
   /** The header of the main sections, and what lies on it. */
   header: '#FFD45E',
   onHeader: '#17352A',
-  headerSoft: '#4F4313',
+  headerSoft: '#33422F',
   headerLift: '#FFFFFF',
   onHeaderLift: '#17352A',
 
@@ -51,6 +51,19 @@ export const colors = {
   /** Night at 72%, behind controls that lie over the camera. */
   scrim: 'rgba(23, 53, 42, 0.78)',
 };
+
+/**
+ * Every main section is a room of its own color: `wall` behind the title, `stripe` in the awning under it,
+ * and `floor`, a pale tint of the same color that the content lies on. Text on all three is ink.
+ */
+export const rooms = {
+  today: { wall: '#FFD45E', stripe: '#F9C136', floor: '#FFF6DC' },
+  kitchen: { wall: '#A9DDD0', stripe: '#86C9B9', floor: '#EAF6F2' },
+  recipes: { wall: '#FFB36B', stripe: '#F79B45', floor: '#FFF2E3' },
+  shopping: { wall: '#FFB5A3', stripe: '#F59A85', floor: '#FFF0EB' },
+  me: { wall: '#BBD9F3', stripe: '#9AC4E8', floor: '#EDF5FC' },
+} as const;
+export type Room = keyof typeof rooms;
 
 /**
  * Behind pictures of food: a tile, and a line for its stand-in icon, one pair per kind. They carry no
@@ -90,7 +103,7 @@ export const radius = { control: 16, card: 24, sheet: 32, pill: 999 } as const;
 
 export const breakpoints = { tablet: 768, desktop: 1100 } as const;
 
-export const layout = { form: 560, page: 1200, sidebar: 224, rail: 96 } as const;
+export const layout = { form: 560, page: 1200, sidebar: 232, rail: 96 } as const;
 
 export const MIN_TOUCH_TARGET = 44;
 
@@ -103,6 +116,10 @@ export const fonts = {
 } as const;
 
 export const typography = {
+  /** The title of a main section on a computer, and of the front page. */
+  hero: { fontFamily: fonts.display, fontSize: 60, lineHeight: 60, letterSpacing: -1.4 },
+  /** The same on a phone. */
+  display: { fontFamily: fonts.display, fontSize: 40, lineHeight: 42, letterSpacing: -0.8 },
   title: { fontFamily: fonts.display, fontSize: 32, lineHeight: 36, letterSpacing: -0.4 },
   heading: { fontFamily: fonts.display, fontSize: 22, lineHeight: 27, letterSpacing: -0.1 },
   /** Words on a button. */

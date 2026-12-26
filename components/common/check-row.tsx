@@ -9,7 +9,7 @@ import { Touchable } from './touchable';
 /** A choice that is on or off, with a line about what it does. Belongs in a list. */
 export function CheckRow(props: {
   label: string;
-  detail: string;
+  detail?: string;
   checked: boolean;
   disabled?: boolean;
   onPress: () => void;
@@ -27,7 +27,7 @@ export function CheckRow(props: {
       <CheckMark checked={props.checked} />
       <View style={styles.text}>
         <AppText variant="strong">{props.label}</AppText>
-        <AppText variant="label">{props.detail}</AppText>
+        {props.detail && <AppText variant="label">{props.detail}</AppText>}
       </View>
     </Touchable>
   );
