@@ -6,6 +6,8 @@ const { readFileSync } = jest.requireActual<{
 }>('fs');
 
 it.each([
+  'README.md',
+  'docs/STORES.md',
   'public/index.html',
   'supabase/config.jsonc',
   'supabase/templates/confirmation.html',

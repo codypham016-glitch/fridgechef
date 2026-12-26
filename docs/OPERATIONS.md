@@ -1,12 +1,12 @@
-# Running FridgeChef
+# Running Pantrio
 
 ## Environments
 
-| Environment | App                                        | Database                  | Website                |
-| ----------- | ------------------------------------------ | ------------------------- | ---------------------- |
-| Development | `FridgeChef Dev`, `com.fridgechef.app.dev` | Local Supabase            | `npx expo start --web` |
-| Staging     | `FridgeChef Preview`, `….app.preview`      | A second Supabase project | Vercel preview         |
-| Production  | `FridgeChef`, `com.fridgechef.app`         | The production project    | Vercel production      |
+| Environment | App                                     | Database                  | Website                |
+| ----------- | --------------------------------------- | ------------------------- | ---------------------- |
+| Development | `Pantrio Dev`, `com.fridgechef.app.dev` | Local Supabase            | `npx expo start --web` |
+| Staging     | `Pantrio Preview`, `….app.preview`      | A second Supabase project | Vercel preview         |
+| Production  | `Pantrio`, `com.fridgechef.app`         | The production project    | Vercel production      |
 
 The three apps install next to each other, because `eas.json` sets `APP_VARIANT` for each profile. Give
 staging its own values of every `EXPO_PUBLIC_*` setting, in the `preview` environment on expo.dev and
@@ -116,7 +116,7 @@ Check that they write from the account's address. To delete: Authentication > Us
 the folder with their id in the `ingredient-photos` bucket. Every table follows by itself. To send a copy:
 export the rows with their `user_id` from the tables in `supabase/migrations`.
 
-## If FridgeChef ever charges
+## If Pantrio ever charges
 
 It is free, and there is no payment code. These are the places where a paid option would go:
 

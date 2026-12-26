@@ -1,4 +1,4 @@
-# FridgeChef
+# Pantrio
 
 Everything in your kitchen, working together. One React Native + Expo codebase for web, iOS and
 Android, with Supabase behind it.

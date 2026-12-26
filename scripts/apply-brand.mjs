@@ -1,5 +1,6 @@
 // Carries the name in constants/brand.json to the files that can't read it, and draws the app icons
-// from assets/brand/mark.svg. Run it after changing either: node scripts/apply-brand.mjs
+// from assets/brand/mark.svg. Run it after changing either:
+// node scripts/apply-brand.mjs && npx prettier --write docs
 import { Buffer } from 'node:buffer';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +12,13 @@ const read = (path) => readFileSync(at(path), 'utf8');
 const { name } = JSON.parse(read('constants/brand.json'));
 const before = read('public/index.html').match(/name="application-name" content="([^"]+)"/)[1];
 const files = [
+  'CLAUDE.md',
+  'README.md',
+  'docs/DESIGN.md',
+  'docs/OPERATIONS.md',
+  'docs/REFERENCES.md',
+  'docs/RELEASE.md',
+  'docs/STORES.md',
   'public/index.html',
   'supabase/config.jsonc',
   'supabase/templates/confirmation.html',

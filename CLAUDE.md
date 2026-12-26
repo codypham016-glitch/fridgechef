@@ -1,4 +1,4 @@
-# FridgeChef
+# Pantrio
 
 - Read `docs/DESIGN.md` before building or changing any screen.
 - `docs/REFERENCES.md` has the apps the product owner chose as references, for looks and behavior, and how

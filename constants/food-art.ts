@@ -1,5 +1,5 @@
 /**
- * FridgeChef's own drawings of groceries, for packages and for types of a food that would otherwise
+ * The app's own drawings of groceries, for packages and for types of a food that would otherwise
  * look the same. Each is a shape in two colors with a small sign of what is inside, in the style of
  * the drawings in `food-drawings.ts`: 48 by 48, flat fills, a dark ink outline. The packages are
  * made up. Never copy a real brand's logo, colors or package.

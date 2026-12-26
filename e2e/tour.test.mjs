@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { APP, useBrowser, visitor } from './browser.mjs';
+import { brand } from './brand.mjs';
 
 useBrowser();
 
@@ -11,7 +12,7 @@ test('a visitor watches the tour, pauses it, looks around and skips it', async (
   const { page, faults } = await visitor();
   await page.goto(APP);
   await page.getByRole('link', { name: 'Watch the tour' }).click();
-  await heading(page, 'Meet FridgeChef').waitFor();
+  await heading(page, `Meet ${brand.name}`).waitFor();
   // It moves on by itself.
   await heading(page, 'Put your food in').waitFor();
 
@@ -33,7 +34,7 @@ test('the tour ends with a way to start, and can be watched again', async () => 
   await page.goto(`${APP}/tour`);
   await page.getByRole('button', { name: '12. Start' }).click();
   await page.getByRole('button', { name: 'Watch again' }).click();
-  await heading(page, 'Meet FridgeChef').waitFor();
+  await heading(page, `Meet ${brand.name}`).waitFor();
   await page.getByRole('button', { name: '12. Start' }).click();
   await page.getByRole('button', { name: 'Create a free account' }).click();
   await page.getByLabel('Your name').waitFor();

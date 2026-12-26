@@ -15,7 +15,7 @@ checks for automated visitors, so those notes come from its store pictures and S
 | SuperCook    | Bold header holding a white search field, with a white sheet rounded over it, sideways rows    |
 | Samsung Food | Light gray page, white groups, heavy sans headings, a picture beside each shopping item        |
 
-Patterns only. The logo, colors, drawings and words are FridgeChef's own.
+Patterns only. The logo, colors, drawings and words are Pantrio's own.
 
 ## What we took for motion
 

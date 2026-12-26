@@ -1,4 +1,4 @@
-# USDA food = the names FridgeChef knows it by | what one of it weighs, in grams
+# USDA food = the names the app knows it by | what one of it weighs, in grams
 # Raw and plain unless the name says otherwise. In the last part "=182" is one apple and "clove=3" one
 # clove. Weights are copied from the same USDA entry, and the build script checks that they are there.
 Apples, raw, with skin (Includes foods for USDA's Food Distribution Program) = apple | =182

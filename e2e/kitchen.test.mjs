@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { APP, signedIn, useBrowser } from './browser.mjs';
+import { brand } from './brand.mjs';
 import { admin, createPerson, fillKitchen } from './support.mjs';
 
 useBrowser();
@@ -379,9 +380,9 @@ test('someone describes their own kitchen, and food and recipes follow it', asyn
   await page.getByRole('checkbox', { name: 'Stovetop' }).click();
   await page.getByRole('checkbox', { name: 'Honey' }).click();
   await page.getByLabel('In the freezer').fill('Garage freezer');
-  await page.getByLabel('What should FridgeChef know?').fill('My son is allergic to nuts.');
+  await page.getByLabel(`What should ${brand.name} know?`).fill('My son is allergic to nuts.');
   await page.getByText('Add allergies in Preferences too.').waitFor();
-  await page.getByLabel('What should FridgeChef know?').fill('Our oven runs hot.');
+  await page.getByLabel(`What should ${brand.name} know?`).fill('Our oven runs hot.');
   await page.getByRole('button', { name: 'Save my kitchen' }).click();
   await page.getByText('Your kitchen is saved').waitFor();
   const [saved] = await rows('user_preferences', person.id);

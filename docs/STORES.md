@@ -6,12 +6,14 @@ last compared with the app on December 25, 2026.
 
 ## Listing
 
-**Name:** not settled. Google Play already has a
-[FridgeChef](https://play.google.com/store/apps/details?id=com.fridgechef.mint) that does nearly the same,
-and [FridgeChef: AI Recipe Maker](https://play.google.com/store/apps/details?id=com.fridgechef.ai). The App
-Store has a FridgeChef AI. Apple asks for a unique name (2.3.7) and Google rejects titles that can be mistaken
-for another app ([impersonation](https://support.google.com/googleplay/android-developer/answer/9888374?hl=en)).
-Choose before the first upload: `com.fridgechef.app` can't change after it.
+**Name:** in `constants/brand.json`, chosen by the product owner on December 26, 2026, knowing that other pantry and
+recipe apps on the App Store use the same word:
+[1](https://apps.apple.com/app/id6759448752), [2](https://apps.apple.com/ca/app/pantrio/id6744987550),
+[3](https://apps.apple.com/us/app/id6762813456). The bare name may be refused at upload, so have a longer title
+ready, up to 30 characters. Apple asks for a unique name (2.3.7) and rejects copycats (4.1), and Google rejects
+titles that can be mistaken for another app
+([impersonation](https://support.google.com/googleplay/android-developer/answer/9888374?hl=en)). No trademark
+search was done. Settle it before the first upload: `com.fridgechef.app` can't change after it.
 **Subtitle** (Apple, 30 characters): Cook what you have
 **Short description** (Google, 80 characters): Track your food, cook what needs using, and shop only for what is missing.
 **Category:** Food & Drink
@@ -23,7 +25,7 @@ Choose before the first upload: `com.fridgechef.app` can't change after it.
 
 > Know what is in your kitchen, and use it.
 >
-> FridgeChef keeps track of the food you have and when it should be used. Add it by typing, by scanning a
+> Pantrio keeps track of the food you have and when it should be used. Add it by typing, by scanning a
 > barcode, or from a photo of your shelf.
 >
 > - See what to use first
@@ -33,10 +35,10 @@ Choose before the first upload: `com.fridgechef.app` can't change after it.
 > - Cook step by step, with timers that keep running
 > - Read your kitchen and cross off your list without a connection
 >
-> Tell FridgeChef about allergies and diets, and it leaves out recipes that name those foods. The check
+> Tell Pantrio about allergies and diets, and it leaves out recipes that name those foods. The check
 > goes by ingredient names. Always read the labels.
 >
-> FridgeChef is not a medical device and does not diagnose, treat, cure, or prevent any medical condition.
+> Pantrio is not a medical device and does not diagnose, treat, cure, or prevent any medical condition.
 > Nutrition values are estimates. Ask a doctor or dietitian before you change your diet for your health.
 >
 > Recipes, plans and photo reading are written by AI and can be wrong. They are optional: nothing is sent
@@ -59,7 +61,7 @@ Google also needs a 1024×500 feature graphic and a 512×512 icon.
 
 ## Notes for the reviewer
 
-> FridgeChef needs an account, because it keeps the same kitchen on all of someone's devices. Please use: [create a test account on production with some food, recipes
+> Pantrio needs an account, because it keeps the same kitchen on all of someone's devices. Please use: [create a test account on production with some food, recipes
 > and a planned week, and put its email and password here].
 >
 > AI features (Recipes > Find recipes) ask for permission first and name the provider, Anthropic. Every AI
@@ -187,9 +189,9 @@ of October 16, 2026, and with Google's policies up to its
 
 - Age signals. Since June 2026 in Texas, and from January 1, 2027 in California, laws expect apps from the stores
   to ask the store for someone's age range: Apple's Declared Age Range API and Google's Play Age Signals.
-  FridgeChef doesn't yet. Ask the lawyer who reads the terms what applies, and build it before the first release.
+  Pantrio doesn't yet. Ask the lawyer who reads the terms what applies, and build it before the first release.
 - [Restore Credentials](https://support.google.com/googleplay/android-developer/answer/17492799): from April 2027
-  Google wants people to stay signed in when they move to a new Android phone. FridgeChef doesn't do this yet.
+  Google wants people to stay signed in when they move to a new Android phone. Pantrio doesn't do this yet.
 - Apple requires the iOS 27 SDK from April 2027. Expect to upgrade Expo for it.
 
 **If a leaderboard or game comes in**

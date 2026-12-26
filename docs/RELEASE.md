@@ -34,15 +34,14 @@ guest access, calories, food scores, weight goals and medical conditions. Added 
 because the USDA table has no reliable values for it.
 
 **Known package warnings:** `npm audit` reports some in tools used to build and test, and in parts of
-`react-native-svg` that FridgeChef doesn't use. None of the affected code is in the built website or apps.
+`react-native-svg` that Pantrio doesn't use. None of the affected code is in the built website or apps.
 Look again with every Expo upgrade.
 
 ## Needs your accounts
 
 In this order. None of it can be done without you, and nothing goes live by itself.
 
-1. **Name and address.** The name FridgeChef is already used in both stores: see Listing in STORES.md, and
-   settle it first. Who runs the app, and a support email you read: `EXPO_PUBLIC_LEGAL_NAME` and
+1. **Name and address.** Other apps already use the name: see Listing in STORES.md. Who runs the app, and a support email you read: `EXPO_PUBLIC_LEGAL_NAME` and
    `EXPO_PUBLIC_SUPPORT_EMAIL`. Have a lawyer read `/privacy` and `/terms`, which are drafts.
 2. **Supabase:** a production and a staging project. Pro for production, for daily backups. README, Option B.
 3. **Email:** an SMTP service and a domain. Without it only your own team can sign up.

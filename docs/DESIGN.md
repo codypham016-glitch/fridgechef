@@ -1,6 +1,6 @@
 # Design direction
 
-How FridgeChef looks and reads. Read it before building or changing a screen. It replaces the earlier
+How Pantrio looks and reads. Read it before building or changing a screen. It replaces the earlier
 "kitchen ledger" direction: the product owner chose the apps in [REFERENCES.md](REFERENCES.md) as the
 visual reference, gave us the logo, picked the "Little chef" look, and on December 26, 2026 asked for the app to be completely different on the same
 foundation.
@@ -82,8 +82,8 @@ your food, and the food itself has faces.
 ## Logo
 
 - The chef in `assets/brand/mark.svg`, with the name in live Gabarito letters beside it. The product owner may
-  still change the name: edit `constants/brand.json`, then run `node scripts/apply-brand.mjs`, which also draws
-  the app icons and the favicon. Never type the name in a screen, use `brand.name`.
+  still change the name: edit `constants/brand.json`, then run `node scripts/apply-brand.mjs`, which also
+  carries it to the documents and emails and draws the icons. Never type the name in a screen, use `brand.name`.
 - On white, off-white or the yellow header. The lettering is dark green and disappears on dark green.
 - `Logo` where the name can be read, from about 130 wide. `LogoMark` in smaller places.
 

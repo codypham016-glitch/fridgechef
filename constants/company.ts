@@ -1,5 +1,5 @@
 /**
- * Who runs FridgeChef, for the legal pages and the stores. The values come from the environment, so
+ * Who runs the app, for the legal pages and the stores. The values come from the environment, so
  * nobody ships a made-up address: `npm run check:release` fails while one is missing.
  */
 export const company = {

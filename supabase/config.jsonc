@@ -289,15 +289,15 @@
       // Links carry a token hash, so they work even when opened on a different device.
       "template": {
         "confirmation": {
-          "subject": "Confirm your FridgeChef email",
+          "subject": "Confirm your Pantrio email",
           "content_path": "./supabase/templates/confirmation.html"
         },
         "recovery": {
-          "subject": "Reset your FridgeChef password",
+          "subject": "Reset your Pantrio password",
           "content_path": "./supabase/templates/recovery.html"
         },
         "email_change": {
-          "subject": "Confirm your new FridgeChef email",
+          "subject": "Confirm your new Pantrio email",
           "content_path": "./supabase/templates/email_change.html"
         }
       },

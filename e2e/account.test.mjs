@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 
 import { APP, signedIn, signIn, useBrowser, visitor } from './browser.mjs';
+import { brand } from './brand.mjs';
 import { admin, createPerson, fillKitchen, PASSWORD, readEmail } from './support.mjs';
 
 useBrowser();
@@ -159,7 +160,7 @@ test('public pages open without an account and link to each other', async () => 
     ['Privacy', 'Privacy policy'],
     ['Terms', 'Terms of use'],
     ['Support', 'Support'],
-    ['Delete an account', 'Delete your FridgeChef account'],
+    ['Delete an account', `Delete your ${brand.name} account`],
   ]) {
     await page.getByRole('link', { name: link, exact: true }).last().click();
     await page.getByRole('heading', { name: title, exact: true }).waitFor();
