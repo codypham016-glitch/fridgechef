@@ -13,9 +13,18 @@ import { CACHE_MS, queryClient } from './query-client';
  */
 const PREFIX = 'cache:';
 /** Raise this when the shape of what the services return changes. */
-const CACHE_VERSION = '2';
+const CACHE_VERSION = '3';
 /** The first part of a query's key. Photo links expire, so they stay out. */
-const kept = new Set(['account', 'kitchen', 'recipes', 'shopping', 'plan', 'games']);
+const kept = new Set([
+  'account',
+  'kitchen',
+  'recipes',
+  'shopping',
+  'plan',
+  'games',
+  'diary',
+  'lessons',
+]);
 
 /** Fills the app with what was kept, then keeps it up to date. Returns how to stop. */
 export async function openCache(userId: string): Promise<() => void> {

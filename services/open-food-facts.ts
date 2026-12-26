@@ -39,22 +39,80 @@ const responseSchema = z.object({
     .nullish(),
 });
 
-/** Null when the database does not know the product, or knows nothing useful about it. */
-export async function fetchProduct(barcode: string): Promise<ProductDetails | null> {
+async function request(barcode: string, fields: string): Promise<unknown> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    const response = await fetch(`${API}/${barcode}?fields=${FIELDS}`, {
+    const response = await fetch(`${API}/${barcode}?fields=${fields}`, {
       signal: controller.signal,
       // Browsers send their own.
       headers: Platform.OS === 'web' ? undefined : { 'User-Agent': `${brand.name}/1.0` },
     });
     if (response.status === 404) return null;
     if (!response.ok) throw new Error(`Product lookup failed with ${response.status}`);
-    return parseProduct(await response.json());
+    return await response.json();
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** Null when the database does not know the product, or knows nothing useful about it. */
+export async function fetchProduct(barcode: string): Promise<ProductDetails | null> {
+  const body = await request(barcode, FIELDS);
+  return body === null ? null : parseProduct(body);
+}
+
+export type ProductNutrition = {
+  name: string;
+  /** What the label says for 100 g or 100 ml. */
+  per100: Record<'calories' | 'protein' | 'carbs' | 'fat', number | null>;
+  /** One serving in grams or milliliters, when the label names one. */
+  serving: number | null;
+};
+
+const amount = z.coerce.number().min(0).max(1000).nullish().catch(null);
+const nutritionSchema = z.object({
+  product: z
+    .object({
+      product_name: text,
+      product_name_en: text,
+      serving_quantity: amount,
+      nutriments: z
+        .object({
+          'energy-kcal_100g': amount,
+          proteins_100g: amount,
+          carbohydrates_100g: amount,
+          fat_100g: amount,
+        })
+        .nullish()
+        .catch(null),
+    })
+    .nullish(),
+});
+
+/** What the label says is in a product. Null when nobody has copied it into the database. */
+export async function fetchNutrition(barcode: string): Promise<ProductNutrition | null> {
+  const fields = 'product_name,product_name_en,serving_quantity,nutriments';
+  const body = await request(barcode, fields);
+  return body === null ? null : parseNutrition(body);
+}
+
+export function parseNutrition(body: unknown): ProductNutrition | null {
+  const { product } = nutritionSchema.parse(body);
+  const name = clean(product?.product_name_en) ?? clean(product?.product_name);
+  const values = product?.nutriments;
+  const calories = values?.['energy-kcal_100g'] ?? null;
+  if (!name || !values || calories === null) return null;
+  return {
+    name,
+    per100: {
+      calories,
+      protein: values.proteins_100g ?? null,
+      carbs: values.carbohydrates_100g ?? null,
+      fat: values.fat_100g ?? null,
+    },
+    serving: product?.serving_quantity || null,
+  };
 }
 
 export function parseProduct(body: unknown): ProductDetails | null {

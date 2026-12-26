@@ -143,6 +143,11 @@ function RootNavigator() {
             options={{ presentation: 'modal', title: 'Saved lists' }}
           />
           <Stack.Screen name="shopping/compare" options={{ title: 'Compare stores' }} />
+          <Stack.Screen name="diary/index" options={{ title: 'What I ate' }} />
+          <Stack.Screen
+            name="diary/add"
+            options={{ presentation: 'modal', title: 'What did you eat?' }}
+          />
           <Stack.Screen name="games/index" options={{ title: 'Fridge Catch' }} />
           <Stack.Screen
             name="games/play"

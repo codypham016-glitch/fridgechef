@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
@@ -12,16 +12,30 @@ import { colors, layout, spacing } from '@/constants/theme';
 import { normalizeBarcode } from '@/features/inventory/barcode';
 import { useClose } from '@/hooks/use-close';
 
+/** Scans for the kitchen or, with `for=diary`, for what someone ate. */
 export default function ScanScreen() {
+  const params = useLocalSearchParams<{ for?: string; date?: string; meal?: string }>();
+  const forDiary = params.for === 'diary';
   const router = useRouter();
-  const close = useClose('/kitchen');
+  const close = useClose(forDiary ? '/diary' : '/kitchen');
   const insets = useSafeAreaInsets();
   const [typing, setTyping] = useState(false);
   const [typed, setTyped] = useState('');
   const [error, setError] = useState<string>();
 
   const lookUp = (barcode: string) =>
-    router.replace({ pathname: '/ingredients/new', params: { barcode } });
+    router.replace(
+      forDiary
+        ? {
+            pathname: '/diary/add',
+            params: {
+              barcode,
+              ...(params.date && { date: params.date }),
+              ...(params.meal && { meal: params.meal }),
+            },
+          }
+        : { pathname: '/ingredients/new', params: { barcode } },
+    );
 
   function submitTyped() {
     const barcode = normalizeBarcode(typed);

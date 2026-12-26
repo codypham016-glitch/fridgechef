@@ -21,6 +21,8 @@ const sessionSchema = z.object({
     equipment: z.array(z.string()),
     source: z.enum(['ai', 'manual']),
     is_favorite: z.boolean(),
+    // Sessions kept by an older version don't have it.
+    source_url: z.string().nullable().default(null),
     created_at: z.string(),
     steps: z.array(z.object({ text: z.string(), timer_seconds: z.number().nullable() })).min(1),
     ingredients: z.array(

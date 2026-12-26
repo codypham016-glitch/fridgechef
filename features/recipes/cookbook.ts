@@ -44,6 +44,7 @@ function toRecipe(entry: CookbookRecipe, userId: string): Recipe {
     equipment: [...entry.tools],
     source: 'manual',
     is_favorite: false,
+    source_url: null,
     created_at: '2026-12-26T00:00:00Z',
     steps: entry.steps.map(([text, seconds]) => ({ text, timer_seconds: seconds ?? null })),
     ingredients: entry.ingredients.map(([quantity, unit, name, optional], index) => ({

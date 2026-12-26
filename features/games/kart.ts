@@ -257,7 +257,7 @@ function drive(racer: Racer, items: readonly Item[], seconds: number, time: numb
 
 /** How far ahead the others look, and how often they don't. */
 const LOOKS_AHEAD = 30;
-const MISSES = { roma: 0.15, dilly: 0.08 } as const;
+const MISSES = { roma: 0.3, dilly: 0.25 } as const;
 
 /** Goes around what lies ahead, except what this racer is bound to miss. */
 function autopilot(racer: Racer, items: readonly Item[]): Racer {

@@ -56,9 +56,11 @@ type RowProps = {
   /** Right-aligned. Amounts and dates belong here, in `label`. */
   end?: ReactNode;
   href?: Href;
+  /** For a row that chooses something on the same screen. */
+  onPress?: () => void;
 };
 
-export function ListRow({ title, detail, start, end, href }: RowProps) {
+export function ListRow({ title, detail, start, end, href, onPress }: RowProps) {
   const content = (
     <>
       {start}
@@ -72,9 +74,9 @@ export function ListRow({ title, detail, start, end, href }: RowProps) {
   );
   return (
     <View role="listitem" style={styles.item}>
-      {href ? (
+      {href || onPress ? (
         <Touchable
-          href={href}
+          {...(href ? { href } : { onPress, accessibilityRole: 'button' as const })}
           baseStyle={styles.row}
           hoverStyle={styles.rowActive}
           pressedStyle={styles.rowActive}

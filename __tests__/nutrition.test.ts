@@ -23,6 +23,7 @@ const recipe = (needs: Need[], changes: Partial<Recipe> = {}): Recipe => ({
   equipment: [],
   source: 'ai',
   is_favorite: false,
+  source_url: null,
   created_at: '2026-12-01T00:00:00Z',
   steps: [],
   ingredients: needs.map(([name, quantity = null, unit = null]) => ({
