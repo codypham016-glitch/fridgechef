@@ -101,7 +101,7 @@ export function NextMeal({ today, meal }: { today: DateKey; meal: RecipeMeal }) 
 const styles = StyleSheet.create({
   panel: { borderRadius: radius.sheet, padding: spacing.md, backgroundColor: colors.forest },
   alone: { padding: spacing.xl, gap: spacing.sm },
-  wide: { flexDirection: 'row', alignItems: 'stretch' },
+  wide: { flexDirection: 'row', alignItems: 'stretch', gap: spacing.lg },
   half: { flex: 1, minWidth: 0 },
   words: {
     justifyContent: 'center',
