@@ -130,6 +130,8 @@ Idea for later, not decided: a weekly mystery ingredient.
 
 - A 30-second game with a weekly leaderboard, a daily gift, outfits and kitchen decorations
 - Gifts for cooking and for using food in time
+- Bubbles with help, perfect catches and a dinner rush at the end
+- Sounds of our own in both games
 
 Next: spring, summer and fall, then Soup Stack and Snack Match. The tour doesn't show the game yet.
 
@@ -153,7 +155,7 @@ Still to do: choosing a named place while putting shopping away or adding severa
   corrections in words. Daily numbers, days in a row, water, exercise, weight and waist
 - Recipes from a link, a TikTok caption or pasted text
 - A cooking lesson a day, 30 in all, with a drawing for every step
-- Produce Kart
+- Produce Kart, with three tracks, jumps, eggs to throw, four rivals and a ghost of the best run
 
 Still to do:
 

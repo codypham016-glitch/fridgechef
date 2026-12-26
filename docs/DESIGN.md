@@ -69,17 +69,23 @@ your food, and the food itself has faces.
 
 ## Games
 
-- Produce Kart (`/kart`) is open without an account and keeps its best time on the device. Its karts and drivers
-  are food and our chef, with the shared colors in `constants/game-art.ts`. Every part has a good and a weak side.
-- One fixed scene, the chef's kitchen, in `components/games/kitchen-scene.tsx`. It has its own colors in
+- Produce Kart (`/kart`) is open without an account and keeps the best run on each track on the device, which
+  comes back as a ghost. Its karts and drivers are food and our chef, with the shared colors in
+  `constants/game-art.ts`. Every part has a good and a weak side.
+- Three tracks, each a place in the kitchen with its own wall, colors and trouble. A track is always laid out the
+  same, so people can learn it. The first is the easiest. Nobody wins by pressing buttons at random.
+- There is always something good to go for, not only things to avoid: blueberries, lunch bags, jumps, bubbles.
+- Everything a game does is told three ways: a drawing, a word or two that rise up, and a sound. The sounds are our own
+  (`scripts/build-game-sounds.mjs`), can be turned off on the game's screen, and never carry anything alone.
+- Fridge Catch has one scene, the chef's kitchen, in `components/games/kitchen-scene.tsx`. It has its own colors in
   `constants/game-art.ts`, with the ink outline of everything else.
 - Cute through simple, round shapes, dots for eyes and one clear expression. Everything is drawn by us. No
   characters, names or sounds that remind of a brand or another game.
 - Fresh food smiles. Mold is told by its fuzzy shape, stink lines and a grumpy face, not only by green. This
   is the only place where spoiled food gets a face.
 - A catch answers at once: the chef cheers and dips, and the points rise from the basket. The rules under
-  Motion are for the rest of the app: a game moves all the time. With less motion there is no snow, wobble or
-  dip.
+  Motion are for the rest of the app: a game moves all the time. With less motion there is no snow, wobble,
+  dip, shaking or streaks.
 - The games page may show more than one chef, because the outfits and the leaderboard are about them.
 - Gifts are fixed and shown beforehand. No chance, no countdown, no lost streak, nothing for eating less.
   Every gift can be had without playing.

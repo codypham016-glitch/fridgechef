@@ -165,6 +165,10 @@ app says so. `store_meal_plan` saves everything or nothing and never replaces a 
 `components/games/fridge-catch.tsx` runs them for each frame and moves a few reused views. The layout of the
 field is the same on every screen, so scores can be compared.
 
+`features/games/kart.ts` works the same way for Produce Kart. A step gives back a new race with the `events` that
+happened in it, and the screen turns those into words and sounds. Tracks are data: a length, a seed and what can be in the way.
+Change a seed or a length and old ghosts no longer fit, so give the track a new id as well.
+
 **Seasons are data.** `features/games/seasons.ts` lists what falls and what the chef wears by month. A new season
 also needs its window in `kitchen-scene.tsx`, its outfits, and rows in `game_gifts`.
 
