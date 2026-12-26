@@ -48,7 +48,10 @@ Still to do:
 - Where to buy: prices people write down, the cheapest store for each item, and grocery stores near a ZIP code
   with links to their weekly ads
 
-Left out: live prices and deals inside the app. No free source allows them for all stores, see
+- Deals near you: what the nearest Kroger store has on sale from the list, once its key is set. Tested only with
+  answers shaped like Kroger's documentation until then
+
+Left out: live prices and deals of every store inside the app. No permitted source has them all, see
 [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## 5. Meal planning: done
