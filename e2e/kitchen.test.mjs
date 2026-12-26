@@ -283,13 +283,47 @@ test('stores near a ZIP code are found, and a price says where something was che
   const entry = page.getByLabel('Add an item');
   await entry.fill('eggs');
   await entry.press('Enter');
-  await page.getByRole('link', { name: /Where to buy/ }).click();
+  // Kroger too: an answer shaped like its documentation, already read by our function.
+  const asked = [];
+  await page.route('**/functions/v1/kroger-deals', (route) => {
+    asked.push(route.request().postDataJSON());
+    return route.fulfill({
+      json: {
+        status: 'ok',
+        store: { name: 'Kroger - Test', address: '5150 Buffalo Speedway, Houston' },
+        foods: [
+          {
+            food: 'eggs',
+            items: [
+              {
+                id: '1',
+                name: 'Kroger® Large Eggs',
+                size: '12 ct',
+                regular: 3.99,
+                promo: 2.99,
+                url: null,
+              },
+            ],
+          },
+        ],
+      },
+      headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' },
+    });
+  });
+  await page.getByRole('link', { name: /Deals near you/ }).click();
 
   await page.getByLabel('ZIP code').fill('77005');
   await page.getByRole('button', { name: 'Find stores' }).click();
   await page.getByRole('button', { name: 'Weekly ad, ALDI' }).waitFor();
   assert.equal(await page.getByRole('button', { name: 'Weekly ad, H-E-B' }).count(), 1);
   await page.getByRole('button', { name: 'Search for its ad, Pop Super Market' }).waitFor();
+  await page.getByText('Kroger® Large Eggs').waitFor();
+  await page.getByText('12 ct, usually $3.99').waitFor();
+  assert.deepEqual(asked, [{ zip: '77005', foods: ['Eggs'] }]);
+
+  await page.goto(`${APP}/shopping`);
+  await page.getByText(/This week at .*ALDI/).waitFor();
+  await page.getByRole('link', { name: /Where to buy/ }).click();
 
   for (const [store, price] of [
     ['Target', '3.49'],
@@ -304,7 +338,6 @@ test('stores near a ZIP code are found, and a price says where something was che
     await page.getByRole('region', { name: store, exact: true }).waitFor();
   }
   await page.getByText(/3\.49 for 12 at Target/).waitFor();
-  await page.getByText('Cheapest for 1 thing on your list').waitFor();
   assert.equal((await rows('price_notes', person.id)).length, 2);
   assert.deepEqual(faults, []);
 });

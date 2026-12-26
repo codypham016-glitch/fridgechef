@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import BookMarked from 'lucide-react-native/icons/book-marked';
+import Store from 'lucide-react-native/icons/store';
+import Tag from 'lucide-react-native/icons/tag';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
@@ -13,7 +15,7 @@ import { AddChips } from '@/components/shopping/add-chips';
 import { AddTiles } from '@/components/shopping/add-tiles';
 import { AddLine } from '@/components/shopping/add-line';
 import { ItemRow } from '@/components/shopping/item-row';
-import { spacing } from '@/constants/theme';
+import { colors, spacing } from '@/constants/theme';
 import { planStores } from '@/features/shopping/prices';
 import { useAccount } from '@/features/auth/use-account';
 import { staplesToBuy } from '@/features/inventory/starters';
@@ -35,7 +37,10 @@ import {
   useSetItemsCleared,
   useShoppingList,
   useStock,
+  useStoresNear,
 } from '@/features/shopping/queries';
+import { nearbyStores } from '@/features/shopping/stores';
+import { useZip } from '@/features/shopping/zip';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useBusy, useRequestId } from '@/hooks/use-busy';
 import type { ShoppingItem } from '@/services/shopping';
@@ -107,6 +112,7 @@ export default function ShoppingScreen() {
         </View>
       )}
 
+      <Stores list={list} />
       <View style={beside && styles.columns}>
         <View style={beside && styles.main}>
           {query.isPending ? (
@@ -141,7 +147,7 @@ export default function ShoppingScreen() {
                   </ListCard>
                 </Section>
               ))}
-              <WhereToBuy list={list} />
+              <CompareStores />
               <Total list={list} />
               <CrossedOff items={list.filter((item) => item.is_purchased)} onError={setError} />
             </>
@@ -177,14 +183,55 @@ export default function ShoppingScreen() {
   );
 }
 
-/** Opens the stores around, and the prices people wrote down. */
-function WhereToBuy({ list }: { list: readonly ShoppingItem[] }) {
+/** The way to deals and to prices. Always at the top, also when the list is empty. */
+function Stores({ list }: { list: readonly ShoppingItem[] }) {
   const { stores } = planStores(list, usePriceNotes().data ?? []);
-  const { store } = useChosenStore();
   const priced = stores.reduce((sum, { items }) => sum + items.length, 0);
+  const { zip } = useZip();
+  const { data } = useStoresNear(zip);
+  const names = data
+    ? nearbyStores(data)
+        .slice(0, 3)
+        .map(({ name }) => name)
+    : [];
+  return (
+    <View style={styles.deals}>
+      <ListCard label="Stores">
+        <ListRow
+          title="Deals near you"
+          href="/shopping/deals"
+          start={<Tag size={24} color={colors.leaf} aria-hidden />}
+          detail={
+            <AppText variant="fine">
+              {names.length > 0
+                ? `This week at ${names.join(', ')} and more.`
+                : "This week's ads from every grocery store around you."}
+            </AppText>
+          }
+        />
+        <ListRow
+          title="Where to buy"
+          href="/shopping/prices"
+          start={<Store size={24} color={colors.leaf} aria-hidden />}
+          detail={
+            <AppText variant="fine">
+              {priced > 0
+                ? `You know the cheapest store for ${priced} of ${pluralize(list.length, 'thing')}.`
+                : 'Write down what you pay, and see which store was cheapest.'}
+            </AppText>
+          }
+        />
+      </ListCard>
+    </View>
+  );
+}
+
+/** Opens what the list costs at each store. */
+function CompareStores() {
+  const { store } = useChosenStore();
   return (
     <View style={styles.total}>
-      <ListCard label="Stores">
+      <ListCard label="Compare stores">
         <ListRow
           title={store ? `Shopping at ${store}` : 'Compare stores'}
           href="/shopping/compare"
@@ -193,17 +240,6 @@ function WhereToBuy({ list }: { list: readonly ShoppingItem[] }) {
               {store
                 ? 'Compare the cost again, or pick another store.'
                 : 'What this list costs at each store.'}
-            </AppText>
-          }
-        />
-        <ListRow
-          title="Where to buy"
-          href="/shopping/prices"
-          detail={
-            <AppText variant="fine">
-              {priced > 0
-                ? `You know the cheapest store for ${priced} of ${pluralize(list.length, 'thing')}.`
-                : 'Every grocery store around, their weekly ads and your own prices.'}
             </AppText>
           }
         />
@@ -287,6 +323,7 @@ const styles = StyleSheet.create({
   main: { flex: 3, minWidth: 0 },
   side: { flex: 2, minWidth: 0, gap: spacing.xl },
   below: { marginTop: spacing.xl, gap: spacing.xl },
+  deals: { marginBottom: spacing.xl },
   error: { marginBottom: spacing.lg },
   browse: { alignSelf: 'flex-start', marginTop: spacing.lg },
   total: { marginTop: spacing.xl },

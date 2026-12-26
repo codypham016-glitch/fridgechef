@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
@@ -25,10 +25,10 @@ import {
   useStoresNear,
 } from '@/features/shopping/queries';
 import { nearbyStores } from '@/features/shopping/stores';
+import { useZip } from '@/features/shopping/zip';
 import { useBusy } from '@/hooks/use-busy';
 import { useClose } from '@/hooks/use-close';
 import { useNow } from '@/hooks/use-now';
-import { readDraft } from '@/services/drafts';
 import type { MissingItem } from '@/services/recipes';
 import { requestErrorMessage } from '@/utils/errors';
 import { pluralize } from '@/utils/text';
@@ -179,7 +179,7 @@ function Compare(props: {
           loadingLabel="Making your list"
           onPress={() => run(makeList)}
         />
-        <Button variant="text" label="Find stores near me" href="/shopping/prices" />
+        <Button variant="text" label="Deals and stores near me" href="/shopping/deals" />
       </View>
       <Section title="About these prices">
         <AboutPrices />
@@ -190,16 +190,7 @@ function Compare(props: {
 
 /** The closest stores this person has no prices for, when they looked up a ZIP code before. */
 function useNearby(priced: readonly string[]) {
-  const [zip, setZip] = useState<string | null>(null);
-  useEffect(() => {
-    let current = true;
-    void readDraft('zip').then((kept) => {
-      if (current && typeof kept === 'string' && /^\d{5}$/.test(kept)) setZip(kept);
-    });
-    return () => {
-      current = false;
-    };
-  }, []);
+  const { zip } = useZip();
   const { data } = useStoresNear(zip);
   return (data ? nearbyStores(data) : [])
     .filter(({ name }) => !priced.includes(storeKey(name)))

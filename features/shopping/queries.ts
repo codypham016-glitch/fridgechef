@@ -21,6 +21,7 @@ import {
   type ShoppingItemFields,
 } from '@/services/shopping';
 import { queryClient } from '@/services/query-client';
+import { fetchKrogerSales } from '@/services/kroger';
 import { fetchStoresNear } from '@/services/stores';
 import type { DateKey } from '@/utils/dates';
 
@@ -83,6 +84,16 @@ export const useStoresNear = (zip: string | null) =>
     queryFn: () => fetchStoresNear(zip!),
     enabled: zip !== null,
     staleTime: 60 * 60 * 1000,
+  });
+
+/** What the nearest Kroger store has on sale. Never kept on the device: Kroger doesn't allow it. */
+export const useKrogerSales = (zip: string | null, foods: readonly string[]) =>
+  useQuery({
+    queryKey: ['kroger-sales', zip, foods],
+    queryFn: () => fetchKrogerSales(zip!, foods),
+    enabled: zip !== null && foods.length > 0,
+    staleTime: 60 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
   });
 
 const crossOffKey = [...shoppingKey, 'cross-off'] as const;

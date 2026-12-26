@@ -185,7 +185,16 @@ stores' prices on one screen, Open Prices has too few US stores, and other chain
 which needs no key and has every brand, but no prices. The app sends the ZIP code people type and never
 asks for the device's location. The ZIP code stays on the device until sign-out.
 
-**Deals are links.** There is no open feed of weekly ads, so `constants/store-chains.ts` holds each chain's own page.
+**Deals come from the stores themselves.** `/shopping/deals` has two sources. Kroger, with its other chains such as
+Ralphs, Fred Meyer and King Soopers, is the only US grocer with an open, free feed of sale prices. The `kroger-deals`
+function asks it for the foods on the list, with keys in `KROGER_CLIENT_ID` and `KROGER_CLIENT_SECRET`. Without them it
+answers `off` and the app leaves the section out. Kroger's rules: show names and prices unchanged, never beside other
+retailers' prices, store nothing. So the page shows no other prices, and the answer never goes into the copy on
+the device. The limit is 10,000 product searches a day, up to 12 for one visit.
+
+There is no open feed of weekly ads for the rest, so `constants/store-chains.ts` holds each chain's own page. Looked at
+again on December 26, 2026: services that sell weekly ads by ZIP code copy them from Flipp or the stores without saying
+they may, Walmart's needs an approved affiliate account, and MealMe sells store prices under a contract.
 Other stores get a web search for their ad. Check these addresses now and then, because stores move them.
 
 ## Differences from the PRD's suggested schema
