@@ -28,9 +28,18 @@ const kept = new Set([
 
 /** Fills the app with what was kept, then keeps it up to date. Returns how to stop. */
 export async function openCache(userId: string): Promise<() => void> {
+  let open = true;
+  // Copies are saved a moment late. One still waiting at sign-out must not come back afterwards.
+  const storage = {
+    getItem: (key: string) => AsyncStorage.getItem(key),
+    setItem: async (key: string, value: string) => {
+      if (open) await AsyncStorage.setItem(key, value);
+    },
+    removeItem: (key: string) => AsyncStorage.removeItem(key),
+  };
   const options = {
     queryClient,
-    persister: createAsyncStoragePersister({ storage: AsyncStorage, key: PREFIX + userId }),
+    persister: createAsyncStoragePersister({ storage, key: PREFIX + userId }),
     buster: CACHE_VERSION,
   };
   try {
@@ -40,13 +49,17 @@ export async function openCache(userId: string): Promise<() => void> {
   } catch {
     // Storage is blocked or damaged. Everything still loads from the server.
   }
-  return persistQueryClientSubscribe({
+  const unsubscribe = persistQueryClientSubscribe({
     ...options,
     dehydrateOptions: {
       shouldDehydrateQuery: ({ state, queryKey }) =>
         state.status === 'success' && kept.has(String(queryKey[0])),
     },
   });
+  return () => {
+    open = false;
+    unsubscribe();
+  };
 }
 
 /** Removes every account's copy and unfinished drafts. Others may use this device next. */
