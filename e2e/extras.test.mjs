@@ -177,3 +177,24 @@ test('a visitor builds a kart and finishes a race', async () => {
   await page.getByRole('button', { name: /Race again/ }).waitFor({ timeout: 90_000 });
   assert.deepEqual(faults, []);
 });
+
+test('someone specializes in a cuisine, sees it in Recipes and lets it go', async () => {
+  const person = await createPerson();
+  const { page, faults } = await signedIn(person);
+  const chosen = async () => (await rows('user_preferences', person.id))[0].favorite_cuisines;
+  const before = await chosen();
+  await page.goto(`${APP}/cuisines`);
+  await page.getByRole('link', { name: /^Thai\./ }).click();
+  await page.getByRole('heading', { name: 'Thai', exact: true }).waitFor();
+  await page.getByRole('button', { name: /^Specialize in this/ }).click();
+  await page.getByText('Thai dishes come first now').waitFor();
+  assert.deepEqual(await chosen(), [...before, 'Thai']);
+
+  await page.goto(`${APP}/recipes`);
+  await page.getByRole('heading', { name: 'Your cuisines' }).waitFor();
+  await page.getByRole('link', { name: /^Thai\./ }).click();
+  await page.getByRole('button', { name: /^Your cuisine/ }).click();
+  await page.getByText('Thai is off your list').waitFor();
+  assert.deepEqual(await chosen(), before);
+  assert.deepEqual(faults, []);
+});

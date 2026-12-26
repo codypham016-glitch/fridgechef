@@ -642,11 +642,11 @@ export const mealPhotos: Readonly<Record<string, MealPhoto>> = {
   },
   smoothie: {
     image: require('@/assets/meals/smoothie.webp'),
-    title: 'Strawberry smoothie from above (8868423660)',
-    author: 'Pamela Bates',
+    title: 'Glass of strawberry smoothie (6828826294)',
+    author: 'woodleywonderworks',
     license: 'CC BY 2.0',
     licenseUrl: 'https://creativecommons.org/licenses/by/2.0',
-    page: 'https://commons.wikimedia.org/wiki/File:Strawberry_smoothie_from_above_(8868423660).jpg',
+    page: 'https://commons.wikimedia.org/wiki/File:Glass_of_strawberry_smoothie_(6828826294).jpg',
   },
   'huevos-rancheros': {
     image: require('@/assets/meals/huevos-rancheros.webp'),
@@ -747,11 +747,11 @@ export const mealPhotos: Readonly<Record<string, MealPhoto>> = {
   },
   carbonara: {
     image: require('@/assets/meals/carbonara.webp'),
-    title: 'Spaghetti alla Carbonara (2)',
-    author: 'FakirNL',
-    license: 'CC BY-SA 3.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
-    page: 'https://commons.wikimedia.org/wiki/File:Spaghetti_alla_Carbonara_(2).jpg',
+    title: '-2019-01-28 Spaghetti carbonara, Cromer',
+    author: 'Kolforn',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    page: 'https://commons.wikimedia.org/wiki/File:-2019-01-28_Spaghetti_carbonara,_Cromer.JPG',
   },
   lasagna: {
     image: require('@/assets/meals/lasagna.webp'),
@@ -835,11 +835,11 @@ export const mealPhotos: Readonly<Record<string, MealPhoto>> = {
   },
   jambalaya: {
     image: require('@/assets/meals/jambalaya.webp'),
-    title: '24 Amazing Jambalaya',
-    author: 'Jason Lam',
+    title: 'Chicken and andouille sausage jambalaya',
+    author: 'Jessica Rossi',
     license: 'CC BY-SA 2.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0',
-    page: 'https://commons.wikimedia.org/wiki/File:24_Amazing_Jambalaya.jpg',
+    page: 'https://commons.wikimedia.org/wiki/File:Chicken_and_andouille_sausage_jambalaya.jpg',
   },
   paella: {
     image: require('@/assets/meals/paella.webp'),
@@ -1084,7 +1084,7 @@ export const mealPhotos: Readonly<Record<string, MealPhoto>> = {
   'carrot-cake': {
     image: require('@/assets/meals/carrot-cake.webp'),
     title: 'Rueblitorte',
-    author: 'http://rezeptewiki.org/wiki/Benutzer:At_u',
+    author: 'At u, Koch-Wiki (rezeptewiki.org)',
     license: 'CC BY-SA 3.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
     page: 'https://commons.wikimedia.org/wiki/File:Rueblitorte.jpg',
