@@ -142,6 +142,9 @@ has, and leave it out when there is nothing true to say.
 - The front page is a stack of wide bands. What waits for the Claude key says "Coming soon" there, as in the
   tour. No reviews, awards or numbers we don't have.
 
+- `MyCuisines` in Recipes shows the chosen cuisines with how many of their dishes were cooked. A cuisine's page has
+  one main button, and its count is only what was really cooked. No levels, no badges for nothing.
+
 ## A way out
 
 - A page that covers the navigation passes `onBack` to `Screen`, which puts Back and Home at the top. A Cancel

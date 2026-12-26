@@ -37,8 +37,10 @@ export function RecipeCard(props: {
   card: Card;
   stock: readonly StockItem[];
   lead?: 'stacked' | 'beside';
+  /** On a cuisine's page, where it counts. */
+  cooked?: boolean;
 }) {
-  const { card, stock, lead } = props;
+  const { card, stock, lead, cooked } = props;
   const { recipe, match, lacks } = card;
   const missing = describeMissing(match.missing);
   const useUp = describeUseUp(match);
@@ -68,6 +70,13 @@ export function RecipeCard(props: {
             {formatMinutes(totalMinutes(recipe))},{' '}
             {difficultyLabels[recipe.difficulty].toLowerCase()}
           </AppText>
+          {cooked && (
+            <View style={styles.cooked}>
+              <AppText variant="label" color="leaf">
+                You cooked this
+              </AppText>
+            </View>
+          )}
           {useUp && (
             <View style={styles.useUp}>
               <AppText variant="label" color="night">
@@ -115,6 +124,13 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: radius.pill,
     backgroundColor: colors.orangeTint,
+  },
+  cooked: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: spacing.sm + 2,
+    paddingVertical: 4,
+    borderRadius: radius.pill,
+    backgroundColor: colors.forestTint,
   },
   saved: {
     position: 'absolute',

@@ -55,6 +55,11 @@ prevents or treats anything.
 **The cookbook is code** (`constants/cookbook.ts`). Each person's copy gets an id worked out from theirs, and is only
 stored once they save, plan or cook it (`useKeepRecipe`), so the same recipe has one id before and after.
 
+**Cuisines** are code too (`constants/cuisines.ts`), and every dish of the cookbook says which it belongs to. The ones
+someone chose are names in `user_preferences.favorite_cuisines`, as onboarding always stored them. A chosen cuisine
+is worth a little more than one thing less to buy (`rankCards`): it never beats an allergy, a diet or what is at home.
+AI and imported recipes have no cuisine, because nothing says so reliably.
+
 **Recipes from a link** are read by the `import-recipe` function, because browsers can't open other sites. It takes
 the recipe that websites publish for search engines (JSON-LD), or a TikTok caption, and stores nothing. It refuses
 private addresses at every redirect and stops at a size and a time limit. People check the result before saving.

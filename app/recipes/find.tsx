@@ -18,6 +18,7 @@ import { AiNote, Limits } from '@/components/recipes/ai-limits';
 import { FoodChooser } from '@/components/recipes/food-chooser';
 import { spacing } from '@/constants/theme';
 import { useAccount } from '@/features/auth/use-account';
+import { allCuisines } from '@/features/cuisines/cuisine-of';
 import { usableFoods } from '@/features/inventory/freshness';
 import { applianceOptions } from '@/features/kitchen/setup';
 import { mealOptions } from '@/features/recipes/browse';
@@ -43,6 +44,11 @@ const yesNo = [
   { value: 'no', label: 'No' },
   { value: 'yes', label: 'Yes' },
 ] as const;
+
+const cuisineChoices = [
+  { value: 'any', label: 'Any' },
+  ...allCuisines.map(({ label }) => ({ value: label, label })),
+];
 
 /** Asks for new recipes. Everything has a sensible start, so one tap is enough. */
 export default function FindRecipesScreen() {
@@ -79,18 +85,20 @@ export default function FindRecipesScreen() {
 
 function WishForm(props: { foods: readonly StockItem[]; today: DateKey; onCancel: () => void }) {
   const { foods, today } = props;
-  const params = useLocalSearchParams<{ use?: string }>();
+  const params = useLocalSearchParams<{ use?: string; cuisine?: string }>();
   const router = useRouter();
   const toast = useToast();
   const account = useAccount();
   const suggest = useSuggestRecipes();
+  const cuisine = allCuisines.find(({ id }) => id === params.cuisine)?.label;
+  const [more, setMore] = useState(false);
   // Each request costs money, so a double tap must not send two.
   const { busy, run } = useBusy();
-  const [more, setMore] = useState(false);
   const [values, setValues] = useState(() =>
     startingWishes(
       account,
       foods.filter((food) => params.use?.split(',').includes(food.id)).map((food) => food.id),
+      cuisine,
     ),
   );
   const set = <K extends keyof WishValues>(field: K, value: WishValues[K]) =>
@@ -138,6 +146,12 @@ function WishForm(props: { foods: readonly StockItem[]; today: DateKey; onCancel
         options={[{ value: 'any' as const, label: 'Any' }, ...mealOptions]}
         value={values.meal}
         onChange={(value) => set('meal', value)}
+      />
+      <ChoiceChips
+        label="Cuisine"
+        options={cuisineChoices}
+        value={values.cuisine}
+        onChange={(value) => set('cuisine', value)}
       />
       <ChoiceChips
         label="Most time"

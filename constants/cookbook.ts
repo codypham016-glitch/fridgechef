@@ -1,4 +1,7 @@
+import type { CuisineId } from '@/constants/cuisines';
 import type { Difficulty, RecipeMeal } from '@/services/recipes';
+
+import { worldDishes } from './cookbook-world';
 
 /**
  * The house cookbook: everyday dishes written for this app with AI's help and not tested in a kitchen,
@@ -7,11 +10,13 @@ import type { Difficulty, RecipeMeal } from '@/services/recipes';
  *
  * Writing one: call foods what the grocery list calls them, so they match the kitchen and get a drawing.
  * Meat, fish and egg dishes say the inside temperature from the USDA's safe cooking chart. A photo is
- * added in constants/meal-photos.ts only when it really shows the dish.
+ * added in constants/meal-photos.ts only when it really shows the dish. More dishes are in cookbook-world.ts.
  */
 export type CookbookRecipe = {
   slug: string;
   title: string;
+  /** The cuisines it belongs to. The pages in app/cuisines are made from this. */
+  cuisines: readonly CuisineId[];
   description: string;
   meals: readonly RecipeMeal[];
   prep: number;
@@ -34,6 +39,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'grilled-cheese',
     title: 'Grilled cheese',
+    cuisines: ['american'],
     description: 'Crisp, buttery bread and a proper cheese pull. Low heat is the whole secret.',
     meals: ['lunch', 'snack'],
     prep: 5,
@@ -67,6 +73,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'chicken-soup',
     title: 'Chicken noodle soup',
+    cuisines: ['american'],
     description: 'A big pot of comfort that is good at using up tired carrots and celery.',
     meals: ['lunch', 'dinner'],
     prep: 15,
@@ -101,6 +108,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'banana-pancakes',
     title: 'Banana pancakes',
+    cuisines: ['american'],
     description: 'The browner the bananas, the better. Soft in the middle, crisp at the edges.',
     meals: ['breakfast', 'dessert'],
     prep: 10,
@@ -134,6 +142,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'spinach-omelette',
     title: 'Spinach and cheddar omelette',
+    cuisines: ['french'],
     description: 'Ten minutes, one pan, and a whole handful of spinach gone.',
     meals: ['breakfast', 'lunch'],
     prep: 5,
@@ -166,6 +175,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'french-toast',
     title: 'French toast',
+    cuisines: ['american'],
     description: 'What stale bread was waiting for.',
     meals: ['breakfast', 'dessert'],
     prep: 5,
@@ -196,6 +206,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'mac-and-cheese',
     title: 'Mac and cheese',
+    cuisines: ['american'],
     description: 'A smooth cheddar sauce made on the stove. No packet needed.',
     meals: ['lunch', 'dinner'],
     prep: 5,
@@ -228,6 +239,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'tomato-pasta',
     title: 'Spaghetti with tomato and basil',
+    cuisines: ['italian', 'mediterranean'],
     description: 'Fresh tomatoes that have gone soft make the best sauce.',
     meals: ['lunch', 'dinner'],
     prep: 10,
@@ -265,6 +277,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'roast-chicken',
     title: 'Roast chicken and potatoes',
+    cuisines: ['american', 'french'],
     description: 'One tray, crisp skin, and potatoes that cook in the good juices.',
     meals: ['dinner'],
     prep: 15,
@@ -299,6 +312,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'beef-broccoli',
     title: 'Beef and broccoli',
+    cuisines: ['chinese'],
     description: 'Quicker than ordering in, with a glossy garlic and soy sauce.',
     meals: ['dinner'],
     prep: 15,
@@ -335,6 +349,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'stuffed-peppers',
     title: 'Stuffed bell peppers',
+    cuisines: ['american'],
     description: 'A good home for leftover rice, baked until the peppers turn sweet.',
     meals: ['dinner'],
     prep: 20,
@@ -369,6 +384,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'meat-sauce',
     title: 'Spaghetti with meat sauce',
+    cuisines: ['italian'],
     description: 'A weeknight version that still gets time to simmer. Freezes well.',
     meals: ['dinner'],
     prep: 10,
@@ -400,6 +416,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'lemon-salmon',
     title: 'Baked salmon with lemon',
+    cuisines: ['mediterranean'],
     description: 'Hands-off fish that is ready before the rice is.',
     meals: ['dinner'],
     prep: 5,
@@ -426,6 +443,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'chicken-stir-fry',
     title: 'Chicken and pepper stir-fry',
+    cuisines: ['chinese'],
     description: 'Works with almost any vegetable that needs using today.',
     meals: ['dinner', 'lunch'],
     prep: 15,
@@ -460,6 +478,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'potato-soup',
     title: 'Creamy potato soup',
+    cuisines: ['american'],
     description:
       'Thick and mild. Sprouting potatoes are fine once the sprouts and green parts are cut away.',
     meals: ['lunch', 'dinner'],
@@ -491,6 +510,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'fried-rice',
     title: 'Egg fried rice',
+    cuisines: ['chinese'],
     description: 'Yesterday’s cold rice is exactly what this wants.',
     meals: ['lunch', 'dinner'],
     prep: 10,
@@ -526,6 +546,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'tomato-soup',
     title: 'Roasted tomato soup',
+    cuisines: ['american'],
     description: 'Roasting does the work. Made for dipping a grilled cheese.',
     meals: ['lunch', 'dinner'],
     prep: 10,
@@ -556,6 +577,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'chili',
     title: 'Beef and bean chili',
+    cuisines: ['american'],
     description: 'Better tomorrow, which makes it a good thing to cook today.',
     meals: ['dinner'],
     prep: 10,
@@ -588,6 +610,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'tacos',
     title: 'Ground beef tacos',
+    cuisines: ['mexican', 'american'],
     description: 'Put everything on the table and let people build their own.',
     meals: ['dinner'],
     prep: 10,
@@ -619,6 +642,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'quesadilla',
     title: 'Chicken quesadillas',
+    cuisines: ['mexican'],
     description: 'Leftover chicken, crisp tortillas and a lot of melted cheese.',
     meals: ['lunch', 'dinner', 'snack'],
     prep: 10,
@@ -650,6 +674,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'frittata',
     title: 'Potato and onion frittata',
+    cuisines: ['italian', 'mediterranean'],
     description: 'Eggs hold together whatever is left in the vegetable drawer.',
     meals: ['breakfast', 'lunch', 'dinner'],
     prep: 10,
@@ -682,6 +707,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'shakshuka',
     title: 'Shakshuka',
+    cuisines: ['middle-eastern', 'mediterranean'],
     description: 'Eggs poached in a spiced tomato and pepper sauce. Bring bread.',
     meals: ['breakfast', 'lunch', 'dinner'],
     prep: 10,
@@ -717,6 +743,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'lentil-soup',
     title: 'Lentil soup',
+    cuisines: ['middle-eastern', 'mediterranean'],
     description: 'Mostly pantry. Wilted greens go in at the end.',
     meals: ['lunch', 'dinner'],
     prep: 10,
@@ -746,6 +773,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'greek-salad',
     title: 'Greek salad',
+    cuisines: ['greek', 'mediterranean'],
     description: 'Big cuts, good oil, no lettuce. Best with ripe tomatoes.',
     meals: ['lunch', 'snack'],
     prep: 12,
@@ -773,6 +801,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'oatmeal',
     title: 'Oatmeal with blueberries',
+    cuisines: ['american'],
     description: 'Creamy oats, and the berries that won’t last until the weekend.',
     meals: ['breakfast'],
     prep: 2,
@@ -798,6 +827,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'yogurt-bowl',
     title: 'Yogurt, granola and fruit bowl',
+    cuisines: ['american'],
     description: 'Five minutes, no cooking, and good with any fruit that is ready now.',
     meals: ['breakfast', 'snack'],
     prep: 5,
@@ -821,6 +851,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'banana-bread',
     title: 'Banana bread',
+    cuisines: ['american'],
     description: 'For bananas that are past eating but nowhere near done.',
     meals: ['snack', 'dessert', 'breakfast'],
     prep: 15,
@@ -850,6 +881,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'baked-potato',
     title: 'Loaded baked potatoes',
+    cuisines: ['american'],
     description: 'Crackly skin and whatever toppings the fridge can offer.',
     meals: ['lunch', 'dinner'],
     prep: 5,
@@ -878,6 +910,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'mushroom-risotto',
     title: 'Mushroom risotto',
+    cuisines: ['italian'],
     description: 'Twenty minutes of slow stirring, and nothing fancy to buy.',
     meals: ['dinner'],
     prep: 10,
@@ -916,6 +949,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'minestrone',
     title: 'Minestrone',
+    cuisines: ['italian', 'mediterranean'],
     description: 'The Italian answer to a fridge full of odds and ends.',
     meals: ['lunch', 'dinner'],
     prep: 15,
@@ -949,6 +983,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'rice-and-beans',
     title: 'Black beans and rice',
+    cuisines: ['mexican'],
     description: 'Cheap, filling and mostly from the pantry.',
     meals: ['lunch', 'dinner'],
     prep: 10,
@@ -977,6 +1012,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'tuna-sandwich',
     title: 'Tuna salad sandwich',
+    cuisines: ['american'],
     description: 'A can, a crunch and two slices of bread.',
     meals: ['lunch', 'snack'],
     prep: 10,
@@ -1001,6 +1037,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'carrot-soup',
     title: 'Carrot and ginger soup',
+    cuisines: ['french'],
     description: 'Bendy carrots welcome. Ginger keeps it bright.',
     meals: ['lunch', 'dinner'],
     prep: 10,
@@ -1028,6 +1065,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'blt',
     title: 'BLT sandwich',
+    cuisines: ['american'],
     description: 'Crisp bacon, a ripe tomato and nowhere to hide.',
     meals: ['lunch'],
     prep: 5,
@@ -1056,6 +1094,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'apple-crumble',
     title: 'Apple crumble',
+    cuisines: ['american'],
     description: 'Soft apples under a crunchy oat top. Wrinkled apples are perfect.',
     meals: ['dessert'],
     prep: 15,
@@ -1086,6 +1125,7 @@ export const cookbook: readonly CookbookRecipe[] = [
   {
     slug: 'scrambled-eggs',
     title: 'Soft scrambled eggs on toast',
+    cuisines: ['american'],
     description: 'The five-minute dinner nobody has to apologize for.',
     meals: ['breakfast', 'lunch'],
     prep: 2,
@@ -1111,4 +1151,5 @@ export const cookbook: readonly CookbookRecipe[] = [
       ],
     ],
   },
+  ...worldDishes,
 ];

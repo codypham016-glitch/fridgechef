@@ -8,6 +8,9 @@ import { EmptyState, ErrorState } from '@/components/common/feedback';
 import { Grid } from '@/components/common/grid';
 import { LoadingRows, Section } from '@/components/common/list';
 import { PillTabs } from '@/components/common/pill-tabs';
+import { MyCuisines } from '@/components/cuisines/my-cuisines';
+import { allCuisines, chosenCuisines } from '@/features/cuisines/cuisine-of';
+import { useAccount } from '@/features/auth/use-account';
 import { spacing } from '@/constants/theme';
 import { usableFoods } from '@/features/inventory/freshness';
 import { startersIn } from '@/features/inventory/starters';
@@ -41,6 +44,9 @@ const emptyMessages: Record<RecipeView, string> = {
   saved: 'Open a recipe and tap Save.',
 };
 
+/** One large, then full lines of two and of three. The photos of more would all load at once. */
+const PAGE = 25;
+
 /** Ideas and saved recipes, compared with the kitchen. */
 export function RecipeBrowser({
   first = 'all',
@@ -52,12 +58,14 @@ export function RecipeBrowser({
   use?: string;
 }) {
   const { today } = useNow();
+  const { preferences } = useAccount();
   const { cards, stock, isError, isFetching, retry } = useRecipeCards(today);
   const wide = useBreakpoint() !== 'mobile';
   const [view, setView] = useState<RecipeView>(first);
   const [filters, setFilters] = useState(noFilters);
   const [chosen, setChosen] = useState<readonly string[]>(use ? [use] : []);
   const [filtering, setFiltering] = useState(false);
+  const [pages, setPages] = useState(1);
 
   if (!cards || !stock) {
     return isError ? (
@@ -84,7 +92,10 @@ export function RecipeBrowser({
   }
   const foods = stock.filter((food) => chosen.includes(food.id));
   // Sorting is stable, so of two that use as much of the chosen food the better match comes first.
-  const shown = cardsWith(rankCards(filterCards(cards, view, filters)), foods);
+  const shown = cardsWith(
+    rankCards(filterCards(cards, view, filters), chosenCuisines(preferences)),
+    foods,
+  );
   const newIdeas = (
     <Button
       variant="secondary"
@@ -93,10 +104,12 @@ export function RecipeBrowser({
       style={styles.more}
     />
   );
+  const visible = shown.slice(0, pages * PAGE);
   const active = describeFilters(filters);
   return (
     <View style={styles.page}>
       {foods.length === 0 && view === 'all' && !active && <Usuals cards={cards} />}
+      {foods.length === 0 && view === 'all' && !active && <MyCuisines cards={cards} />}
       <PickFoods stock={stock} today={today} value={chosen} onChange={setChosen} />
       <PillTabs onSheet label="Show" options={views} value={view} onChange={setView} />
       <Disclosure
@@ -112,12 +125,20 @@ export function RecipeBrowser({
           <View role="list" aria-label="Best match">
             <RecipeCard card={shown[0]!} stock={stock} lead={wide ? 'beside' : 'stacked'} />
           </View>
-          {shown.length > 1 && (
+          {visible.length > 1 && (
             <Grid large label="Recipes">
-              {shown.slice(1).map((card) => (
+              {visible.slice(1).map((card) => (
                 <RecipeCard key={card.recipe.id} card={card} stock={stock} />
               ))}
             </Grid>
+          )}
+          {shown.length > visible.length && (
+            <Button
+              variant="secondary"
+              label={`Show more (${shown.length - visible.length} left)`}
+              onPress={() => setPages(pages + 1)}
+              style={styles.more}
+            />
           )}
         </View>
       ) : foods.length > 0 ? (
@@ -153,6 +174,15 @@ function FilterFields(props: { value: Filters; onChange: (value: Filters) => voi
         options={[{ value: ANY, label: 'Any' }, ...mealOptions]}
         value={value.meal ?? ANY}
         onChange={(meal) => onChange({ ...value, meal: meal === ANY ? null : meal })}
+      />
+      <ChoiceChips
+        label="Cuisine"
+        options={[
+          { value: ANY, label: 'Any' },
+          ...allCuisines.map(({ id, label }) => ({ value: id, label })),
+        ]}
+        value={value.cuisine ?? ANY}
+        onChange={(cuisine) => onChange({ ...value, cuisine: cuisine === ANY ? null : cuisine })}
       />
       <ChoiceChips
         label="Time"
@@ -191,6 +221,7 @@ function FilterFields(props: { value: Filters; onChange: (value: Filters) => voi
 function describeFilters(filters: Filters): string | null {
   const parts = [
     mealOptions.find((meal) => meal.value === filters.meal)?.label,
+    allCuisines.find(({ id }) => id === filters.cuisine)?.label,
     filters.maxMinutes !== null && `under ${filters.maxMinutes} min`,
     filters.easyOnly && 'easy',
     ...filters.diets,

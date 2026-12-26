@@ -1,3 +1,4 @@
+import { favoriteOf, type KnownCuisine } from '@/features/cuisines/cuisine-of';
 import {
   describeMatch,
   describeMissing,
@@ -31,19 +32,26 @@ export function choicesFor(
   limits: Limits,
   meal: RecipeMeal,
   plannedIds: readonly string[],
+  favorites: readonly KnownCuisine[] = [],
 ): RecipeCard[] {
   const planned = plannedIds.flatMap((id) => cards.find(({ recipe }) => recipe.id === id) ?? []);
-  const fitting = pickForToday(cards, limits, cards.length);
+  const fitting = pickForToday(cards, limits, cards.length, favorites);
   const suits = ({ recipe }: RecipeCard) => recipe.meals.includes(meal);
   const ranked = [...planned, ...fitting.filter(suits), ...fitting.filter((card) => !suits(card))];
   return [...new Set(ranked)].slice(0, CHOICES);
 }
 
 /** Why this dish, in a few short lines. Only what is true, the most useful first. */
-export function reasonsFor({ recipe, match }: RecipeCard, planned: boolean): string[] {
+export function reasonsFor(
+  { recipe, match }: RecipeCard,
+  planned: boolean,
+  favorites: readonly KnownCuisine[] = [],
+): string[] {
+  const cuisine = favoriteOf(recipe, favorites);
   return [
     planned && 'On your plan today',
     describeUseUp(match),
+    cuisine && `${cuisine.label}, one of your cuisines`,
     describeMatch(match),
     describeMissing(match.missing),
     `Ready in ${formatMinutes(totalMinutes(recipe))}`,

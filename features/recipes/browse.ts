@@ -1,3 +1,5 @@
+import type { CuisineId } from '@/constants/cuisines';
+import { cuisinesOf, favoriteOf, type KnownCuisine } from '@/features/cuisines/cuisine-of';
 import { lacksFor, type KitchenSetup } from '@/features/kitchen/setup';
 import { fitsGoal, type FoodGoal } from '@/features/nutrition/goals';
 import type { Preferences } from '@/services/account';
@@ -41,6 +43,7 @@ export type View = (typeof views)[number]['value'];
 
 export type Filters = {
   meal: RecipeMeal | null;
+  cuisine: CuisineId | null;
   maxMinutes: number | null;
   easyOnly: boolean;
   diets: readonly CheckedDiet[];
@@ -48,6 +51,7 @@ export type Filters = {
 };
 export const noFilters: Filters = {
   meal: null,
+  cuisine: null,
   maxMinutes: null,
   easyOnly: false,
   diets: [],
@@ -125,6 +129,7 @@ export function filterCards(cards: readonly RecipeCard[], view: View, filters: F
     if ((view === 'ready' || view === 'almost') && availabilityOf(match) !== view) return false;
     return (
       (filters.meal === null || recipe.meals.includes(filters.meal)) &&
+      (filters.cuisine === null || cuisinesOf(recipe).includes(filters.cuisine)) &&
       (filters.maxMinutes === null || totalMinutes(recipe) <= filters.maxMinutes) &&
       (!filters.easyOnly || recipe.difficulty === 'easy') &&
       filters.diets.every((diet) => fitsDiet(recipe, diet)) &&
@@ -153,15 +158,21 @@ export function cardsWith(
 
 /** At most two foods lower the count, so using food up never beats a whole thing less to buy. */
 const USE_UP_WORTH = 0.4;
+/** Someone who specializes in a cuisine buys one thing more for it, not two. */
+const CUISINE_WORTH = 1.5;
 
 /** Least to buy first. Of two that need as much: food to use up, then most of it at home, then time. */
-export function rankCards(cards: readonly RecipeCard[]): RecipeCard[] {
-  const effort = ({ match, lacks }: RecipeCard) =>
+export function rankCards(
+  cards: readonly RecipeCard[],
+  favorites: readonly KnownCuisine[] = [],
+): RecipeCard[] {
+  const effort = ({ recipe, match, lacks }: RecipeCard) =>
     // Nothing of it at home, or nothing to cook it with: that is not what this kitchen can make.
     (match.have === 0 && match.total > 0 ? 100 : 0) +
     lacks.length * 10 +
     match.missing.length -
-    USE_UP_WORTH * Math.min(match.usesSoon.length, 2);
+    USE_UP_WORTH * Math.min(match.usesSoon.length, 2) -
+    (favoriteOf(recipe, favorites) ? CUISINE_WORTH : 0);
   const share = ({ match }: RecipeCard) => match.have / Math.max(match.total, 1);
   return [...cards].sort(
     (a, b) =>
@@ -172,12 +183,18 @@ export function rankCards(cards: readonly RecipeCard[]): RecipeCard[] {
 }
 
 /** The best few for today. Never one that breaks a limit or can't be made here. */
-export function pickForToday(cards: readonly RecipeCard[], limits: Limits, count: number) {
+export function pickForToday(
+  cards: readonly RecipeCard[],
+  limits: Limits,
+  count: number,
+  favorites: readonly KnownCuisine[] = [],
+) {
   return rankCards(
     cards.filter(
       ({ recipe, match, lacks }) =>
         match.have > 0 && lacks.length === 0 && conflictsWith(recipe, limits).length === 0,
     ),
+    favorites,
   ).slice(0, count);
 }
 

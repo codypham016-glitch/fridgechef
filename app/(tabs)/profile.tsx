@@ -22,6 +22,7 @@ import { pluralize } from '@/utils/text';
 
 const yours = [
   { label: 'What I ate', href: '/diary', food: 'Avocado', color: rooms.me.wall },
+  { label: 'My cuisines', href: '/cuisines', food: 'Olive oil', color: rooms.shopping.wall },
   { label: 'Cooking lessons', href: '/lessons', food: 'Carrots', color: rooms.recipes.wall },
   {
     label: 'Saved recipes',

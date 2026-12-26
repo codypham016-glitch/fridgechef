@@ -26,6 +26,8 @@ const inputSchema = z.strictObject({
   /** Ingredients to cook with. Empty means anything in the kitchen. */
   use: z.array(z.uuid()).max(20),
   meal: z.enum(['breakfast', 'lunch', 'dinner', 'snack', 'dessert']).nullable(),
+  /** Left out when any will do. */
+  cuisine: z.string().trim().min(1).max(40).nullable().default(null),
   max_minutes: z.int().min(5).max(1440).nullable(),
   servings: z.int().min(1).max(20),
   shopping: z.enum(['none', 'few', 'any']),
@@ -60,6 +62,7 @@ Choosing recipes:
   essential ingredients, "any" means more is fine. Salt, pepper and water are always there and never count.
   Nothing else is, oil and butter included, unless it is in the kitchen or in always_home.
 - Stay within the amounts they have, when an amount is given.
+- When cuisine is given, every recipe is a dish of that cuisine, cooked the way it is there.
 - Suggest dishes that differ from each other and from recent_titles. Lean towards their cuisines and the
   foods they enjoy, and towards the kind of recipe in saved_titles
   and loved_titles. Never suggest a dish in not_again, or one much like it. Match their cooking experience.
@@ -88,6 +91,7 @@ function describe(input: Input, household: Household) {
     leftovers: input.leftovers,
     leftover_amount: input.leftover_amount,
     meal: input.meal ?? 'any',
+    cuisine: input.cuisine,
     servings: input.servings,
     max_minutes: input.max_minutes,
     easy_only: input.easy_only,
