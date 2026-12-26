@@ -331,7 +331,7 @@ test('stores near a ZIP code are found, and a price says where something was che
   const opened = page.waitForEvent('popup');
   await shop.click();
   await (await opened).waitForURL('https://www.instacart.com/store/shopping_lists/1');
-  assert.deepEqual(sent, [[{ name: 'eggs', quantity: null, unit: null }]]);
+  assert.deepEqual(sent, [[{ name: 'Eggs', quantity: null, unit: null }]]);
   await (await opened).close();
 
   await page.getByRole('link', { name: /Deals near you/ }).click();
