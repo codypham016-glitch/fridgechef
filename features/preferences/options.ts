@@ -1,3 +1,4 @@
+import { cuisines } from '@/constants/cuisines';
 import type { Profile } from '@/services/account';
 
 export const foodOptions = [
@@ -12,20 +13,8 @@ export const foodOptions = [
   'One-pot meals',
 ] as const;
 
-export const cuisineOptions = [
-  'American',
-  'Mexican',
-  'Italian',
-  'Chinese',
-  'Japanese',
-  'Korean',
-  'Vietnamese',
-  'Thai',
-  'Indian',
-  'Mediterranean',
-  'Middle Eastern',
-  'French',
-] as const;
+/** The same list as the cuisine pages, so what is chosen in one place counts in the other. */
+export const cuisineOptions = cuisines.map(({ label }) => label);
 
 export const dietOptions = [
   'Vegetarian',

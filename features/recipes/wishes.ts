@@ -8,6 +8,8 @@ import { requestErrorMessage } from '@/utils/errors';
 export type WishValues = {
   use: string[];
   meal: RecipeMeal | 'any';
+  /** The name of a cuisine. */
+  cuisine: string;
   minutes: '15' | '30' | '45' | '60' | 'any';
   servings: number;
   shopping: RecipeWishes['shopping'];
@@ -36,12 +38,13 @@ export const shoppingOptions = [
 ] as const;
 
 /** Starts from what the person told us, so most of the time there is nothing to fill in. */
-export function startingWishes(account: Account, use: string[]): WishValues {
+export function startingWishes(account: Account, use: string[], cuisine = 'any'): WishValues {
   const usual = account.preferences.preferred_cooking_minutes?.toString();
   const known = minuteOptions.find((option) => option.value === usual)?.value;
   return {
     use,
     meal: 'any',
+    cuisine,
     // "An hour or more" is no limit.
     minutes: known && known !== '60' ? known : 'any',
     servings: account.profile.household_size,
@@ -60,6 +63,7 @@ export function toRecipeWishes(values: WishValues, today: DateKey): RecipeWishes
     today,
     use: values.use,
     meal: values.meal === 'any' ? null : values.meal,
+    ...(values.cuisine !== 'any' && { cuisine: values.cuisine }),
     max_minutes: values.minutes === 'any' ? null : Number(values.minutes),
     servings: values.servings,
     shopping: values.shopping,

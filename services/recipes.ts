@@ -44,6 +44,8 @@ export type RecipeWishes = {
   /** Ingredient ids. Empty means anything in the kitchen. */
   use: string[];
   meal: RecipeMeal | null;
+  /** Left out when any will do. */
+  cuisine?: string;
   max_minutes: number | null;
   servings: number;
   shopping: 'none' | 'few' | 'any';

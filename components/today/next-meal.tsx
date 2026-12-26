@@ -10,6 +10,7 @@ import { stickersOf } from '@/components/recipes/recipe-card';
 import { RecipePicture } from '@/components/recipes/recipe-picture';
 import { colors, radius, spacing } from '@/constants/theme';
 import { useAccount } from '@/features/auth/use-account';
+import { chosenCuisines } from '@/features/cuisines/cuisine-of';
 import { usePlan } from '@/features/planner/queries';
 import { useRecipeCards } from '@/features/recipes/queries';
 import { choicesFor, reasonsFor } from '@/features/today/today';
@@ -32,7 +33,8 @@ export function NextMeal({ today, meal }: { today: DateKey; meal: RecipeMeal }) 
   const plannedIds = (plan.data ?? [])
     .filter((one) => one.scheduled_date === today && !one.cooked_at)
     .map((one) => one.recipe.id);
-  const choices = choicesFor(cards, preferences, meal, plannedIds);
+  const favorites = chosenCuisines(preferences);
+  const choices = choicesFor(cards, preferences, meal, plannedIds, favorites);
   if (choices.length === 0) {
     return (
       <View style={[styles.panel, styles.alone]}>
@@ -68,7 +70,7 @@ export function NextMeal({ today, meal }: { today: DateKey; meal: RecipeMeal }) 
           <AppText variant={wide ? 'display' : 'title'} color="white" headingLevel={2}>
             {recipe.title}
           </AppText>
-          {reasonsFor(card, planned).map((reason) => (
+          {reasonsFor(card, planned, favorites).map((reason) => (
             <View key={reason} style={styles.reason}>
               <Check size={18} strokeWidth={3} color={colors.header} aria-hidden />
               <AppText variant="strong" color="white" style={styles.fill}>

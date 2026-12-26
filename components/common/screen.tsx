@@ -21,6 +21,7 @@ const roomOf: Record<string, Room> = {
   plan: 'recipes',
   cooking: 'recipes',
   lessons: 'recipes',
+  cuisines: 'recipes',
   shopping: 'shopping',
   diary: 'me',
   nutrition: 'me',

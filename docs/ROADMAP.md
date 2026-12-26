@@ -146,7 +146,7 @@ Still to do: choosing a named place while putting shopping away or adding severa
 ## 12. The remodel: done
 
 - New look: shelves, lists without cards, a new logo, and the name in one place (`constants/brand.json`)
-- A cookbook of 35 dishes that works without AI, 29 with a licensed photograph
+- A cookbook that works without AI, with a licensed photograph for every dish. It started with 35 dishes
 - Pick up to three foods, how many servings the kitchen can make, and swaps with what they change
 - Compare what is missing by store, from people's own prices and US averages, then make the list
 - What food to use this week is worth
@@ -164,6 +164,13 @@ Still to do:
 - Apple Health and Google Health Connect. They need native code and an installed app on a real phone
 - Meal photographs for the six dishes without one
 - Nobody has cooked the 35 dishes from these pages yet
+
+## 13. Cuisines to specialize in: done
+
+- 147 dishes in the cookbook, for breakfast, lunch, dinner, snacks and dessert, from 14 cuisines
+- Choose cuisines: their dishes come first in Recipes and on Today, which says so
+- A page for each: what to cook next from easy to hard, how many you cooked, what to keep at home, how its
+  cooking works, and new recipe ideas in that cuisine
 
 ## Known gaps
 
