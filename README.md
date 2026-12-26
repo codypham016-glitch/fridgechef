@@ -133,6 +133,20 @@ from public.ai_requests group by 1, 2, 3, 4 order by 1 desc;
 To try it locally, put the same settings in `supabase/functions/.env`, which git ignores, and run
 `npx supabase functions serve`.
 
+## Kroger deals
+
+"Deals near you" shows what the nearest Kroger store has on sale (`kroger-deals`), once these keys are there. They
+are free. Until then the page shows only the stores and links to their weekly ads.
+
+1. Create an account at [developer.kroger.com](https://developer.kroger.com) and register an app with the public
+   Products and Locations APIs, for production. It needs no redirect address.
+2. Save the client ID and secret in Supabase, then deploy. They live only there:
+
+   ```bash
+   npx supabase secrets set KROGER_CLIENT_ID=your-id KROGER_CLIENT_SECRET=your-secret
+   npx supabase functions deploy kroger-deals
+   ```
+
 ## Google sign-in
 
 The website shows "Continue with Google" by itself once Google is on in Supabase. The phone apps don't

@@ -48,7 +48,10 @@ Still to do:
 - Where to buy: prices people write down, the cheapest store for each item, and grocery stores near a ZIP code
   with links to their weekly ads
 
-Left out: live prices and deals inside the app. No free source allows them for all stores, see
+- Deals near you: what the nearest Kroger store has on sale from the list, once its key is set. Tested only with
+  answers shaped like Kroger's documentation until then
+
+Left out: live prices and deals of every store inside the app. No permitted source has them all, see
 [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## 5. Meal planning: done
@@ -127,6 +130,8 @@ Idea for later, not decided: a weekly mystery ingredient.
 
 - A 30-second game with a weekly leaderboard, a daily gift, outfits and kitchen decorations
 - Gifts for cooking and for using food in time
+- Bubbles with help, perfect catches and a dinner rush at the end
+- Sounds of our own in both games
 
 Next: spring, summer and fall, then Soup Stack and Snack Match. The tour doesn't show the game yet.
 
@@ -150,7 +155,7 @@ Still to do: choosing a named place while putting shopping away or adding severa
   corrections in words. Daily numbers, days in a row, water, exercise, weight and waist
 - Recipes from a link, a TikTok caption or pasted text
 - A cooking lesson a day, 30 in all, with a drawing for every step
-- Produce Kart
+- Produce Kart, with three tracks, jumps, eggs to throw, four rivals and a ghost of the best run
 
 Still to do:
 

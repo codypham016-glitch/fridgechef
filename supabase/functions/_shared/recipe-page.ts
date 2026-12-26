@@ -1,6 +1,6 @@
 // Reads a recipe out of a web page. Most recipe sites describe theirs for search engines in a block of
-// JSON (schema.org/Recipe), so nothing has to be guessed and no AI is needed. Pure rules with no
-// imports, so the app's tests can run them.
+// JSON (schema.org/Recipe). On the others, the lists under "Ingredients" and "Instructions" are read. No
+// AI is needed. Pure rules with no imports, so the app's tests can run them.
 
 export type PageRecipe = {
   title: string;
@@ -144,6 +144,160 @@ function meta(html: string, names: readonly string[]): string | null {
   return null;
 }
 
+/** A line that a reader of the page sees. Level 1 to 6 is a heading, 7 is ordinary text. */
+type Line = { text: string; level: number; list: 'ol' | 'ul' | null };
+
+const HIDDEN = new Set(
+  'script style noscript template svg nav footer button select textarea iframe figcaption'.split(
+    ' ',
+  ),
+);
+const INLINE = new Set(
+  'a abbr b bdi cite code em font i img input ins kbd label mark q s small span strong sub sup time u wbr'.split(
+    ' ',
+  ),
+);
+
+/** The page as lines of text. One item of a list is one line, also when it holds paragraphs. */
+function linesOf(html: string): Line[] {
+  const lines: Line[] = [];
+  const lists: ('ol' | 'ul')[] = [];
+  let hidden: { tag: string; depth: number } | null = null;
+  let inItem = false;
+  let level = 7;
+  let words = '';
+  const flush = () => {
+    const text = plain(words);
+    if (text) lines.push({ text, level, list: inItem ? (lists.at(-1) ?? 'ul') : null });
+    words = '';
+  };
+  const visible = html
+    .split('<!--')
+    .map((part, index) => {
+      if (index === 0) return part;
+      const end = part.indexOf('-->');
+      return end < 0 ? '' : part.slice(end + 3);
+    })
+    .join('');
+
+  let from = 0;
+  for (const match of visible.matchAll(/<(\/?)([a-z][a-z\d]*)\b[^<>]{0,5000}>/gi)) {
+    if (!hidden) words += visible.slice(from, match.index);
+    from = match.index + match[0].length;
+    const closes = match[1] === '/';
+    const tag = match[2]!.toLowerCase();
+    if (hidden) {
+      if (tag === hidden.tag) hidden.depth += closes ? -1 : 1;
+      if (hidden.depth === 0) hidden = null;
+      continue;
+    }
+    if (HIDDEN.has(tag)) {
+      if (!closes && !match[0].endsWith('/>')) hidden = { tag, depth: 1 };
+      continue;
+    }
+    if (INLINE.has(tag)) continue;
+    const isList = tag === 'ol' || tag === 'ul';
+    if (tag === 'td' || tag === 'th' || (inItem && !isList && tag !== 'li')) {
+      words += ' ';
+      continue;
+    }
+    flush();
+    if (isList) {
+      if (closes) lists.pop();
+      else lists.push(tag);
+      inItem = false;
+    } else if (tag === 'li') inItem = !closes;
+    else if (/^h[1-6]$/.test(tag)) level = closes ? 7 : Number(tag[1]);
+  }
+  if (!hidden) words += visible.slice(from);
+  flush();
+  return lines;
+}
+
+const INGREDIENTS_HEADING =
+  /^(the |recipe )?ingredients?( list)?( \([^)]*\))?:?$|^what you('|’)?(ll)? need:?$|^you('|’)ll need:?$/i;
+const STEPS_HEADING =
+  /^(the |recipe |cooking |step[ -]by[ -]step )?(instructions?|directions?|method|preparation|steps)( \([^)]*\))?:?$|^how to (make|prepare|cook)\b.{0,60}$/i;
+const AFTER_RECIPE =
+  /^(recipe |chef('|’)s |cook('|’)s )?(notes?|tips?|nutrition|equipment|storage|categor(y|ies)|tags?|filed under|share|print|related|comments?|reviews?|leave a|you (may|might)|more recipes|subscribe|sign up|posted|previous|next)\b.{0,60}$/i;
+const PART_OF_RECIPE = /^(for|to make) (the )?\S/i;
+const HAS_AMOUNT = /\d|[½⅓⅔¼¾⅛]/;
+
+/** The lines under a heading, up to where that part of the page ends. */
+function sectionAfter(lines: readonly Line[], start: number, isSteps: boolean): string[] {
+  const { level } = lines[start]!;
+  const section: Line[] = [];
+  for (const line of lines.slice(start + 1, start + 400)) {
+    const isOther = (isSteps ? INGREDIENTS_HEADING : STEPS_HEADING).test(line.text);
+    if (!line.list) {
+      if (isOther || AFTER_RECIPE.test(line.text)) break;
+      if (line.level < 7 && line.level <= level && !PART_OF_RECIPE.test(line.text)) break;
+    }
+    section.push(line);
+  }
+  // Without a list, every line counts but the names of parts, such as "For the sauce".
+  if (!section.some((line) => line.list)) {
+    return section
+      .filter((line) => line.level === 7 && !/:$/.test(line.text))
+      .map((line) => line.text);
+  }
+  const items: string[] = [];
+  let ended = false;
+  for (const line of section) {
+    if (!line.list) {
+      // Words after the list may lead to another part of the recipe, or to the site's own lists.
+      const isPart = line.level < 7 || PART_OF_RECIPE.test(line.text) || /:$/.test(line.text);
+      if (items.length > 0) ended = !isPart;
+    } else if (!ended || (isSteps && line.list === 'ol')) {
+      ended = false;
+      items.push(line.text);
+    }
+  }
+  return items;
+}
+
+/**
+ * "sugar (crust: 1/3 cup, filling: 2 cups)" is two amounts of sugar. On one line they would be lost,
+ * because what is in brackets is not part of an ingredient's name.
+ */
+function splitAmounts(line: string): string[] {
+  const [, name = '', inside = ''] = /^([^()\d]+?)\s*\(([^()]+)\)$/.exec(line) ?? [];
+  const parts = inside
+    .split(',')
+    .map((part) => /^\s*([^\d:]+?):?\s+(\d[\d/. ]*\s*[a-z]+)\s*$/i.exec(part));
+  if (parts.length < 2 || parts.some((part) => !part)) return [line];
+  return parts.map((part) => `${part![2]} ${name} (${part![1]})`);
+}
+
+/** The recipe as it is written on the page, or null when there are no ingredients with amounts. */
+function readWritten(html: string): Pick<PageRecipe, 'ingredients' | 'steps' | 'servings'> | null {
+  const lines = linesOf(html);
+  const headings = (pattern: RegExp) =>
+    lines.flatMap((line, index) => (!line.list && pattern.test(line.text) ? [index] : []));
+  // An article may talk about the ingredients before its recipe lists them.
+  let best = { start: -1, amounts: 0, items: [] as string[] };
+  for (const start of headings(INGREDIENTS_HEADING).slice(0, 20)) {
+    const items = sectionAfter(lines, start, false);
+    const amounts = items.filter((item) => HAS_AMOUNT.test(item)).length;
+    if (amounts > best.amounts) best = { start, amounts, items };
+  }
+  if (best.start < 0) return null;
+  const steps = headings(STEPS_HEADING)
+    .filter((start) => start > best.start)
+    .slice(0, 20)
+    .map((start) => sectionAfter(lines, start, true))
+    .find((items) => items.length > 0);
+  // "Makes 16 pancakes" doesn't say how many people they are for.
+  const servings = lines.find((line) =>
+    /^(serves|servings)\W{0,3}\d|^\D{0,30}\d+ servings\b/i.test(line.text),
+  );
+  return {
+    ingredients: best.items.flatMap(splitAmounts).slice(0, MAX_ITEMS),
+    steps: stepsOf(steps ?? []).slice(0, MAX_ITEMS),
+    servings: servingsOf(servings?.text),
+  };
+}
+
 /** Null when the page says nothing that a recipe could be made of. */
 export function readRecipePage(html: string): PageRecipe | null {
   const pageTitle = plain(
@@ -181,6 +335,11 @@ export function readRecipePage(html: string): PageRecipe | null {
         minutesOf(node.cookTime) ?? (total !== null ? Math.max(total - (prep ?? 0), 0) : null),
       text: null,
     };
+  }
+  const written = readWritten(html);
+  if (written) {
+    // "Cheesecake | Name of the site"
+    return { ...emptyRecipe, ...written, title: pageTitle.split(/\s+[|»]\s+/)[0]! };
   }
   const text = plainLines(
     meta(html, ['og:description', 'twitter:description', 'description']) ?? '',

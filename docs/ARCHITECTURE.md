@@ -56,8 +56,9 @@ prevents or treats anything.
 stored once they save, plan or cook it (`useKeepRecipe`), so the same recipe has one id before and after.
 
 **Recipes from a link** are read by the `import-recipe` function, because browsers can't open other sites. It takes
-the recipe that websites publish for search engines (JSON-LD), or a TikTok caption, and stores nothing. It refuses
-private addresses at every redirect and stops at a size and a time limit. People check the result before saving.
+the recipe that websites publish for search engines (JSON-LD). Without one it reads the lists under the page's
+"Ingredients" and "Instructions" headings. For TikTok it takes the caption. It stores nothing, refuses private
+addresses at every redirect and stops at a size and a time limit. People check the result before saving.
 
 **What someone ate** is in `food_log`, with the numbers as they were that day, so changing a recipe never changes the
 past. They are worked out by `features/diary/`, never by AI, and the diary is never sent to it.
@@ -164,6 +165,10 @@ app says so. `store_meal_plan` saves everything or nothing and never replaces a 
 `components/games/fridge-catch.tsx` runs them for each frame and moves a few reused views. The layout of the
 field is the same on every screen, so scores can be compared.
 
+`features/games/kart.ts` works the same way for Produce Kart. A step gives back a new race with the `events` that
+happened in it, and the screen turns those into words and sounds. Tracks are data: a length, a seed and what can be in the way.
+Change a seed or a length and old ghosts no longer fit, so give the track a new id as well.
+
 **Seasons are data.** `features/games/seasons.ts` lists what falls and what the chef wears by month. A new season
 also needs its window in `kitchen-scene.tsx`, its outfits, and rows in `game_gifts`.
 
@@ -182,10 +187,20 @@ December 2026): Kroger's API forbids comparing its prices with other retailers, 
 stores' prices on one screen, Open Prices has too few US stores, and other chains offer no open API.
 
 **Nearby stores come from a public list.** `services/stores.ts` asks the USDA's list of stores that take SNAP,
-which needs no key and has every brand, but no prices. The app sends the ZIP code people type and never
+which needs no key and has every brand, but no prices. It looks within 5 miles, then 25,
+50 and 100, until it has five supermarkets, and the Kroger search steps out to 15, 40 and 100 miles. The app sends the ZIP code people type and never
 asks for the device's location. The ZIP code stays on the device until sign-out.
 
-**Deals are links.** There is no open feed of weekly ads, so `constants/store-chains.ts` holds each chain's own page.
+**Deals come from the stores themselves.** `/shopping/deals` has two sources. Kroger, with its other chains such as
+Ralphs, Fred Meyer and King Soopers, is the only US grocer with an open, free feed of sale prices. The `kroger-deals`
+function asks it for the foods on the list, with keys in `KROGER_CLIENT_ID` and `KROGER_CLIENT_SECRET`. Without them it
+answers `off` and the app leaves the section out. Kroger's rules: show names and prices unchanged, never beside other
+retailers' prices, store nothing. So the page shows no other prices, and the answer never goes into the copy on
+the device. The limit is 10,000 product searches a day, up to 12 for one visit.
+
+There is no open feed of weekly ads for the rest, so `constants/store-chains.ts` holds each chain's own page. Looked at
+again on December 26, 2026: services that sell weekly ads by ZIP code copy them from Flipp or the stores without saying
+they may, Walmart's needs an approved affiliate account, and MealMe sells store prices under a contract.
 Other stores get a web search for their ad. Check these addresses now and then, because stores move them.
 
 ## Differences from the PRD's suggested schema

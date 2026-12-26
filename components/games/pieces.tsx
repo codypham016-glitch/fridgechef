@@ -1,11 +1,11 @@
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 
 import { ChefBody, ChefEyes, ChefFeet, ChefLimb, type ChefMood } from '@/components/common/chef';
 import { FoodDrawing } from '@/components/inventory/food-drawing';
 import { gameColors as art, type OutfitId } from '@/constants/game-art';
 import { chefColors } from '@/constants/theme';
-import type { Drop } from '@/features/games/fridge-catch';
+import type { Drop, PowerId } from '@/features/games/fridge-catch';
 
 const INK = chefColors.ink;
 const line = {
@@ -26,6 +26,7 @@ export function GamePiece({ piece, size }: { piece: Pick<Drop, 'kind' | 'food'>;
       />
     );
   }
+  if (piece.kind === 'power') return <PowerPiece power={piece.food as PowerId} size={size} />;
   return (
     <View aria-hidden style={{ width: size, height: size }}>
       <Svg width={size} height={size} viewBox="0 0 48 48">
@@ -34,6 +35,70 @@ export function GamePiece({ piece, size }: { piece: Pick<Drop, 'kind' | 'food'>;
     </View>
   );
 }
+
+/** Help comes in a bubble, so it can't be taken for food. */
+export function PowerPiece({ power, size }: { power: PowerId; size: number }) {
+  const inside = size * 0.7;
+  return (
+    <View
+      aria-hidden
+      style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}
+    >
+      <View style={StyleSheet.absoluteFill}>
+        <Svg width={size} height={size} viewBox="0 0 48 48">
+          <Circle cx={24} cy={24} r={22} fill={art.icing} fillOpacity={0.85} {...line} />
+          <Path
+            d="M8 20q2-9 10-12"
+            fill="none"
+            stroke={art.frost}
+            strokeWidth={4}
+            strokeLinecap="round"
+          />
+        </Svg>
+      </View>
+      {/* In a view of its own, or the bubble would lie over it. */}
+      <View style={{ zIndex: 1 }}>
+        {power === 'honey' ? (
+          <FoodDrawing drawing="honey" size={inside} />
+        ) : (
+          <Svg width={inside} height={inside} viewBox="0 0 48 48">
+            {powerArt[power]}
+          </Svg>
+        )}
+      </View>
+    </View>
+  );
+}
+
+const powerArt = {
+  ice: (
+    <>
+      <Path d="M6 16L24 6l18 10v18L24 44 6 34z" fill={art.frost} {...line} strokeWidth={3} />
+      <Path d="M6 16l18 10 18-10M24 26v18" fill="none" {...line} strokeWidth={3} />
+      <Path d="M12 25v7" stroke={art.snow} strokeWidth={4} strokeLinecap="round" />
+    </>
+  ),
+  mitt: (
+    <>
+      <Path
+        d="M14 32V16q0-12 11-12t11 12v16M15 26C6 26 2 14 9 14q4 0 6 6"
+        fill={art.berry}
+        {...line}
+        strokeWidth={3}
+      />
+      <Rect
+        x={12}
+        y={31}
+        width={26}
+        height={12}
+        rx={4}
+        fill={art.icing}
+        {...line}
+        strokeWidth={3}
+      />
+    </>
+  ),
+};
 
 /** A grumpy face and stink lines, so mold is told by more than its color. */
 const grump = (x: number, y: number) => (
@@ -141,13 +206,38 @@ const drawings = {
   ),
 } as const;
 
+/** Where food sits in the basket, from its left. */
+const BASKET_PLACES = [0.1, 0.34, 0.56] as const;
+
 /** The chef holding a basket over its head. The rim is at the top of the picture. */
 export const CATCHER = { width: 200, height: 292 } as const;
 
-export function ChefWithBasket(props: { size: number; mood: ChefMood; outfit: OutfitId }) {
-  const { size, mood, outfit } = props;
+export function ChefWithBasket(props: {
+  size: number;
+  mood: ChefMood;
+  outfit: OutfitId;
+  /** The last few catches, looking over the rim. */
+  basket?: readonly Pick<Drop, 'id' | 'kind' | 'food'>[];
+}) {
+  const { size, mood, outfit, basket = [] } = props;
   return (
     <View aria-hidden style={{ width: size, height: (size * CATCHER.height) / CATCHER.width }}>
+      {basket.map((piece) => {
+        // Each keeps its own place, so a new one doesn't push the others around.
+        const place = piece.id % BASKET_PLACES.length;
+        return (
+          <View
+            key={piece.id}
+            style={{
+              position: 'absolute',
+              left: size * BASKET_PLACES[place]!,
+              top: size * (place % 2 === 0 ? -0.2 : -0.26),
+            }}
+          >
+            <GamePiece piece={piece} size={size * 0.34} />
+          </View>
+        );
+      })}
       <Svg width="100%" height="100%" viewBox={`0 -52 ${CATCHER.width} ${CATCHER.height}`}>
         <G stroke={INK} strokeWidth={5} strokeLinejoin="round" strokeLinecap="round" fill="none">
           <ChefLimb d="M54 146C24 138 16 80 24 6M146 146c30-8 38-66 30-140" />

@@ -221,7 +221,7 @@ function RecipeDetails(props: {
                   params: { recipe: recipe.id, servings: String(servings) },
                 }}
               />
-              <Button variant="text" label="Change my kitchen" href="/settings/kitchen" />
+              <Button variant="text" label="Edit my kitchen" href="/settings/kitchen" />
             </View>
           )}
           <View style={styles.facts}>

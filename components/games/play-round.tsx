@@ -1,4 +1,6 @@
 import Pause from 'lucide-react-native/icons/pause';
+import Volume2 from 'lucide-react-native/icons/volume-2';
+import VolumeX from 'lucide-react-native/icons/volume-x';
 import { useEffect, useState, type ReactNode } from 'react';
 import { AppState, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,7 +11,7 @@ import { ErrorNote } from '@/components/common/feedback';
 import { IconButton } from '@/components/common/icon-button';
 import { gameColors } from '@/constants/game-art';
 import { chefColors, colors, isWeb, radius, spacing } from '@/constants/theme';
-import { FIELD, ROUND_SECONDS } from '@/features/games/fridge-catch';
+import { FIELD, ROUND_SECONDS, RUSH_AT, STREAK_STEP } from '@/features/games/fridge-catch';
 import {
   ownedDecorations,
   useChefOutfit,
@@ -18,12 +20,14 @@ import {
 } from '@/features/games/queries';
 import { seasonOf } from '@/features/games/seasons';
 import { useScoredRound, type Saving } from '@/features/games/use-scored-round';
+import { useGameSounds } from '@/hooks/use-game-sounds';
 import { useNow } from '@/hooks/use-now';
 import type { GameHome } from '@/services/games';
 
 import { FridgeCatch, streakLabel, type Hud, type RoundResult } from './fridge-catch';
 import { GiftPanel } from './gift-panel';
-import { FLOOR_LINE } from './kitchen-scene';
+import { Cupboards, FLOOR_LINE, SideShelves } from './kitchen-scene';
+import { PowerPiece } from './pieces';
 
 const COUNT_FROM = 3;
 /** Room for the score above the shelf, on the grid of the field. */
@@ -39,16 +43,22 @@ export function PlayRound(props: { onAgain: () => void; onClose: () => void }) {
 
   const [count, setCount] = useState(COUNT_FROM);
   const [paused, setPaused] = useState(false);
-  const [hud, setHud] = useState<Hud>({ score: 0, streak: 0, seconds: ROUND_SECONDS });
+  const [hud, setHud] = useState<Hud>({ score: 0, streak: 0, seconds: ROUND_SECONDS, powers: [] });
   const [result, setResult] = useState<RoundResult | null>(null);
+  const sounds = useGameSounds();
+  const { play } = sounds;
   const counting = count > 0 && !paused && !result;
   const running = count === 0 && !paused && !result;
 
   useEffect(() => {
     if (!counting) return;
+    play('count');
     const timer = setTimeout(() => setCount((left) => left - 1), 800);
     return () => clearTimeout(timer);
-  }, [counting, count]);
+  }, [counting, count, play]);
+  useEffect(() => {
+    if (running) play('go');
+  }, [running, play]);
 
   // Leaving the app or the tab pauses. So does Escape.
   useEffect(() => {
@@ -73,6 +83,7 @@ export function PlayRound(props: { onAgain: () => void; onClose: () => void }) {
   const scale = width / FIELD.width;
   const fromFloor = (y: number) => (FIELD.height - y) * scale;
   const streak = streakLabel(hud.streak);
+  const rush = running && hud.seconds <= ROUND_SECONDS - RUSH_AT;
 
   return (
     <View role="main" style={styles.page}>
@@ -91,28 +102,51 @@ export function PlayRound(props: { onAgain: () => void; onClose: () => void }) {
           { height: fromFloor(FLOOR_LINE - 1.5), borderTopWidth: 3 * scale },
         ]}
       />
+      <Cupboards width={screen.width} height={screen.height - FIELD.height * scale + 28 * scale} />
+      <SideShelves room={(screen.width - width) / 2} scale={scale} />
       <FridgeCatch
         width={width}
         season={season}
         outfit={outfit}
         decorations={ownedDecorations(home)}
         running={running}
+        play={play}
         onHud={setHud}
         onOver={(over) => {
+          play(over.score > (home?.best ?? 0) ? 'win' : 'end');
           setResult(over);
           save(over.score);
         }}
       />
 
       <View
-        style={[styles.hud, { top: insets.top, width, minHeight: HUD_HEIGHT * scale }]}
+        style={[
+          styles.hud,
+          {
+            top: insets.top,
+            // The field is narrow on a phone on its side.
+            width: Math.max(width, Math.min(screen.width, 380)),
+            minHeight: HUD_HEIGHT * scale,
+          },
+        ]}
         pointerEvents="box-none"
       >
-        <IconButton icon={Pause} label="Pause" onHeader onPress={() => setPaused(true)} />
+        <View style={styles.side}>
+          <IconButton icon={Pause} label="Pause" onHeader onPress={() => setPaused(true)} />
+          <IconButton
+            icon={sounds.on ? Volume2 : VolumeX}
+            label={sounds.on ? 'Turn sound off' : 'Turn sound on'}
+            onHeader
+            onPress={sounds.toggle}
+          />
+        </View>
         <View style={styles.score}>
           <AppText variant="title" style={styles.ink}>
             {hud.score}
           </AppText>
+          <Row streak={hud.streak} />
+        </View>
+        <View style={[styles.side, styles.right]}>
           {streak && (
             <View style={styles.streak}>
               <AppText variant="label" style={styles.ink}>
@@ -120,13 +154,25 @@ export function PlayRound(props: { onAgain: () => void; onClose: () => void }) {
               </AppText>
             </View>
           )}
-        </View>
-        <View style={[styles.time, hud.seconds <= 5 && styles.hurry]}>
-          <AppText variant="button" style={hud.seconds <= 5 ? styles.white : styles.ink}>
-            {hud.seconds}s
-          </AppText>
+          <View style={[styles.time, rush && styles.rush, hud.seconds <= 3 && styles.hurry]}>
+            <AppText variant="button" style={hud.seconds <= 3 ? styles.white : styles.ink}>
+              {hud.seconds}s
+            </AppText>
+          </View>
         </View>
       </View>
+      {hud.powers.length > 0 && !result && (
+        <View pointerEvents="none" style={[styles.powers, { bottom: fromFloor(210), width }]}>
+          {hud.powers.map(({ id, seconds }) => (
+            <View key={id} style={styles.power}>
+              <PowerPiece power={id} size={34} />
+              <AppText variant="button" style={styles.ink}>
+                {seconds}s
+              </AppText>
+            </View>
+          ))}
+        </View>
+      )}
 
       {counting && (
         <View style={styles.count} pointerEvents="none">
@@ -136,8 +182,8 @@ export function PlayRound(props: { onAgain: () => void; onClose: () => void }) {
           <View style={styles.hint}>
             <AppText variant="strong" style={[styles.ink, styles.center]}>
               {isWeb && screen.width >= 768
-                ? 'Move with your mouse or the arrow keys'
-                : 'Slide your finger to move'}
+                ? 'Move with your mouse or the arrow keys. Bubbles help you.'
+                : 'Slide your finger to move. Bubbles help you.'}
             </AppText>
           </View>
         </View>
@@ -174,6 +220,19 @@ export function PlayRound(props: { onAgain: () => void; onClose: () => void }) {
   );
 }
 
+/** How far it is to the next multiplier. */
+function Row({ streak }: { streak: number }) {
+  const full = streak >= STREAK_STEP * 2;
+  const part = full ? STREAK_STEP : streak % STREAK_STEP;
+  return (
+    <View aria-hidden style={styles.row}>
+      {Array.from({ length: STREAK_STEP }, (_, index) => (
+        <View key={index} style={[styles.dot, index < part && styles.lit]} />
+      ))}
+    </View>
+  );
+}
+
 function Result(props: {
   result: RoundResult;
   saving: Saving;
@@ -199,6 +258,13 @@ function Result(props: {
           : `You caught ${result.caught} good ${result.caught === 1 ? 'thing' : 'things'}.`}
         {best && saving === 'saved' && ' Your best this week!'}
       </AppText>
+      {result.caught > 0 && (
+        <View style={styles.facts}>
+          <Fact value={result.perfect} name="perfect" />
+          <Fact value={result.longest} name="in a row" />
+          {!best && <Fact value={before - result.score + 10} name="to your best" />}
+        </View>
+      )}
 
       {(saving === 'saving' || saving === 'saved') && (
         <AppText variant="label" role="status" style={styles.center}>
@@ -248,6 +314,15 @@ function Result(props: {
   );
 }
 
+function Fact({ value, name }: { value: number; name: string }) {
+  return (
+    <View style={styles.fact}>
+      <AppText variant="heading">{value}</AppText>
+      <AppText variant="fine">{name}</AppText>
+    </View>
+  );
+}
+
 /** A card over the game. */
 function Over({ children }: { children: ReactNode }) {
   return (
@@ -282,11 +357,44 @@ const styles = StyleSheet.create({
   white: { color: colors.white },
   center: { textAlign: 'center' },
   middle: { alignSelf: 'center' },
-  score: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  score: { alignItems: 'center' },
+  side: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  right: { justifyContent: 'flex-end' },
+  row: { flexDirection: 'row', gap: 3 },
+  dot: {
+    width: 9,
+    height: 9,
+    borderRadius: 5,
+    borderWidth: 1.5,
+    borderColor: chefColors.ink,
+    backgroundColor: chefColors.hat,
+  },
+  lit: { backgroundColor: colors.orange },
+  powers: { position: 'absolute', paddingHorizontal: spacing.md, gap: spacing.xs },
+  power: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingRight: spacing.md,
+    borderRadius: radius.pill,
+    backgroundColor: chefColors.hat,
+  },
+  facts: { flexDirection: 'row', gap: spacing.sm },
+  fact: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: spacing.sm,
+    borderRadius: radius.control,
+    backgroundColor: colors.raised,
+  },
+  rush: { backgroundColor: colors.orange },
   streak: {
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,
     borderRadius: radius.pill,
+    borderWidth: 2,
+    borderColor: chefColors.ink,
     backgroundColor: chefColors.scarf,
   },
   time: {
