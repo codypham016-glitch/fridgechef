@@ -21,6 +21,7 @@ import {
   type ShoppingItemFields,
 } from '@/services/shopping';
 import { queryClient } from '@/services/query-client';
+import { fetchInstacartReady } from '@/services/instacart';
 import { fetchKrogerSales } from '@/services/kroger';
 import { fetchStoresNear } from '@/services/stores';
 import type { DateKey } from '@/utils/dates';
@@ -94,6 +95,14 @@ export const useKrogerSales = (zip: string | null, foods: readonly string[]) =>
     enabled: zip !== null && foods.length > 0,
     staleTime: 60 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
+  });
+
+/** Whether the list can be opened in Instacart. */
+export const useInstacartReady = () =>
+  useQuery({
+    queryKey: ['instacart-ready'],
+    queryFn: fetchInstacartReady,
+    staleTime: 60 * 60 * 1000,
   });
 
 const crossOffKey = [...shoppingKey, 'cross-off'] as const;

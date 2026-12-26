@@ -147,6 +147,30 @@ are free. Until then the page shows only the stores and links to their weekly ad
    npx supabase functions deploy kroger-deals
    ```
 
+## Instacart
+
+"Shop on Instacart" on the shopping list opens the list on Instacart, where people pick a store nearby and see its
+prices (`instacart-list`). The button stays hidden until a key is there.
+
+On December 26, 2026, Instacart took [no new developer applications](https://company.instacart.com/business/developers).
+
+1. Create a developer account at [Instacart](https://docs.instacart.com/developer_platform_api) and make a
+   development key in its dashboard.
+2. Save the key and the email of the one account that tests it, then deploy:
+
+   ```bash
+   npx supabase secrets set INSTACART_API_KEY=your-key INSTACART_TEST_EMAIL=you@example.com
+   npx supabase functions deploy instacart-list
+   ```
+
+3. Test it, then ask for a production key in the same dashboard. Instacart reviews the app first.
+4. Once it is approved, save the production key and remove the test email. Everyone then sees the button:
+
+   ```bash
+   npx supabase secrets set INSTACART_API_KEY=your-production-key
+   npx supabase secrets unset INSTACART_TEST_EMAIL
+   ```
+
 ## Google sign-in
 
 The website shows "Continue with Google" by itself once Google is on in Supabase. The phone apps don't

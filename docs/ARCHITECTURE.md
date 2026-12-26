@@ -198,6 +198,12 @@ answers `off` and the app leaves the section out. Kroger's rules: show names and
 retailers' prices, store nothing. So the page shows no other prices, and the answer never goes into the copy on
 the device. The limit is 10,000 product searches a day, up to 12 for one visit.
 
+**Other stores' live prices are one tap away, on Instacart.** `instacart-list` turns the open items into a page there,
+where people pick a store. Its terms forbid showing several stores' prices on one screen, so the app shows none. The
+list is sent only when someone presses the button, and an unchanged list reuses its page. With
+`INSTACART_TEST_EMAIL` set, the function uses Instacart's test server and only that account sees the button. The
+button's look and words are Instacart's rules, not ours.
+
 There is no open feed of weekly ads for the rest, so `constants/store-chains.ts` holds each chain's own page. Looked at
 again on December 26, 2026: services that sell weekly ads by ZIP code copy them from Flipp or the stores without saying
 they may, Walmart's needs an approved affiliate account, and MealMe sells store prices under a contract.

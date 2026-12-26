@@ -14,6 +14,7 @@ import { AddChips } from '@/components/shopping/add-chips';
 import { AddTiles } from '@/components/shopping/add-tiles';
 import { AddLine } from '@/components/shopping/add-line';
 import { ItemRow } from '@/components/shopping/item-row';
+import { ShopOnInstacart } from '@/components/shopping/shop-on-instacart';
 import { colors, spacing } from '@/constants/theme';
 import { planStores } from '@/features/shopping/prices';
 import { useAccount } from '@/features/auth/use-account';
@@ -119,6 +120,7 @@ export default function ShoppingScreen() {
       )}
 
       <Stores list={list} />
+      <ShopOnInstacart list={list} />
       <View style={beside && styles.columns}>
         <View style={beside && styles.main}>
           {query.isPending ? (

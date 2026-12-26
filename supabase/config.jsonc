@@ -500,6 +500,11 @@
       // Verifies the caller itself, as above.
       "verify_jwt": false
     },
+    "instacart-list": {
+      "enabled": true,
+      // The function checks the caller itself, with requireUser.
+      "verify_jwt": false
+    },
     "kroger-deals": {
       "enabled": true,
       // The function checks the caller itself, with requireUser.

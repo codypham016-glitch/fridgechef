@@ -48,6 +48,12 @@ const parts: { title: string; lines: string[] }[] = [
     ],
   },
   {
+    title: 'When you shop on Instacart',
+    lines: [
+      'Only when you press the button, the foods and amounts still on your list go to Instacart, which makes a page from them. We do not tell it who you are.',
+    ],
+  },
+  {
     title: 'On this device',
     lines: [
       'We keep you signed in, keep a copy of your food, recipes, lists and what you ate for when you are offline, and remember the recipe you are cooking. Signing out removes them. If you speak a list in a browser, the browser turns your voice into text, and its maker may do that on its own servers.',
