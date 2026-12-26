@@ -56,8 +56,9 @@ prevents or treats anything.
 stored once they save, plan or cook it (`useKeepRecipe`), so the same recipe has one id before and after.
 
 **Recipes from a link** are read by the `import-recipe` function, because browsers can't open other sites. It takes
-the recipe that websites publish for search engines (JSON-LD), or a TikTok caption, and stores nothing. It refuses
-private addresses at every redirect and stops at a size and a time limit. People check the result before saving.
+the recipe that websites publish for search engines (JSON-LD). Without one it reads the lists under the page's
+"Ingredients" and "Instructions" headings. For TikTok it takes the caption. It stores nothing, refuses private
+addresses at every redirect and stops at a size and a time limit. People check the result before saving.
 
 **What someone ate** is in `food_log`, with the numbers as they were that day, so changing a recipe never changes the
 past. They are worked out by `features/diary/`, never by AI, and the diary is never sent to it.
