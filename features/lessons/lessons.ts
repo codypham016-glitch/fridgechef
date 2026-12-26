@@ -46,7 +46,7 @@ export function byTopic(done: readonly LessonDone[]): TopicProgress[] {
 export const countDone = (done: readonly LessonDone[]) =>
   done.filter(({ lesson }) => findLesson(lesson)).length;
 
-/** Dishes to practise a lesson with, by their place in this person's cookbook. */
+/** Dishes to practice a lesson with, by their place in this person's cookbook. */
 export const practiceFor = (lesson: Lesson, userId: string) =>
   lesson.recipes.flatMap((slug) => {
     const recipe = cookbook.find((entry) => entry.slug === slug);

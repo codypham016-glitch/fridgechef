@@ -30,7 +30,7 @@ export type Lesson = {
   /** Which answer is right, from 0. */
   right: number;
   because: string;
-  /** Recipes in constants/cookbook.ts to practise with. */
+  /** Recipes in constants/cookbook.ts to practice with. */
   recipes: readonly string[];
 };
 
