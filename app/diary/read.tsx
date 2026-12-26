@@ -14,7 +14,7 @@ import { Screen } from '@/components/common/screen';
 import { TextField } from '@/components/common/text-field';
 import { useToast } from '@/components/common/toast';
 import { EatenSum } from '@/components/diary/eaten-sum';
-import { MealChips, OtherDay, useDayAndMeal } from '@/components/diary/meal-choice';
+import { MealChips, useDayAndMeal, useOtherDay } from '@/components/diary/meal-choice';
 import { MealDraftRow } from '@/components/diary/meal-draft-row';
 import { brand } from '@/constants/brand';
 import { colors, isWeb, radius, spacing } from '@/constants/theme';
@@ -56,14 +56,15 @@ export default function ReadMealScreen() {
   const [reading, setReading] = useState<Reading | null>(null);
   const [text, setText] = useState('');
   const back = () => setReading(null);
+  const otherDay = useOtherDay(date);
   const photoWay = params.way === 'photo';
 
   return (
-    <Screen onBack={reading ? back : close}>
-      <AppText variant="title" headingLevel={1} style={styles.title}>
-        {reading ? 'Is this right?' : photoWay ? 'Photo of your meal' : 'Describe your meal'}
-      </AppText>
-      <OtherDay date={date} />
+    <Screen
+      title={reading ? 'Is this right?' : photoWay ? 'Photo of your meal' : 'Describe your meal'}
+      summary={otherDay}
+      onBack={reading ? back : close}
+    >
       <View style={styles.parts}>
         {dishes.isPending ? (
           <LoadingRows count={3} />
@@ -402,8 +403,7 @@ function ChangeWithWords(props: {
 }
 
 const styles = StyleSheet.create({
-  title: { marginTop: spacing.sm },
-  parts: { marginTop: spacing.lg, gap: spacing.lg },
+  parts: { gap: spacing.lg },
   start: { alignSelf: 'flex-start' },
   buttons: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.md },
   photo: { height: 220, borderRadius: radius.card, backgroundColor: colors.neutral },

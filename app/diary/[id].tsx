@@ -2,7 +2,6 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ChoiceChips } from '@/components/common/choice-chips';
 import { EmptyState, ErrorNote, ErrorState } from '@/components/common/feedback';
@@ -32,10 +31,7 @@ export default function ChangeEatenScreen() {
   const close = useClose('/diary');
   const entry = useLogEntry(id);
   return (
-    <Screen onBack={close}>
-      <AppText variant="title" headingLevel={1} style={styles.title}>
-        Change what I ate
-      </AppText>
+    <Screen title="Change what I ate" onBack={close}>
       {entry.isPending ? (
         <LoadingRows count={3} />
       ) : entry.data ? (
@@ -174,7 +170,6 @@ function Change({ entry, onDone }: { entry: LogEntry; onDone: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  title: { marginTop: spacing.sm },
-  parts: { marginTop: spacing.lg, gap: spacing.lg },
+  parts: { gap: spacing.lg },
   buttons: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.md },
 });

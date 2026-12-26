@@ -14,7 +14,7 @@ import { useToast } from '@/components/common/toast';
 import { AmountPicker } from '@/components/diary/amount-picker';
 import { EatenSum } from '@/components/diary/eaten-sum';
 import { FoodRow } from '@/components/diary/food-row';
-import { MealChips, OtherDay, useDayAndMeal } from '@/components/diary/meal-choice';
+import { MealChips, useDayAndMeal, useOtherDay } from '@/components/diary/meal-choice';
 import { OwnFood } from '@/components/diary/own-food';
 import { QuickWays } from '@/components/diary/quick-ways';
 import { spacing } from '@/constants/theme';
@@ -99,6 +99,8 @@ export default function AddEatenScreen() {
     recipe && mealForRecipe(recipe.meals, new Date().getHours()),
   );
 
+  const otherDay = useOtherDay(date);
+
   async function write({ eaten, ...found }: Found): Promise<string> {
     const wish = JSON.stringify([date, meal, found, eaten]);
     const id = requests.idFor(wish);
@@ -168,11 +170,11 @@ export default function AddEatenScreen() {
   const { barcode } = params;
   const open = picked !== null || barcode !== undefined || params.recipe !== undefined;
   return (
-    <Screen onBack={picked ? () => setPicked(null) : close}>
-      <AppText variant="title" headingLevel={1} style={styles.title}>
-        What did you eat?
-      </AppText>
-      <OtherDay date={date} />
+    <Screen
+      title="What did you eat?"
+      summary={otherDay}
+      onBack={picked ? () => setPicked(null) : close}
+    >
       <View style={styles.parts}>
         <MealChips meal={meal} onChange={setMeal} />
         {picked?.kind === 'dish' ? (
@@ -560,8 +562,7 @@ function Product(props: { barcode: string; onAdd: OnAdd; own: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  title: { marginTop: spacing.sm },
-  parts: { marginTop: spacing.lg, gap: spacing.lg },
+  parts: { gap: spacing.lg },
   sum: { gap: spacing.lg },
   start: { alignSelf: 'flex-start' },
   missing: { gap: spacing.sm },

@@ -1,9 +1,6 @@
 import { useState } from 'react';
-import { StyleSheet } from 'react-native';
 
-import { AppText } from '@/components/common/app-text';
 import { ChoiceChips } from '@/components/common/choice-chips';
-import { spacing } from '@/constants/theme';
 import { isMealTime, mealAt, mealTimes } from '@/features/diary/diary';
 import { useNow } from '@/hooks/use-now';
 import type { MealTime } from '@/services/food-log';
@@ -34,15 +31,10 @@ export const MealChips = (props: { meal: MealTime; onChange: (meal: MealTime) =>
   />
 );
 
-/** Only says something on a day that isn't today. */
-export function OtherDay({ date }: { date: DateKey }) {
+/** Names the day when it isn't today. */
+export function useOtherDay(date: DateKey): string | null {
   const { today } = useNow();
-  if (date === today) return null;
-  return (
-    <AppText style={styles.day}>
-      {formatDate(date, { weekday: 'long', month: 'long', day: 'numeric' })}
-    </AppText>
-  );
+  return date === today
+    ? null
+    : formatDate(date, { weekday: 'long', month: 'long', day: 'numeric' });
 }
-
-const styles = StyleSheet.create({ day: { marginTop: spacing.xs } });

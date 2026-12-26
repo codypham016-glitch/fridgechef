@@ -49,11 +49,7 @@ export default function DiaryScreen() {
   const entries = (week.data ?? []).filter((entry) => entry.eaten_on === asked);
 
   return (
-    <Screen onBack={close}>
-      <AppText variant="title" headingLevel={1} style={styles.title}>
-        What I ate
-      </AppText>
-      {streak && <AppText style={styles.streak}>{streak}</AppText>}
+    <Screen title="What I ate" summary={streak} onBack={close}>
       {week.isPending ? (
         <LoadingRows count={4} />
       ) : week.isLoadingError ? (
@@ -147,8 +143,6 @@ function Meal({ label, entries }: { label: string; entries: readonly LogEntry[] 
 }
 
 const styles = StyleSheet.create({
-  title: { marginTop: spacing.sm, marginBottom: spacing.md },
-  streak: { marginTop: -spacing.sm, marginBottom: spacing.md },
   average: { marginTop: spacing.sm },
   amount: { textAlign: 'right' },
   numbers: { marginTop: spacing.xxl, gap: spacing.md },
