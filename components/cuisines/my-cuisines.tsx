@@ -21,7 +21,7 @@ export function MyCuisines({ cards }: { cards: readonly RecipeCard[] }) {
     <Section
       title={title}
       space="none"
-      aside={<Button variant="text" label="See all" subject="cuisines" href="/cuisines" />}
+      aside={<Button variant="text" label="All cuisines" href="/cuisines" />}
     >
       <ScrollView
         horizontal
