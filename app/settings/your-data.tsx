@@ -44,6 +44,7 @@ const parts: { title: string; lines: string[] }[] = [
     title: 'When you look for stores',
     lines: [
       'The ZIP code you type goes to the public store list of the US Department of Agriculture. It stays on this device, not in your account, and the app never asks where you are.',
+      'On the deals page, the ZIP code and up to 12 foods also go to Kroger, to find what is on sale. Kroger does not learn who asks.',
     ],
   },
   {
