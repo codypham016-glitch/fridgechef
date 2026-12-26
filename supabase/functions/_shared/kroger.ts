@@ -10,7 +10,13 @@ const text = (value: unknown): string | null =>
 const amount = (value: unknown): number | null =>
   typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null;
 
-export type KrogerStore = { id: string; name: string; address: string };
+export type KrogerStore = {
+  id: string;
+  name: string;
+  address: string;
+  /** Where it is, so the app can say how far. */
+  place: { latitude: number; longitude: number } | null;
+};
 export type SaleItem = {
   id: string;
   name: string;
@@ -31,7 +37,13 @@ export function readStores(answer: unknown): KrogerStore[] {
     const name = text(store.name);
     if (!id || !name || NOT_GROCERIES.test(`${store.chain} ${name}`)) return [];
     const { addressLine1, city } = isObject(store.address) ? store.address : ({} as Json);
-    return [{ id, name, address: [text(addressLine1), text(city)].filter(Boolean).join(', ') }];
+    const { latitude, longitude } = isObject(store.geolocation) ? store.geolocation : ({} as Json);
+    const place =
+      typeof latitude === 'number' && typeof longitude === 'number'
+        ? { latitude, longitude }
+        : null;
+    const address = [text(addressLine1), text(city)].filter(Boolean).join(', ');
+    return [{ id, name, address, place }];
   });
 }
 

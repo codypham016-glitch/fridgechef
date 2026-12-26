@@ -5,7 +5,8 @@ import { ErrorState } from '@/components/common/feedback';
 import { ListCard, ListRow, LoadingRows, Section } from '@/components/common/list';
 import { spacing } from '@/constants/theme';
 import { staplesToBuy } from '@/features/inventory/starters';
-import { useKrogerSales, useShoppingList } from '@/features/shopping/queries';
+import { useKrogerSales, useShoppingList, useStoresNear } from '@/features/shopping/queries';
+import { describeMiles, milesBetween } from '@/features/shopping/stores';
 import { useZip } from '@/features/shopping/zip';
 import type { SaleItem } from '@/services/kroger';
 import { requestErrorMessage } from '@/utils/errors';
@@ -27,6 +28,7 @@ export function KrogerSales() {
   const own = wanted.length > 0;
   const foods = !list.data ? [] : (own ? [...new Set(wanted)] : staplesToBuy([], 8)).slice(0, MOST);
   const sales = useKrogerSales(zip, foods);
+  const center = useStoresNear(zip).data?.center;
 
   if (zip === null || foods.length === 0) return null;
   if (sales.isError) {
@@ -46,10 +48,11 @@ export function KrogerSales() {
   }
 
   const { store, foods: found } = sales.data;
+  const distance = center && store.place && describeMiles(milesBetween(center, store.place));
   return (
     <Section title={`On sale at ${store.name}`}>
       <AppText variant="fine" style={styles.where}>
-        {store.address}
+        {[store.address, distance].filter(Boolean).join(', ')}
       </AppText>
       {found.length === 0 ? (
         <AppText>

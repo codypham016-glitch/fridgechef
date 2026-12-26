@@ -8,7 +8,11 @@ const answerSchema = z.discriminatedUnion('status', [
   z.object({ status: z.literal('none_near') }),
   z.object({
     status: z.literal('ok'),
-    store: z.object({ name: z.string(), address: z.string() }),
+    store: z.object({
+      name: z.string(),
+      address: z.string(),
+      place: z.object({ latitude: z.number(), longitude: z.number() }).nullish(),
+    }),
     foods: z.array(
       z.object({
         food: z.string(),

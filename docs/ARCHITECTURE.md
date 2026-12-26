@@ -61,8 +61,9 @@ is worth a little more than one thing less to buy (`rankCards`): it never beats 
 AI and imported recipes have no cuisine, because nothing says so reliably.
 
 **Recipes from a link** are read by the `import-recipe` function, because browsers can't open other sites. It takes
-the recipe that websites publish for search engines (JSON-LD), or a TikTok caption, and stores nothing. It refuses
-private addresses at every redirect and stops at a size and a time limit. People check the result before saving.
+the recipe that websites publish for search engines (JSON-LD). Without one it reads the lists under the page's
+"Ingredients" and "Instructions" headings. For TikTok it takes the caption. It stores nothing, refuses private
+addresses at every redirect and stops at a size and a time limit. People check the result before saving.
 
 **What someone ate** is in `food_log`, with the numbers as they were that day, so changing a recipe never changes the
 past. They are worked out by `features/diary/`, never by AI, and the diary is never sent to it.
@@ -169,6 +170,10 @@ app says so. `store_meal_plan` saves everything or nothing and never replaces a 
 `components/games/fridge-catch.tsx` runs them for each frame and moves a few reused views. The layout of the
 field is the same on every screen, so scores can be compared.
 
+`features/games/kart.ts` works the same way for Produce Kart. A step gives back a new race with the `events` that
+happened in it, and the screen turns those into words and sounds. Tracks are data: a length, a seed and what can be in the way.
+Change a seed or a length and old ghosts no longer fit, so give the track a new id as well.
+
 **Seasons are data.** `features/games/seasons.ts` lists what falls and what the chef wears by month. A new season
 also needs its window in `kitchen-scene.tsx`, its outfits, and rows in `game_gifts`.
 
@@ -187,7 +192,8 @@ December 2026): Kroger's API forbids comparing its prices with other retailers, 
 stores' prices on one screen, Open Prices has too few US stores, and other chains offer no open API.
 
 **Nearby stores come from a public list.** `services/stores.ts` asks the USDA's list of stores that take SNAP,
-which needs no key and has every brand, but no prices. The app sends the ZIP code people type and never
+which needs no key and has every brand, but no prices. It looks within 5 miles, then 25,
+50 and 100, until it has five supermarkets, and the Kroger search steps out to 15, 40 and 100 miles. The app sends the ZIP code people type and never
 asks for the device's location. The ZIP code stays on the device until sign-out.
 
 **Deals come from the stores themselves.** `/shopping/deals` has two sources. Kroger, with its other chains such as

@@ -54,6 +54,9 @@ const SHORT_UNITS: readonly [RegExp, string][] = [
   [/^((?:[\d/.]+\s+)+)fluid ounces?\b/i, '$1fl oz'],
 ];
 
+const NUMBER_WORDS = 'one two three four five six seven eight nine ten eleven twelve'.split(' ');
+const NUMBER_WORD = new RegExp(`^(${NUMBER_WORDS.join('|')})(?=\\s)`, 'i');
+
 const BULLET = /^[\s\-–—•*·▢□☐✓◦‣➤>]+/;
 const EMOJI = /[\p{Extended_Pictographic}\uFE0F\u200D\u20E3]/gu;
 
@@ -76,6 +79,12 @@ export function parseIngredient(line: string): DraftIngredient | null {
     .replace(/\([^)]*\)/g, ' ')
     .replace(/(\d)?\s*([½⅓⅔¼¾⅕⅛⅜⅝⅞])/g, (_, whole: string | undefined, sign: string) =>
       [whole, VULGAR[sign]].filter(Boolean).join(' '),
+    )
+    .replace(NUMBER_WORD, (word) => String(NUMBER_WORDS.indexOf(word.toLowerCase()) + 1))
+    // "3 8 oz packages" are 3 packages.
+    .replace(
+      /^(\d+)\s+\d+(?:\.\d+)?[\s-]*(?:oz|ounces?|g|grams?|ml|lbs?|pounds?)\b\.?\s+(?=(?:cans?|packages?|packs?|jars?|bottles?|boxes|box|bags?|blocks?|sticks?|tins?|cartons?)\b)/i,
+      '$1 ',
     )
     .replace(/(\d)\s*⁄\s*(\d)/g, '$1/$2')
     // "2-3 cloves" and "2 to 3 cloves": the first is enough to cook with.

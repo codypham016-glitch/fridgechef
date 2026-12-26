@@ -149,7 +149,7 @@ export function Pantry(props: {
         <View style={styles.setup}>
           <ListCard label="My kitchen">
             <ListRow
-              title="Make this your kitchen"
+              title="Set up my kitchen"
               detail={
                 <AppText variant="fine">
                   Your appliances, what you always have, and your own places
