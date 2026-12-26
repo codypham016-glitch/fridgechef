@@ -4,7 +4,6 @@ import { AppText } from '@/components/common/app-text';
 import { ErrorState } from '@/components/common/feedback';
 import { ListCard, ListRow, LoadingRows, Section } from '@/components/common/list';
 import { Screen } from '@/components/common/screen';
-import { StoresNear } from '@/components/shopping/stores-near';
 import { WebLink } from '@/components/shopping/web-link';
 import { spacing } from '@/constants/theme';
 import {
@@ -13,7 +12,6 @@ import {
   mapLink,
   otherPriced,
   planStores,
-  storeKey,
   type PricedItem,
 } from '@/features/shopping/prices';
 import { usePriceNotes, useShoppingList } from '@/features/shopping/queries';
@@ -25,24 +23,15 @@ import { requestErrorMessage } from '@/utils/errors';
 
 const priceHref = (name: string) => ({ pathname: '/shopping/price', params: { name } }) as const;
 
-/** The stores around, and where each thing on the list was cheapest before. */
+/** Where each thing on the list was cheapest before. */
 export default function WhereToBuyScreen() {
   const close = useClose('/shopping');
   const list = useShoppingList();
   const notes = usePriceNotes();
   const failed = [list, notes].filter((query) => query.isLoadingError);
   const plan = planStores(list.data ?? [], notes.data ?? []);
-  const known = plan.stores.length > 0;
-  const near = (
-    <StoresNear
-      space={known ? 'xl' : 'none'}
-      cheapestAt={new Map(plan.stores.map(({ store, items }) => [storeKey(store), items.length]))}
-    />
-  );
-
   return (
     <Screen title="Where to buy" onBack={close}>
-      {!known && near}
       {failed.length > 0 ? (
         <ErrorState
           message={requestErrorMessage('load your prices')()}
@@ -56,13 +45,24 @@ export default function WhereToBuyScreen() {
       ) : (
         <Prices plan={plan} others={otherPriced(list.data, notes.data)} />
       )}
-      {known && near}
+      <View style={styles.deals}>
+        <ListCard>
+          <ListRow
+            title="Deals near you"
+            href="/shopping/deals"
+            detail={<AppText variant="fine">This week&apos;s ads from the stores around.</AppText>}
+          />
+        </ListCard>
+      </View>
     </Screen>
   );
 }
 
 function Prices(props: { plan: ReturnType<typeof planStores>; others: readonly string[] }) {
   const { stores, unclear, unpriced } = props.plan;
+  if ([stores, unclear, unpriced, props.others].every(({ length }) => length === 0)) {
+    return <AppText>Put something on your list, then write down what it costs.</AppText>;
+  }
   return (
     <>
       {stores.map(({ store, items }, index) => (
@@ -141,6 +141,7 @@ function Names(props: { title: string; note?: string; names: readonly string[] }
 
 const styles = StyleSheet.create({
   loading: { marginTop: spacing.xl },
+  deals: { marginTop: spacing.xl },
   note: { marginTop: spacing.md },
   above: { marginBottom: spacing.md },
 });

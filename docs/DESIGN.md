@@ -52,7 +52,8 @@ your food, and the food itself has faces.
 ## Prices, calories and lessons
 
 - A price says where it is from: "Your price" with its date, or "US average" with its month. What has no price is
-  named and not counted. Never call something a deal: stores only show those on their own pages.
+  named and not counted. Something is only "on sale" when the store itself says so today,
+  with its own words and both prices. Never beside another store's prices.
 - Calories are a big number and three colors, for people who want them. The app never suggests a daily number,
   never praises or scolds, and shows no zeros on an empty day. The only streak counts days written down, whatever
   was eaten. No gifts or ranking for eating, no goal weight, and exercise never earns food.
