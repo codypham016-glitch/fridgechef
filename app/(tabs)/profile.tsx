@@ -104,9 +104,7 @@ export default function ProfileScreen() {
 
       <Section
         title="Preferences"
-        aside={
-          <Button variant="text" label="Edit" subject="preferences" href="/settings/preferences" />
-        }
+        aside={<Button variant="text" label="Edit preferences" href="/settings/preferences" />}
       >
         <ListCard label="Your preferences">
           <Facts rows={rows} />
@@ -115,7 +113,7 @@ export default function ProfileScreen() {
 
       <Section
         title="My kitchen"
-        aside={<Button variant="text" label="Edit" subject="my kitchen" href="/settings/kitchen" />}
+        aside={<Button variant="text" label="Edit my kitchen" href="/settings/kitchen" />}
       >
         <ListCard label="My kitchen">
           <Facts rows={kitchen} />

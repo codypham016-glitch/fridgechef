@@ -7,7 +7,6 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { EmptyState, ErrorNote, ErrorState } from '@/components/common/feedback';
-import { IconButton } from '@/components/common/icon-button';
 import { LoadingRows, ListCard, ListRow, Section } from '@/components/common/list';
 import { TabScreen } from '@/components/common/tab-screen';
 import { useToast } from '@/components/common/toast';
@@ -103,7 +102,14 @@ export default function ShoppingScreen() {
       room="shopping"
       title="Shopping"
       summary={list.length > 0 && (left > 0 ? `${pluralize(left, 'thing')} to buy` : 'All done')}
-      actions={<IconButton onHeader icon={BookMarked} label="Saved lists" href="/shopping/saved" />}
+      actions={
+        <Button
+          variant="secondary"
+          icon={<BookMarked size={20} color={colors.ink} aria-hidden />}
+          label="Saved lists"
+          href="/shopping/saved"
+        />
+      }
       tools={<AddLine suggest={(typed) => suggestItems(typed, known)} onAdd={add} />}
     >
       {error && (

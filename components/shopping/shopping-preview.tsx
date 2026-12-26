@@ -19,7 +19,7 @@ export function ShoppingPreview() {
     <Section
       title="Shopping list"
       space="none"
-      aside={<Button variant="text" label="Open" subject="shopping list" href="/shopping" />}
+      aside={<Button variant="text" label="Open shopping list" href="/shopping" />}
     >
       <ListCard label="Shopping list">
         {items.length === 0 && <ListRow title="Nothing to buy" />}

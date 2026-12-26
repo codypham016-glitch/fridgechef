@@ -127,6 +127,8 @@ labels, regular for the rest. Sizes come from `typography`. Inputs are at least 
 - Food stands on shelves in Kitchen and in a wooden box on Today, and lies in rows in Shopping. Give a new screen the
   shape its job needs, not the shape of the last one.
 - One filled main button per screen.
+- A button that opens another page says where it goes, in words: "Edit my kitchen", never a lone icon or just "Edit".
+  Only Back, Home and Profile may be an icon.
 
 ## No empty rooms
 
