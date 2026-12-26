@@ -343,7 +343,7 @@ test('stores near a ZIP code are found, and a price says where something was che
   await page.getByRole('button', { name: 'Search for its ad, Pop Super Market' }).waitFor();
   await page.getByText('Kroger® Large Eggs').waitFor();
   await page.getByText('12 ct, usually $3.99').waitFor();
-  assert.deepEqual(asked, [{ zip: '77005', foods: ['eggs'] }]);
+  assert.deepEqual(asked, [{ zip: '77005', foods: ['Eggs'] }]);
 
   await page.goto(`${APP}/shopping`);
   await page.getByText(/This week at .*ALDI/).waitFor();
