@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import BookMarked from 'lucide-react-native/icons/book-marked';
+import Store from 'lucide-react-native/icons/store';
 import Tag from 'lucide-react-native/icons/tag';
 import { StyleSheet, View } from 'react-native';
 
@@ -111,7 +112,7 @@ export default function ShoppingScreen() {
         </View>
       )}
 
-      <DealsNear />
+      <Stores list={list} />
       <View style={beside && styles.columns}>
         <View style={beside && styles.main}>
           {query.isPending ? (
@@ -146,7 +147,7 @@ export default function ShoppingScreen() {
                   </ListCard>
                 </Section>
               ))}
-              <WhereToBuy list={list} />
+              <CompareStores />
               <Total list={list} />
               <CrossedOff items={list.filter((item) => item.is_purchased)} onError={setError} />
             </>
@@ -182,8 +183,10 @@ export default function ShoppingScreen() {
   );
 }
 
-/** Always there, also when the list is empty. */
-function DealsNear() {
+/** The way to deals and to prices. Always at the top, also when the list is empty. */
+function Stores({ list }: { list: readonly ShoppingItem[] }) {
+  const { stores } = planStores(list, usePriceNotes().data ?? []);
+  const priced = stores.reduce((sum, { items }) => sum + items.length, 0);
   const { zip } = useZip();
   const { data } = useStoresNear(zip);
   const names = data
@@ -193,7 +196,7 @@ function DealsNear() {
     : [];
   return (
     <View style={styles.deals}>
-      <ListCard label="Deals">
+      <ListCard label="Stores">
         <ListRow
           title="Deals near you"
           href="/shopping/deals"
@@ -206,19 +209,29 @@ function DealsNear() {
             </AppText>
           }
         />
+        <ListRow
+          title="Where to buy"
+          href="/shopping/prices"
+          start={<Store size={24} color={colors.leaf} aria-hidden />}
+          detail={
+            <AppText variant="fine">
+              {priced > 0
+                ? `You know the cheapest store for ${priced} of ${pluralize(list.length, 'thing')}.`
+                : 'Write down what you pay, and see which store was cheapest.'}
+            </AppText>
+          }
+        />
       </ListCard>
     </View>
   );
 }
 
-/** Opens the prices people wrote down, and what the list costs at each store. */
-function WhereToBuy({ list }: { list: readonly ShoppingItem[] }) {
-  const { stores } = planStores(list, usePriceNotes().data ?? []);
+/** Opens what the list costs at each store. */
+function CompareStores() {
   const { store } = useChosenStore();
-  const priced = stores.reduce((sum, { items }) => sum + items.length, 0);
   return (
     <View style={styles.total}>
-      <ListCard label="Stores">
+      <ListCard label="Compare stores">
         <ListRow
           title={store ? `Shopping at ${store}` : 'Compare stores'}
           href="/shopping/compare"
@@ -227,17 +240,6 @@ function WhereToBuy({ list }: { list: readonly ShoppingItem[] }) {
               {store
                 ? 'Compare the cost again, or pick another store.'
                 : 'What this list costs at each store.'}
-            </AppText>
-          }
-        />
-        <ListRow
-          title="Where to buy"
-          href="/shopping/prices"
-          detail={
-            <AppText variant="fine">
-              {priced > 0
-                ? `You know the cheapest store for ${priced} of ${pluralize(list.length, 'thing')}.`
-                : 'Write down what you pay, and see which store was cheapest.'}
             </AppText>
           }
         />
