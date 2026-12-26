@@ -9,6 +9,7 @@ import { LoadingRows, ListCard, ListRow } from '@/components/common/list';
 import { Screen } from '@/components/common/screen';
 import { useToast } from '@/components/common/toast';
 import { DateMark } from '@/components/inventory/date-mark';
+import { FoodFacts } from '@/components/good-for/good-in-it';
 import { FoodValues } from '@/components/nutrition/nutrition-facts';
 import { FoodPicture } from '@/components/inventory/food-picture';
 import { IngredientForm } from '@/components/inventory/ingredient-form';
@@ -154,6 +155,7 @@ function IngredientRecord(props: { ingredient: Ingredient; onDone: () => void })
           style={styles.start}
         />
       )}
+      <FoodFacts name={ingredient.name} />
       <FoodValues name={ingredient.name} />
       <View style={styles.outcome}>
         <IngredientOutcome ingredient={ingredient} onDone={props.onDone} />

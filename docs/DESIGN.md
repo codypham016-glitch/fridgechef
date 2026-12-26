@@ -14,13 +14,13 @@ your food, and the food itself has faces.
 
 ## Rooms
 
-| Room     | Color       | Pages in it                                      |
-| -------- | ----------- | ------------------------------------------------ |
-| Today    | Butter      | Today, games, onboarding, signing in             |
-| Kitchen  | Mint        | Kitchen, fridge check, everything about one food |
-| Recipes  | Soft orange | Recipes, the week, cooking, lessons              |
-| Shopping | Rose        | The list, stores and prices                      |
-| Me       | Sky         | Profile, settings, what I ate, nutrition         |
+| Room     | Color       | Pages in it                                       |
+| -------- | ----------- | ------------------------------------------------- |
+| Today    | Butter      | Today, games, onboarding, signing in              |
+| Kitchen  | Mint        | Kitchen, fridge check, everything about one food  |
+| Recipes  | Soft orange | Recipes, the week, good for you, cooking, lessons |
+| Shopping | Rose        | The list, stores and prices                       |
+| Me       | Sky         | Profile, settings, what I ate, nutrition          |
 
 - `rooms` in `constants/theme.ts` has a `wall`, a `stripe` for the awning and a `floor`. `Screen` finds its room
   from the page's address, `TabScreen` is told. The title goes on the wall: pass `title`, don't write a heading.
@@ -65,6 +65,16 @@ your food, and the food itself has faces.
   must show the right technique. A wrong way is crossed out, and never told by color alone.
 - A lesson is one skill: why, a few steps, something to try and one question. A wrong answer gets the reason, not
   a red cross. Lessons don't expire and nothing is lost by skipping a day.
+
+## Good for you
+
+- What foods are good for, by topic, in `constants/food-facts.ts`. Each fact has a source that was read, and says how
+  sure it is. It says no more than the source: "had a lower risk", never "prevents". Nothing about losing weight.
+- It encourages by showing something good to eat next: what is already in the kitchen, dishes, and one tap to
+  the shopping list. It never calls a food bad or tells someone off.
+- "Dishes that do you good" follows a fixed rule, `doesGood` in `features/good-for/good-for.ts`. Only those get
+  facts on their page, so a dish full of cheese isn't sold as healthy because it has spinach in it.
+- Foods that go against someone's allergies, diet or dislikes are left out. Where medicine matters, the page says so.
 
 ## Games
 

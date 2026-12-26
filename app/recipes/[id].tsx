@@ -17,6 +17,7 @@ import { Stepper } from '@/components/common/stepper';
 import { useToast } from '@/components/common/toast';
 import { BuyMissing } from '@/components/recipes/buy-missing';
 import { IngredientLine } from '@/components/recipes/ingredient-line';
+import { GoodInIt } from '@/components/good-for/good-in-it';
 import { stickersOf } from '@/components/recipes/recipe-card';
 import { PhotoCredit } from '@/components/recipes/photo-credit';
 import { RecipePicture } from '@/components/recipes/recipe-picture';
@@ -354,6 +355,7 @@ function RecipeDetails(props: {
             />
           </Section>
 
+          <GoodInIt recipe={recipe} />
           <NutritionFacts recipe={recipe} />
 
           <Section title="Good to know">

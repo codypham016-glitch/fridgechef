@@ -43,6 +43,19 @@ export default function NutritionScreen() {
         </ListCard>
         <Button variant="text" label="Choose your goals" href="/settings/preferences" />
       </Section>
+      <Section title="What food is good for" space="lg">
+        <AppText>
+          Every fact names its source: medical journals, the National Institutes of Health and other
+          health authorities. We also say how sure it is. &quot;Seen in large studies&quot; means
+          that people who eat it are healthier, which doesn&apos;t prove that the food is the
+          reason. &quot;Early research&quot; means few people took part, or that it was tried once.
+        </AppText>
+        <Button
+          variant="text"
+          label="See what food is good for"
+          href={{ pathname: '/recipes', params: { section: 'good' } }}
+        />
+      </Section>
       <Section title="If you have a medical condition" space="lg">
         <AppText>
           This is general information. It doesn&apos;t replace a diet from your doctor or dietitian,

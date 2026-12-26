@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button } from '@/components/common/button';
 import { PillTabs } from '@/components/common/pill-tabs';
 import { TabScreen } from '@/components/common/tab-screen';
+import { GoodForYou } from '@/components/good-for/good-for-you';
 import { WeekPlan } from '@/components/planner/week-plan';
 import { RecipeBrowser } from '@/components/recipes/recipe-browser';
 import { views } from '@/features/recipes/browse';
@@ -12,9 +13,10 @@ import { isDateKey } from '@/utils/dates';
 const sections = [
   { value: 'ideas', label: 'Recipes' },
   { value: 'week', label: 'My week' },
+  { value: 'good', label: 'Good for you' },
 ] as const;
 
-/** Finding something to cook, and planning when to cook it. The section is in the address. */
+/** Finding something to cook, planning when to cook it, and what food is good for. The section is in the address. */
 export default function RecipesScreen() {
   const params = useLocalSearchParams<{
     section?: string;
@@ -24,13 +26,13 @@ export default function RecipesScreen() {
   }>();
   const router = useRouter();
   const { today } = useNow();
-  const section = params.section === 'week' ? 'week' : 'ideas';
+  const section = sections.find(({ value }) => value === params.section)?.value ?? 'ideas';
   const start = params.start && isDateKey(params.start) ? params.start : today;
 
   return (
     <TabScreen
       room="recipes"
-      title={section === 'week' ? 'My week' : 'Recipes'}
+      title={sections.find(({ value }) => value === section)!.label}
       actions={
         section === 'week' ? (
           <Button
@@ -38,7 +40,7 @@ export default function RecipesScreen() {
             label="Plan for me"
             href={{ pathname: '/plan/generate', params: { start } }}
           />
-        ) : (
+        ) : section === 'good' ? null : (
           <>
             <Button variant="secondary" label="Add your own" href="/recipes/import" />
             <Button variant="accent" label="Find recipes" href="/recipes/find" />
@@ -60,6 +62,8 @@ export default function RecipesScreen() {
           today={today}
           onStartChange={(next) => router.setParams({ start: next === today ? undefined : next })}
         />
+      ) : section === 'good' ? (
+        <GoodForYou today={today} />
       ) : (
         <RecipeBrowser
           key={`${params.view} ${params.use}`}
