@@ -75,6 +75,7 @@
     "eslint-config-prettier": "^10.2.0",
     "jest": "^30.5.2",
     "jest-expo": "~58.0.18",
+    "opentype.js": "^2.0.2",
     "playwright": "^1.63.0",
     "prettier": "^3.10.3",
     "supabase": "^3.8.0",
