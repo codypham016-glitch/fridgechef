@@ -1,10 +1,9 @@
 import { z } from 'zod';
 
-import { nutritionFoods } from '@/constants/nutrition-foods';
-import { findFood, gramsOf } from '@/features/nutrition/foods';
 import { recipeNutrition } from '@/features/nutrition/recipe';
-import { formatAmount } from '@/features/recipes/units';
 import type { LogEntry, MealTime, NewLogEntry } from '@/services/food-log';
+import type { Preferences } from '@/services/account';
+import type { MyFood } from '@/services/my-foods';
 import type { ProductNutrition } from '@/services/open-food-facts';
 import type { Recipe, RecipeMeal } from '@/services/recipes';
 import { addDays, type DateKey } from '@/utils/dates';
@@ -76,54 +75,6 @@ export function eatenOfRecipe(
   );
 }
 
-const inWords = (names: string) => names.split(', ')[0]!.replace(/^\p{L}/u, (c) => c.toUpperCase());
-const foodNames = nutritionFoods.map(([, names]) => ({
-  name: inWords(names),
-  find: names.toLowerCase(),
-}));
-
-/** Foods with known values whose name has these words, best match first. */
-export function searchFoods(text: string, limit = 8): string[] {
-  const words = text.toLowerCase().trim();
-  if (words.length < 2) return [];
-  const singular = words.replace(/(?<=\p{L}{3})s$/u, '');
-  return foodNames
-    .filter(({ find }) => find.includes(singular))
-    .sort(
-      (a, b) =>
-        Number(b.find.startsWith(singular)) - Number(a.find.startsWith(singular)) ||
-        a.name.length - b.name.length,
-    )
-    .slice(0, limit)
-    .map(({ name }) => name);
-}
-
-const unitLabels = { '': 'pieces', g: 'grams', oz: 'ounces', cup: 'cups', tbsp: 'tablespoons' };
-export type FoodUnit = keyof typeof unitLabels;
-
-/** The amounts that somebody measured for this food. "Pieces" only for food that comes in them. */
-export function unitsFor(name: string): { value: FoodUnit; label: string }[] {
-  const food = findFood(name);
-  if (!food) return [];
-  return (Object.keys(unitLabels) as FoodUnit[])
-    .filter((unit) => gramsOf(1, unit || null, food) !== null)
-    .map((value) => ({ value, label: unitLabels[value] }));
-}
-
-export function eatenOfFood(name: string, quantity: number, unit: FoodUnit): Eaten {
-  const food = findFood(name);
-  const grams = food && gramsOf(quantity, unit || null, food);
-  if (!food || grams === null) return nothingKnown;
-  const { protein, carbs, fat } = food.per100;
-  const part = grams / 100;
-  return fromMacros(
-    (protein ?? 0) * part,
-    (carbs ?? 0) * part,
-    (fat ?? 0) * part,
-    protein === null || carbs === null || fat === null,
-  );
-}
-
 /** What a label says for 100 g, for the amount that was eaten. Its own calories win over a sum. */
 export function eatenOfProduct({ per100 }: ProductNutrition, grams: number): Eaten {
   const part = (value: number | null) =>
@@ -138,9 +89,43 @@ export function eatenOfProduct({ per100 }: ProductNutrition, grams: number): Eat
   };
 }
 
-export const describePortion = (quantity: number, unit: FoodUnit) =>
-  unit === '' ? formatAmount(quantity, null)! : formatAmount(quantity, unit)!;
-export const describeServings = (servings: number) => pluralize(servings, 'serving');
+/** "Half a serving", "1 serving", "1.5 servings". */
+export const describeServings = (servings: number) =>
+  servings === 0.5 ? 'Half a serving' : pluralize(servings, 'serving');
+
+/** The same food, more or less of it. */
+export function scaleEaten(eaten: Eaten, factor: number): Eaten {
+  const part = (value: number | null) => (value === null ? null : oneDecimal(value * factor));
+  return {
+    calories: eaten.calories === null ? null : Math.round(eaten.calories * factor),
+    protein: part(eaten.protein),
+    carbs: part(eaten.carbs),
+    fat: part(eaten.fat),
+    is_partial: eaten.is_partial,
+  };
+}
+
+export const eatenOfMine = ({ calories, protein, carbs, fat }: MyFood, servings: number): Eaten =>
+  scaleEaten({ calories, protein, carbs, fat, is_partial: false }, servings);
+
+/**
+ * What someone is likely to have again: what they had often lately, and at this meal, first. The same food
+ * in the same amount counts as one, with the numbers of the last time.
+ */
+export function oftenEaten(lately: readonly LogEntry[], meal: MealTime, limit = 6): LogEntry[] {
+  const found = new Map<string, { entry: LogEntry; score: number }>();
+  for (const entry of lately) {
+    const key = `${entry.title.toLowerCase()}|${entry.portion ?? ''}`;
+    const known = found.get(key) ?? { entry, score: 0 };
+    known.score += entry.meal === meal ? 3 : 1;
+    found.set(key, known);
+  }
+  // Sorting keeps the order of equals, and the list starts with the newest.
+  return [...found.values()]
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map(({ entry }) => entry);
+}
 
 export type DayTotal = {
   calories: number;
@@ -197,6 +182,7 @@ export const toNumber = (value: string): number | null =>
 
 export const ownEntrySchema = z.object({
   title: z.string().trim().min(1, 'Say what it was.').max(200),
+  serving: z.string().trim().max(60, 'Use fewer words.'),
   calories: number('calories', 20_000),
   protein: number('protein', 5000),
   carbs: number('carbohydrates', 5000),
@@ -204,7 +190,7 @@ export const ownEntrySchema = z.object({
 });
 export type OwnEntry = z.infer<typeof ownEntrySchema>;
 
-export const eatenOfOwn = (values: OwnEntry): Eaten => {
+export const eatenOfOwn = (values: Omit<OwnEntry, 'title' | 'serving'>): Eaten => {
   const [protein, carbs, fat] = [values.protein, values.carbs, values.fat].map(toNumber);
   const typed = toNumber(values.calories);
   const all = protein != null && carbs != null && fat != null;
@@ -217,16 +203,56 @@ export const eatenOfOwn = (values: OwnEntry): Eaten => {
   };
 };
 
-export const MIN_DAILY = 1000;
-export const MAX_DAILY = 9000;
-export const dailySchema = z.object({
-  daily: z
+/** What someone can choose a number for. The limits are those of the database. */
+export const targets = [
+  { key: 'daily_calories', label: 'Calories a day', min: 1000, max: 9000 },
+  { key: 'daily_protein', label: 'Protein, g', min: 10, max: 500 },
+  { key: 'daily_carbs', label: 'Carbs, g', min: 10, max: 1500 },
+  { key: 'daily_fat', label: 'Fat, g', min: 10, max: 500 },
+] as const;
+type TargetKey = (typeof targets)[number]['key'];
+export type Targets = Pick<Preferences, TargetKey>;
+
+const target = ({ min, max }: { min: number; max: number }) =>
+  z
     .string()
     .trim()
     .refine(
       (value) =>
-        value === '' ||
-        (/^\d+$/.test(value) && Number(value) >= MIN_DAILY && Number(value) <= MAX_DAILY),
-      `Enter a number from ${formatCalories(MIN_DAILY)} to ${formatCalories(MAX_DAILY)}, or leave it blank.`,
-    ),
+        value === '' || (/^\d+$/.test(value) && Number(value) >= min && Number(value) <= max),
+      `Enter a number from ${formatCalories(min)} to ${formatCalories(max)}, or leave it blank.`,
+    );
+export const targetsSchema = z.object({
+  daily_calories: target(targets[0]),
+  daily_protein: target(targets[1]),
+  daily_carbs: target(targets[2]),
+  daily_fat: target(targets[3]),
 });
+
+export const readTargets = (values: z.infer<typeof targetsSchema>): Targets => ({
+  daily_calories: toNumber(values.daily_calories),
+  daily_protein: toNumber(values.daily_protein),
+  daily_carbs: toNumber(values.daily_carbs),
+  daily_fat: toNumber(values.daily_fat),
+});
+
+/** Days with nothing written down say nothing about eating, so they stay out of the average. */
+export function averageDay(
+  entries: readonly LogEntry[],
+): { days: number; calories: number } | null {
+  const days = new Set(entries.map(({ eaten_on }) => eaten_on)).size;
+  return days === 0 ? null : { days, calories: Math.round(totalOf(entries).calories / days) };
+}
+
+/** "6 days in a row". A single day is no row yet. It counts writing down, never how much was eaten. */
+export const describeStreak = (days: number): string | null =>
+  days < 2 ? null : `${days} days in a row written down`;
+
+/** Another amount of something written down before, in the words it had. */
+export const describeTimes = (portion: string | null, times: number): string | null =>
+  portion === null || times === 1
+    ? portion
+    : `${times === 0.5 ? 'Half of' : times === 1.5 ? '1½ ×' : `${times} ×`} ${portion}`.slice(
+        0,
+        60,
+      );

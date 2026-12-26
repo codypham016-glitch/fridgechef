@@ -16,11 +16,11 @@ test('someone writes down what they ate, compares it with their number and undoe
   const person = await createPerson();
   const { recipeIds } = await fillKitchen(person.id);
   const { page, faults } = await signedIn(person);
-  await page.getByRole('link', { name: /Add what I ate/ }).click();
-  await page.getByRole('radio', { name: 'Something else' }).click();
+  await page.getByRole('link', { name: 'Search', exact: true }).click();
+  await page.getByRole('button', { name: 'Type it in' }).click();
   await page.getByLabel('What was it?').fill('Birthday cake');
   await page.getByLabel('Calories', { exact: true }).fill('350');
-  await page.getByRole('button', { name: /^Add/ }).last().click();
+  await page.getByRole('button', { name: 'Add it' }).click();
   await page.getByText('Birthday cake added').waitFor();
 
   await page.goto(`${APP}/recipes/${recipeIds[0]}`);
@@ -32,14 +32,78 @@ test('someone writes down what they ate, compares it with their number and undoe
   assert.equal(eaten.length, 2);
   assert.ok(eaten.every(({ calories }) => calories > 0));
 
-  await page.getByRole('button', { name: /My daily number/ }).click();
+  await page.getByRole('button', { name: /My daily numbers/ }).click();
   await page.getByLabel('Calories a day').fill('2000');
-  await page.getByRole('button', { name: 'Save number' }).click();
+  await page.getByRole('button', { name: 'Save numbers' }).click();
   await page.getByText(/to go to your 2,000/).waitFor();
 
-  await page.getByRole('button', { name: 'Remove Birthday cake' }).click();
+  await page.getByRole('link', { name: /Birthday cake/ }).click();
+  await page.getByRole('radio', { name: 'Twice' }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.getByRole('link', { name: /Birthday cake.*700/ }).click();
+  await page.getByRole('button', { name: 'Remove it' }).click();
   await page.getByRole('button', { name: 'Undo' }).click();
-  await page.getByRole('button', { name: 'Remove Birthday cake' }).waitFor();
+  await page.getByRole('link', { name: /Birthday cake/ }).waitFor();
+  assert.deepEqual(faults, []);
+});
+
+test('a meal in words, one food from the search, water, exercise and weight', async () => {
+  const person = await createPerson();
+  const { page, faults } = await signedIn(person);
+  await page.goto(`${APP}/diary`);
+  await page.getByRole('link', { name: 'Describe' }).click();
+  await page.getByLabel('What did you eat?').fill('2 eggs and a slice of toast');
+  await page.getByRole('button', { name: 'Count it' }).click();
+  await page.getByRole('button', { name: 'Add 2 foods' }).click();
+  await page.getByText('2 foods added').waitFor();
+
+  await page.getByRole('link', { name: 'Search', exact: true }).click();
+  await page.getByLabel('Search foods and recipes').fill('banana');
+  await page.getByRole('button', { name: 'Add Banana, raw' }).click();
+  await page.getByText('Banana, raw added').waitFor();
+  const eaten = await rows('food_log', person.id);
+  assert.equal(eaten.length, 3);
+  assert.ok(eaten.every(({ calories }) => calories > 30 && calories < 250));
+
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('button', { name: /Add 8 oz/ }).click();
+  await page.getByRole('button', { name: /Add 8 oz/ }).click();
+  await page.getByText('16 oz').waitFor();
+  await page.getByRole('button', { name: 'Add exercise' }).click();
+  await page.getByRole('radio', { name: 'Walk' }).click();
+  await page.getByRole('button', { name: 'Save exercise' }).click();
+  await page.getByText('30 min').waitFor();
+  await page.getByRole('button', { name: 'Write it down' }).click();
+  await page.getByLabel('Weight, lb').fill('150');
+  await page.getByRole('button', { name: 'Save measurements' }).click();
+  await page
+    .getByRole('heading', { name: '150 lb' })
+    .or(page.getByText('150 lb'))
+    .first()
+    .waitFor();
+  const [body] = await rows('body_log', person.id);
+  assert.equal(body.water_ml, 474);
+  assert.ok(Math.abs(body.weight_kg - 68.04) < 0.01);
+  assert.deepEqual(faults, []);
+});
+
+test('a photo of a meal becomes a list to confirm, and words correct it', async () => {
+  const person = await createPerson({ ai_allowed_at: new Date().toISOString() });
+  const { page, faults } = await signedIn(person);
+  await page.goto(`${APP}/diary/read?way=photo`);
+  const buffer = await page.screenshot({ type: 'jpeg' });
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: /choose a photo/ }).click();
+  await (await chooser).setFiles({ name: 'meal.jpg', mimeType: 'image/jpeg', buffer });
+  // The butter is only a guess, so it starts unticked.
+  await page.getByRole('button', { name: 'Add 2 foods' }).waitFor();
+  await page.getByLabel(/Say what to change/).fill('No rice');
+  await page.getByRole('button', { name: 'Change it' }).click();
+  await page.getByRole('button', { name: 'Add 1 food', exact: true }).click();
+  await page.getByText('1 food added').waitFor();
+  const [entry] = await rows('food_log', person.id);
+  assert.deepEqual([entry.title, entry.is_estimate], ['Grilled chicken', true]);
+  assert.ok(entry.calories > 200 && entry.calories < 300);
   assert.deepEqual(faults, []);
 });
 

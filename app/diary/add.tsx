@@ -1,64 +1,79 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import ScanBarcode from 'lucide-react-native/icons/scan-barcode';
 import Search from 'lucide-react-native/icons/search';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
-import { ChoiceChips } from '@/components/common/choice-chips';
 import { ErrorNote } from '@/components/common/feedback';
-import { ListCard, ListRow, LoadingRows } from '@/components/common/list';
-import { PillTabs } from '@/components/common/pill-tabs';
+import { ListCard, LoadingRows, Section } from '@/components/common/list';
 import { Screen } from '@/components/common/screen';
 import { Stepper } from '@/components/common/stepper';
 import { TextField } from '@/components/common/text-field';
 import { useToast } from '@/components/common/toast';
-import { Macros } from '@/components/diary/day-total';
-import { FoodPicture } from '@/components/inventory/food-picture';
-import { RecipeThumb } from '@/components/recipes/recipe-picture';
-import { colors, spacing } from '@/constants/theme';
+import { AmountPicker } from '@/components/diary/amount-picker';
+import { EatenSum } from '@/components/diary/eaten-sum';
+import { FoodRow } from '@/components/diary/food-row';
+import { MealChips, OtherDay, useDayAndMeal } from '@/components/diary/meal-choice';
+import { OwnFood } from '@/components/diary/own-food';
+import { QuickWays } from '@/components/diary/quick-ways';
+import { spacing } from '@/constants/theme';
 import {
-  describeCalories,
-  describePortion,
   describeServings,
-  eatenOfFood,
+  eatenOfMine,
   eatenOfOwn,
   eatenOfProduct,
   eatenOfRecipe,
-  isMealTime,
-  mealAt,
   mealForRecipe,
-  mealTimes,
-  ownEntrySchema,
-  searchFoods,
+  oftenEaten,
   toNumber,
-  unitsFor,
   type Eaten,
-  type FoodUnit,
 } from '@/features/diary/diary';
-import { useProductNutrition, useSaveEntry } from '@/features/diary/queries';
+import {
+  describeAmount,
+  eatenOfDish,
+  searchDishes,
+  usualPortion,
+  type Dish,
+} from '@/features/diary/dishes';
+import type { Amount } from '@/features/diary/meal-words';
+import {
+  useDeleteEntry,
+  useDeleteMyFood,
+  useDishes,
+  useLately,
+  useMyFoods,
+  useProductNutrition,
+  useSaveEntry,
+  useSaveMyFood,
+} from '@/features/diary/queries';
 import { useRecipeCards } from '@/features/recipes/queries';
-import { useRequestId } from '@/hooks/use-busy';
+import { useBusy, useRequestId } from '@/hooks/use-busy';
 import { useClose } from '@/hooks/use-close';
-import { useForm } from '@/hooks/use-form';
+import { useDebounced } from '@/hooks/use-debounced';
 import { useNow } from '@/hooks/use-now';
 import type { LogSource, MealTime } from '@/services/food-log';
+import type { MyFood } from '@/services/my-foods';
 import type { Recipe } from '@/services/recipes';
-import type { StockItem } from '@/services/shopping';
-import { formatDate, isDateKey } from '@/utils/dates';
 import { requestErrorMessage } from '@/utils/errors';
 
-const ways = [
-  { value: 'recipe', label: 'A recipe' },
-  { value: 'food', label: 'A food' },
-  { value: 'own', label: 'Something else' },
-] as const;
-type Way = (typeof ways)[number]['value'];
+type Found = {
+  title: string;
+  portion: string | null;
+  eaten: Eaten;
+  source: LogSource;
+  is_estimate?: boolean;
+};
+type OnAdd = (found: Found) => Promise<void>;
 
-type Found = { title: string; portion: string | null; eaten: Eaten; source: LogSource };
+/** What was tapped, waiting for its amount. */
+type Picked =
+  | { kind: 'dish'; dish: Dish }
+  | { kind: 'mine'; food: MyFood }
+  | { kind: 'recipe'; recipe: Recipe }
+  | { kind: 'own'; title: string };
 
-/** Writes down something eaten: a recipe, one food, a scanned package, or words and a number. */
+/** Writes down something eaten. One search finds foods, recipes and what someone saved themselves. */
 export default function AddEatenScreen() {
   const params = useLocalSearchParams<{
     date?: string;
@@ -71,97 +86,304 @@ export default function AddEatenScreen() {
   const close = useClose('/diary');
   const toast = useToast();
   const save = useSaveEntry();
+  const remove = useDeleteEntry();
+  const saveMine = useSaveMyFood();
   const requests = useRequestId();
-  const { cards, stock } = useRecipeCards(today);
-  const [way, setWay] = useState<Way>('recipe');
-  const date = params.date && isDateKey(params.date) && params.date <= today ? params.date : today;
-  const recipe = cards?.find((card) => card.recipe.id === params.recipe)?.recipe;
-  const hour = new Date().getHours();
-  const usual = recipe ? mealForRecipe(recipe.meals, hour) : mealAt(hour);
-  const [chosenMeal, setMeal] = useState<MealTime | null>(
-    isMealTime(params.meal) ? params.meal : null,
+  const { cards } = useRecipeCards(today);
+  const [picked, setPicked] = useState<Picked | null>(null);
+  const [text, setText] = useState('');
+  const linked = cards?.find((card) => card.recipe.id === params.recipe)?.recipe;
+  const recipe = picked?.kind === 'recipe' ? picked.recipe : linked;
+  const { date, meal, setMeal } = useDayAndMeal(
+    params,
+    recipe && mealForRecipe(recipe.meals, new Date().getHours()),
   );
-  const meal = chosenMeal ?? usual;
 
-  async function add({ title, portion, eaten, source }: Found) {
-    const wish = JSON.stringify([date, meal, title, portion, eaten]);
+  async function write({ eaten, ...found }: Found): Promise<string> {
+    const wish = JSON.stringify([date, meal, found, eaten]);
+    const id = requests.idFor(wish);
     await save.mutateAsync({
-      id: requests.idFor(wish),
+      id,
       eaten_on: date,
       meal,
-      title: title.slice(0, 200),
-      portion,
-      source,
+      ...found,
+      title: found.title.slice(0, 200),
+      portion: found.portion?.slice(0, 60) ?? null,
       ...eaten,
     });
     requests.done(wish);
-    toast(`${title} added`, {
+    return id;
+  }
+
+  async function add(found: Found) {
+    await write(found);
+    toast(`${found.title} added`, {
       action: { label: 'See the day', onPress: () => router.navigate('/diary') },
     });
     close();
   }
 
-  const barcode = params.barcode ?? null;
+  /** From the plus on a row. The list stays, for the next thing of the same meal. */
+  async function addAtOnce(found: Found) {
+    try {
+      const id = await write(found);
+      toast(`${found.title} added`, {
+        action: {
+          label: 'Undo',
+          onPress: () =>
+            remove.mutate(id, {
+              onError: () => toast("We couldn't remove that.", { tone: 'error' }),
+            }),
+        },
+      });
+    } catch {
+      toast(requestErrorMessage('save this')(), { tone: 'error' });
+    }
+  }
+
+  const own = (title: string) => (
+    <OwnFood
+      title={title}
+      onAdd={async (values, keep) => {
+        const eaten = eatenOfOwn(values);
+        const { calories, protein, carbs, fat } = eaten;
+        const serving = values.serving || null;
+        if (keep) {
+          const wish = JSON.stringify(['mine', values]);
+          await saveMine.mutateAsync({
+            id: requests.idFor(wish),
+            name: values.title,
+            serving,
+            calories,
+            protein,
+            carbs,
+            fat,
+          });
+        }
+        await add({ title: values.title, portion: serving, eaten, source: 'own' });
+      }}
+    />
+  );
+
+  const { barcode } = params;
+  const open = picked !== null || barcode !== undefined || params.recipe !== undefined;
   return (
-    <Screen onBack={close}>
+    <Screen onBack={picked ? () => setPicked(null) : close}>
       <AppText variant="title" headingLevel={1} style={styles.title}>
         What did you eat?
       </AppText>
-      {date !== today && (
-        <AppText style={styles.day}>
-          {formatDate(date, { weekday: 'long', month: 'long', day: 'numeric' })}
-        </AppText>
-      )}
+      <OtherDay date={date} />
       <View style={styles.parts}>
-        <ChoiceChips
-          hideLabel
-          label="Meal"
-          options={mealTimes.map(({ value, label }) => ({
-            value,
-            label: value === 'snack' ? 'Snack' : label,
-          }))}
-          value={meal}
-          onChange={setMeal}
-        />
-        {barcode ? (
-          <Product barcode={barcode} onAdd={add} />
-        ) : params.recipe ? (
-          recipe ? (
-            <RecipePortion recipe={recipe} onAdd={add} />
-          ) : (
-            <LoadingRows count={2} />
-          )
+        <MealChips meal={meal} onChange={setMeal} />
+        {picked?.kind === 'dish' ? (
+          <DishAmount key={picked.dish.id} dish={picked.dish} onAdd={add} />
+        ) : picked?.kind === 'mine' ? (
+          <MineAmount food={picked.food} onAdd={add} onGone={() => setPicked(null)} />
+        ) : picked?.kind === 'own' ? (
+          own(picked.title)
+        ) : barcode ? (
+          <Product barcode={barcode} onAdd={add} own={own('')} />
+        ) : recipe ? (
+          <RecipeAmount recipe={recipe} onAdd={add} />
+        ) : open && !cards ? (
+          <LoadingRows count={2} />
         ) : (
-          <>
-            <PillTabs onSheet label="Kind" options={ways} value={way} onChange={setWay} />
-            {way === 'recipe' && (
-              <RecipeSearch
-                recipes={cards?.map((card) => card.recipe)}
-                stock={stock ?? []}
-                onChoose={(id) => router.setParams({ recipe: id })}
+          <Find
+            text={text}
+            onChangeText={setText}
+            meal={meal}
+            recipes={cards?.map((card) => card.recipe) ?? []}
+            onPick={setPicked}
+            onAdd={addAtOnce}
+            quickWays={
+              <QuickWays
+                date={date}
+                meal={meal}
+                onType={() => setPicked({ kind: 'own', title: '' })}
               />
-            )}
-            {way === 'food' && (
-              <>
-                <FoodSearch onAdd={add} />
-                <Button
-                  variant="secondary"
-                  icon={<ScanBarcode size={20} color={colors.ink} aria-hidden />}
-                  label="Scan a package"
-                  href={{ pathname: '/ingredients/scan', params: { for: 'diary', date, meal } }}
-                  style={styles.start}
-                />
-              </>
-            )}
-            {way === 'own' && <OwnWords onAdd={add} />}
-          </>
+            }
+          />
         )}
       </View>
     </Screen>
   );
 }
 
-type OnAdd = (found: Found) => Promise<void>;
+const MAX_MINE = 5;
+const MAX_RECIPES = 4;
+
+function Find(props: {
+  text: string;
+  onChangeText: (text: string) => void;
+  meal: MealTime;
+  recipes: readonly Recipe[];
+  onPick: (picked: Picked) => void;
+  onAdd: OnAdd;
+  quickWays: ReactNode;
+}) {
+  const { onPick, onAdd } = props;
+  const { today } = useNow();
+  const dishes = useDishes();
+  const mine = useMyFoods();
+  const lately = useLately(today);
+  const { busy, run } = useBusy();
+  const text = useDebounced(props.text.trim(), 150);
+  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = (name: string) => words.every((word) => name.toLowerCase().includes(word));
+  const searching = text.length >= 2;
+
+  const again = searching ? [] : oftenEaten(lately.data ?? [], props.meal);
+  const myFoods = (mine.data ?? []).filter(({ name }) => matches(name));
+  const recipes = searching ? props.recipes.filter(({ title }) => matches(title)) : [];
+  const found = searching && dishes.data ? searchDishes(dishes.data, text) : [];
+  const nothing = searching && dishes.data && found.length + myFoods.length + recipes.length === 0;
+  const adding = (entry: Found) => () => run(() => onAdd(entry));
+
+  return (
+    <>
+      <TextField
+        hideLabel
+        label="Search foods and recipes"
+        placeholder="Search foods and recipes"
+        icon={Search}
+        inputMode="search"
+        value={props.text}
+        onChangeText={props.onChangeText}
+      />
+      {!searching && props.quickWays}
+      {again.length > 0 && (
+        <Section title="Again" space="none">
+          <ListCard label="Again">
+            {again.map((entry) => (
+              <FoodRow
+                key={entry.id}
+                title={entry.title}
+                portion={entry.portion}
+                calories={entry.calories}
+                adding={busy}
+                onAdd={adding({
+                  title: entry.title,
+                  portion: entry.portion,
+                  source: entry.source,
+                  is_estimate: entry.is_estimate,
+                  eaten: {
+                    calories: entry.calories,
+                    protein: entry.protein,
+                    carbs: entry.carbs,
+                    fat: entry.fat,
+                    is_partial: entry.is_partial,
+                  },
+                })}
+              />
+            ))}
+          </ListCard>
+        </Section>
+      )}
+      {myFoods.length > 0 && (
+        <Section title="My foods" space="none">
+          <ListCard label="My foods">
+            {myFoods.slice(0, MAX_MINE).map((food) => (
+              <FoodRow
+                key={food.id}
+                title={food.name}
+                portion={food.serving}
+                calories={food.calories}
+                adding={busy}
+                onOpen={() => onPick({ kind: 'mine', food })}
+                onAdd={adding(mineFound(food, 1))}
+              />
+            ))}
+          </ListCard>
+        </Section>
+      )}
+      {recipes.length > 0 && (
+        <Section title="Recipes" space="none">
+          <ListCard label="Recipes">
+            {recipes.slice(0, MAX_RECIPES).map((recipe) => (
+              <FoodRow
+                key={recipe.id}
+                title={recipe.title}
+                portion="1 serving"
+                calories={eatenOfRecipe(recipe, 1).calories}
+                adding={busy}
+                onOpen={() => onPick({ kind: 'recipe', recipe })}
+                onAdd={adding(recipeFound(recipe, 1))}
+              />
+            ))}
+          </ListCard>
+        </Section>
+      )}
+      {searching && dishes.isPending && <LoadingRows count={4} />}
+      {dishes.isError && searching && (
+        <ErrorNote>{requestErrorMessage('load the list of foods')()}</ErrorNote>
+      )}
+      {found.length > 0 && (
+        <Section title="Foods" space="none">
+          <ListCard label="Foods">
+            {found.map((dish) => {
+              const usual = dishFound(dish, usualPortion(dish), true);
+              return (
+                <FoodRow
+                  key={dish.id}
+                  title={dish.name}
+                  portion={usual.portion}
+                  calories={usual.eaten.calories}
+                  adding={busy}
+                  onOpen={() => onPick({ kind: 'dish', dish })}
+                  onAdd={adding(usual)}
+                />
+              );
+            })}
+          </ListCard>
+        </Section>
+      )}
+      {searching && (dishes.data || dishes.isError) && (
+        <View style={styles.missing}>
+          {nothing && <AppText>We don&apos;t have that one.</AppText>}
+          <Button
+            variant={nothing ? 'secondary' : 'text'}
+            label="Not here? Type it in"
+            onPress={() => onPick({ kind: 'own', title: text })}
+            style={styles.start}
+          />
+        </View>
+      )}
+      {searching && (
+        <AppText variant="fine">
+          Food values come from the US Department of Agriculture. The amount is what people usually
+          eat of it. Tap a name to change it.
+        </AppText>
+      )}
+    </>
+  );
+}
+
+const dishFound = (dish: Dish, amount: Amount, isEstimate: boolean): Found => ({
+  title: dish.name,
+  portion: describeAmount(amount.count, amount.portion),
+  eaten: eatenOfDish(dish, amount.portion.grams * amount.count),
+  source: 'food',
+  is_estimate: isEstimate,
+});
+
+const recipeFound = (recipe: Recipe, servings: number): Found => ({
+  title: recipe.title,
+  portion: describeServings(servings),
+  eaten: eatenOfRecipe(recipe, servings),
+  source: 'recipe',
+});
+
+const mineFound = (food: MyFood, servings: number): Found => ({
+  title: food.name,
+  portion:
+    servings === 1 && food.serving
+      ? food.serving
+      : food.serving
+        ? describeAmount(servings, { label: food.serving, grams: 0 })
+        : describeServings(servings),
+  eaten: eatenOfMine(food, servings),
+  source: 'own',
+});
 
 /** What the amount comes to, and the button that writes it down. */
 function AddButton({ found, onAdd }: { found: Found | null; onAdd: OnAdd }) {
@@ -177,14 +399,7 @@ function AddButton({ found, onAdd }: { found: Found | null; onAdd: OnAdd }) {
   }
   return (
     <View style={styles.sum}>
-      {found && (
-        <View aria-live="polite" style={styles.values}>
-          <AppText variant="heading">{describeCalories(found.eaten)}</AppText>
-          {found.eaten.calories !== null && (
-            <Macros values={found.eaten} atLeast={found.eaten.is_partial} />
-          )}
-        </View>
-      )}
+      {found && <EatenSum eaten={found.eaten} />}
       {state === 'failed' && <ErrorNote>{requestErrorMessage('save this')()}</ErrorNote>}
       <Button
         label="Add it"
@@ -198,163 +413,102 @@ function AddButton({ found, onAdd }: { found: Found | null; onAdd: OnAdd }) {
   );
 }
 
-function RecipePortion({ recipe, onAdd }: { recipe: Recipe; onAdd: OnAdd }) {
-  // Half servings, counted in halves.
-  const [halves, setHalves] = useState(2);
-  const servings = halves / 2;
-  const eaten = eatenOfRecipe(recipe, servings);
-  const portion =
-    servings % 1 === 0
-      ? describeServings(servings)
-      : servings < 1
-        ? 'Half a serving'
-        : `${servings} servings`;
+function DishAmount({ dish, onAdd }: { dish: Dish; onAdd: OnAdd }) {
+  const [amount, setAmount] = useState<Amount>(() => usualPortion(dish));
+  return (
+    <>
+      <AppText variant="heading" headingLevel={2}>
+        {dish.name}
+      </AppText>
+      <AmountPicker dish={dish} amount={amount} onChange={setAmount} />
+      <AddButton found={dishFound(dish, amount, false)} onAdd={onAdd} />
+    </>
+  );
+}
+
+/** Servings, counted in halves. */
+function Servings(props: {
+  value: number;
+  format: (servings: number) => string;
+  onChange: (servings: number) => void;
+}) {
+  return (
+    <Stepper
+      label="How much of it?"
+      value={props.value * 2}
+      min={1}
+      max={20}
+      format={() => props.format(props.value)}
+      onChange={(halves) => props.onChange(halves / 2)}
+    />
+  );
+}
+
+function RecipeAmount({ recipe, onAdd }: { recipe: Recipe; onAdd: OnAdd }) {
+  const [servings, setServings] = useState(1);
   return (
     <>
       <AppText variant="heading" headingLevel={2}>
         {recipe.title}
       </AppText>
-      <Stepper
-        label="How much of it?"
-        value={halves}
-        min={1}
-        max={20}
-        format={() => portion}
-        onChange={setHalves}
-      />
-      <AddButton found={{ title: recipe.title, portion, eaten, source: 'recipe' }} onAdd={onAdd} />
+      <Servings value={servings} format={describeServings} onChange={setServings} />
+      <AddButton found={recipeFound(recipe, servings)} onAdd={onAdd} />
     </>
   );
 }
 
-function RecipeSearch(props: {
-  recipes: readonly Recipe[] | undefined;
-  stock: readonly StockItem[];
-  onChoose: (id: string) => void;
-}) {
-  const [text, setText] = useState('');
-  if (!props.recipes) return <LoadingRows count={4} />;
-  const words = text.trim().toLowerCase();
-  const found = props.recipes
-    .filter((recipe) => recipe.title.toLowerCase().includes(words))
-    .sort((a, b) => Number(b.is_favorite) - Number(a.is_favorite))
-    .slice(0, 8);
-  return (
-    <View style={styles.search}>
-      <TextField
-        hideLabel
-        label="Search recipes"
-        placeholder="Search recipes"
-        icon={Search}
-        inputMode="search"
-        value={text}
-        onChangeText={setText}
-      />
-      {found.length === 0 ? (
-        <AppText>No recipe has that name.</AppText>
-      ) : (
-        <View role="list" aria-label="Recipes">
-          {found.map((recipe) => (
-            <ListRow
-              key={recipe.id}
-              title={recipe.title}
-              start={<RecipeThumb recipe={recipe} stock={props.stock} />}
-              onPress={() => props.onChoose(recipe.id)}
-            />
-          ))}
-        </View>
-      )}
-    </View>
-  );
-}
+function MineAmount(props: { food: MyFood; onAdd: OnAdd; onGone: () => void }) {
+  const { food, onAdd } = props;
+  const [servings, setServings] = useState(1);
+  const toast = useToast();
+  const remove = useDeleteMyFood();
+  const save = useSaveMyFood();
 
-function FoodSearch({ onAdd }: { onAdd: OnAdd }) {
-  const [text, setText] = useState('');
-  const [name, setName] = useState<string | null>(null);
-  if (name) {
-    return (
-      <>
-        <View style={styles.food}>
-          <FoodPicture name={name} category="other" size={64} />
-          <AppText variant="heading" headingLevel={2}>
-            {name}
-          </AppText>
-          <Button variant="text" label="Change" subject="food" onPress={() => setName(null)} />
-        </View>
-        <FoodPortion key={name} name={name} onAdd={onAdd} />
-      </>
-    );
+  async function take() {
+    try {
+      await remove.mutateAsync(food.id);
+    } catch {
+      toast("We couldn't remove that.", { tone: 'error' });
+      return;
+    }
+    toast(`${food.name} removed from your foods`, {
+      action: {
+        label: 'Undo',
+        onPress: () =>
+          save.mutate(food, {
+            onError: () => toast("We couldn't put that back.", { tone: 'error' }),
+          }),
+      },
+    });
+    props.onGone();
   }
-  const found = searchFoods(text);
-  return (
-    <View style={styles.search}>
-      <TextField
-        hideLabel
-        label="Search foods"
-        placeholder="Apple, rice, salmon"
-        icon={Search}
-        inputMode="search"
-        value={text}
-        onChangeText={setText}
-      />
-      {found.length > 0 && (
-        <ListCard label="Foods">
-          {found.map((food) => (
-            <ListRow
-              key={food}
-              title={food}
-              start={<FoodPicture name={food} category="other" size={44} />}
-              onPress={() => setName(food)}
-            />
-          ))}
-        </ListCard>
-      )}
-      {text.trim().length >= 2 && found.length === 0 && (
-        <AppText>
-          We have no numbers for that. Scan its package, or choose &quot;Something else&quot;.
-        </AppText>
-      )}
-      <AppText variant="fine">
-        These are values for raw food from the US Department of Agriculture.
-      </AppText>
-    </View>
-  );
-}
 
-function FoodPortion({ name, onAdd }: { name: string; onAdd: OnAdd }) {
-  const units = unitsFor(name);
-  const [unit, setUnit] = useState<FoodUnit>(units[0]?.value ?? 'g');
-  const [amount, setAmount] = useState(units[0]?.value === '' ? '1' : '100');
-  const quantity = readAmount(amount);
   return (
     <>
-      <TextField label="How much?" inputMode="decimal" value={amount} onChangeText={setAmount} />
-      <ChoiceChips hideLabel label="Unit" options={units} value={unit} onChange={setUnit} />
-      <AddButton
-        found={
-          quantity
-            ? {
-                title: name,
-                portion: describePortion(quantity, unit),
-                eaten: eatenOfFood(name, quantity, unit),
-                source: 'food',
-              }
-            : null
-        }
-        onAdd={onAdd}
+      <AppText variant="heading" headingLevel={2}>
+        {food.name}
+      </AppText>
+      <Servings
+        value={servings}
+        format={(count) => mineFound(food, count).portion ?? describeServings(count)}
+        onChange={setServings}
+      />
+      <AddButton found={mineFound(food, servings)} onAdd={onAdd} />
+      <Button
+        variant="text"
+        label="Remove from my foods"
+        disabled={remove.isPending}
+        onPress={take}
+        style={styles.start}
       />
     </>
   );
 }
 
-const MAX_AMOUNT = 5000;
-function readAmount(text: string): number | null {
-  const value = toNumber(text);
-  return value !== null && value > 0 && value <= MAX_AMOUNT ? value : null;
-}
+const MAX_GRAMS = 5000;
 
-function Product({ barcode, onAdd }: { barcode: string; onAdd: OnAdd }) {
-  const product = useProductNutrition(barcode);
+function Product(props: { barcode: string; onAdd: OnAdd; own: ReactNode }) {
+  const product = useProductNutrition(props.barcode);
   const [typed, setAmount] = useState<string | null>(null);
   if (product.isPending) return <LoadingRows count={2} />;
   if (!product.data) {
@@ -362,16 +516,17 @@ function Product({ barcode, onAdd }: { barcode: string; onAdd: OnAdd }) {
       <>
         <AppText>
           {product.isError
-            ? "We couldn't reach the product database. You can type it in from the label."
-            : "Open Food Facts doesn't know what is in that product. You can type it in from the label."}
+            ? "We couldn't reach the product database. You can copy the numbers from the label."
+            : "Open Food Facts doesn't know what is in that product. You can copy the numbers from the label."}
         </AppText>
-        <OwnWords onAdd={onAdd} />
+        {props.own}
       </>
     );
   }
   const { data } = product;
   const amount = typed ?? String(data.serving ?? 100);
-  const grams = readAmount(amount);
+  const value = toNumber(amount);
+  const grams = value !== null && value > 0 && value <= MAX_GRAMS ? value : null;
   return (
     <>
       <AppText variant="heading" headingLevel={2}>
@@ -395,7 +550,7 @@ function Product({ barcode, onAdd }: { barcode: string; onAdd: OnAdd }) {
               }
             : null
         }
-        onAdd={onAdd}
+        onAdd={props.onAdd}
       />
       <AppText variant="fine">
         From Open Food Facts, which volunteers copy from labels. Check it against yours.
@@ -404,75 +559,10 @@ function Product({ barcode, onAdd }: { barcode: string; onAdd: OnAdd }) {
   );
 }
 
-function OwnWords({ onAdd }: { onAdd: OnAdd }) {
-  const form = useForm({
-    schema: ownEntrySchema,
-    initial: { title: '', calories: '', protein: '', carbs: '', fat: '' },
-    describeError: requestErrorMessage('save this'),
-    onSubmit: (values) =>
-      onAdd({ title: values.title, portion: null, eaten: eatenOfOwn(values), source: 'own' }),
-  });
-  const { values, errors, set } = form;
-  return (
-    <>
-      <TextField
-        label="What was it?"
-        placeholder="Slice of pizza at work"
-        value={values.title}
-        onChangeText={(value) => set('title', value)}
-        error={errors.title}
-        onSubmitEditing={form.submit}
-      />
-      <TextField
-        label="Calories"
-        hint="Optional. Leave it blank when you don't know."
-        inputMode="decimal"
-        value={values.calories}
-        onChangeText={(value) => set('calories', value)}
-        error={errors.calories}
-        onSubmitEditing={form.submit}
-      />
-      <View style={styles.three}>
-        {(
-          [
-            ['protein', 'Protein, g'],
-            ['carbs', 'Carbs, g'],
-            ['fat', 'Fat, g'],
-          ] as const
-        ).map(([key, label]) => (
-          <View key={key} style={styles.third}>
-            <TextField
-              label={label}
-              inputMode="decimal"
-              value={values[key]}
-              onChangeText={(value) => set(key, value)}
-              error={errors[key]}
-              onSubmitEditing={form.submit}
-            />
-          </View>
-        ))}
-      </View>
-      {form.formError && <ErrorNote>{form.formError}</ErrorNote>}
-      <Button
-        label="Add it"
-        loading={form.submitting}
-        loadingLabel="Adding"
-        onPress={form.submit}
-        style={styles.start}
-      />
-    </>
-  );
-}
-
 const styles = StyleSheet.create({
   title: { marginTop: spacing.sm },
-  day: { marginTop: spacing.xs },
   parts: { marginTop: spacing.lg, gap: spacing.lg },
-  search: { gap: spacing.md },
-  food: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.md },
   sum: { gap: spacing.lg },
-  values: { gap: spacing.xs },
   start: { alignSelf: 'flex-start' },
-  three: { flexDirection: 'row', gap: spacing.md },
-  third: { flex: 1, minWidth: 0 },
+  missing: { gap: spacing.sm },
 });

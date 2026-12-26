@@ -39,9 +39,36 @@ const recipes = [
   ),
 ];
 
+const food = (name, usda_names, grams, certain) => ({
+  name,
+  usda_names,
+  amount: `${grams} g`,
+  grams,
+  certain,
+});
+
 function answerFor(system) {
   if (system.includes('someone who is cooking')) {
     return { answer: 'Test answer: keep the heat at medium.', swaps: [] };
+  }
+  if (system.includes('nutrition label')) {
+    return {
+      name: 'Test bar',
+      serving: '1 bar (40 g)',
+      calories: 160,
+      protein: 4,
+      carbs: 20,
+      fat: 6,
+    };
+  }
+  if (system.includes('what they ate')) {
+    // A correction gets one food less, everything else the whole plate.
+    const plate = [
+      food('Grilled chicken', ['Chicken breast, grilled without sauce, skin not eaten'], 150, true),
+      food('White rice', ['Rice, white, cooked, no added fat'], 200, true),
+      food('Butter', ['Butter, stick'], 5, false),
+    ];
+    return { foods: system.includes('corrects a list') ? plate.slice(0, 1) : plate };
   }
   if (system.includes('Writing each recipe')) return { recipes };
   return {

@@ -1,19 +1,17 @@
-import { StyleSheet, View } from 'react-native';
-
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { Section } from '@/components/common/list';
-import { spacing } from '@/constants/theme';
 import { useAccount } from '@/features/auth/use-account';
 import { mealAt, totalOf } from '@/features/diary/diary';
 import { useDiaryWeek } from '@/features/diary/queries';
 import type { DateKey } from '@/utils/dates';
 
-import { DayTotalFigure } from './day-total';
+import { DayBlock, DayTotalFigure } from './day-total';
+import { QuickWays } from './quick-ways';
 
-/** The day so far. Before anything is written down it only offers to start. */
+/** The day so far, and the ways to add to it. Before anything is written down it only offers to start. */
 export function TodayEaten({ today }: { today: DateKey }) {
-  const { daily_calories: daily } = useAccount().preferences;
+  const { preferences } = useAccount();
   const { data } = useDiaryWeek(today);
   if (!data) return null;
   const entries = data.filter((entry) => entry.eaten_on === today);
@@ -21,26 +19,20 @@ export function TodayEaten({ today }: { today: DateKey }) {
     <Section
       title="Eaten today"
       space="none"
-      aside={<Button variant="text" label="My week" subject="what I ate" href="/diary" />}
+      aside={<Button variant="text" label="My day" subject="what I ate" href="/diary" />}
     >
-      <View style={styles.day}>
+      <DayBlock>
         {entries.length > 0 ? (
-          <DayTotalFigure total={totalOf(entries)} daily={daily} />
+          <DayTotalFigure
+            total={totalOf(entries)}
+            daily={preferences.daily_calories}
+            targets={preferences}
+          />
         ) : (
           <AppText>Keep track of calories, protein, carbs and fat, if you like to.</AppText>
         )}
-        <Button
-          variant="secondary"
-          label="Add what I ate"
-          href={{ pathname: '/diary/add', params: { meal: mealAt(new Date().getHours()) } }}
-          style={styles.add}
-        />
-      </View>
+        <QuickWays meal={mealAt(new Date().getHours())} />
+      </DayBlock>
     </Section>
   );
 }
-
-const styles = StyleSheet.create({
-  day: { gap: spacing.md },
-  add: { alignSelf: 'flex-start' },
-});
