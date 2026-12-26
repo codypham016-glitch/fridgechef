@@ -87,10 +87,25 @@ describe('asking the list', () => {
     globalThis.fetch = original;
   });
 
-  it('looks further out when little is close by', async () => {
-    const calls = answers(middle, { features: [] }, { features: [] });
-    expect(await fetchStoresNear('59718')).toMatchObject({ stores: [] });
-    expect(calls.map((url) => url.searchParams.get('distance'))).toEqual([null, '5', '25']);
+  it('looks further out, step by step, until there are a few supermarkets', async () => {
+    const found = (type: string, count: number) => ({
+      features: Array.from({ length: count }, (_, id) => ({
+        attributes: {
+          ObjectId: id,
+          Store_Name: 'Dillons 7',
+          Store_Type: type,
+          Store_Street_Address: null,
+          City: null,
+          State: null,
+          Latitude: 38.4,
+          Longitude: -100.9,
+        },
+      })),
+    });
+    const small = found('Grocery Store', 9);
+    const calls = answers(middle, { features: [] }, small, found('Supermarket', 5));
+    expect((await fetchStoresNear('67869'))?.stores).toHaveLength(5);
+    expect(calls.map((url) => url.searchParams.get('distance'))).toEqual([null, '5', '25', '50']);
   });
 
   it('knows nothing about a ZIP code without stores', async () => {

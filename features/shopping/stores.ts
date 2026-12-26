@@ -1,5 +1,5 @@
 import { storeChains, type StoreChain } from '@/constants/store-chains';
-import type { StoreRecord, StoreSearch } from '@/services/stores';
+import type { Point, StoreRecord, StoreSearch } from '@/services/stores';
 
 export type NearbyStore = {
   id: number;
@@ -42,10 +42,7 @@ const toTitle = (text: string) =>
     .replace(/(^|[\s/(-])(\p{L})/gu, (_, before, letter) => before + letter.toUpperCase());
 
 /** Straight-line miles. */
-function milesBetween(
-  a: { latitude: number; longitude: number },
-  b: { latitude: number; longitude: number },
-): number {
+export function milesBetween(a: Point, b: Point): number {
   const rad = Math.PI / 180;
   const half = (one: number, other: number) => Math.sin(((other - one) * rad) / 2) ** 2;
   const h =

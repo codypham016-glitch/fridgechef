@@ -182,7 +182,8 @@ December 2026): Kroger's API forbids comparing its prices with other retailers, 
 stores' prices on one screen, Open Prices has too few US stores, and other chains offer no open API.
 
 **Nearby stores come from a public list.** `services/stores.ts` asks the USDA's list of stores that take SNAP,
-which needs no key and has every brand, but no prices. The app sends the ZIP code people type and never
+which needs no key and has every brand, but no prices. It looks within 5 miles, then 25,
+50 and 100, until it has five supermarkets, and the Kroger search steps out to 15, 40 and 100 miles. The app sends the ZIP code people type and never
 asks for the device's location. The ZIP code stays on the device until sign-out.
 
 **Deals come from the stores themselves.** `/shopping/deals` has two sources. Kroger, with its other chains such as

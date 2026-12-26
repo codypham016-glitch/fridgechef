@@ -11,12 +11,13 @@ const API =
   'https://services1.arcgis.com/RLQu0rK7h4kbsBq5/arcgis/rest/services/snap_retailer_location_data/FeatureServer/0/query';
 const TIMEOUT_MS = 15_000;
 const NEAR_MILES = 5;
-const FAR_MILES = 25;
-/** Fewer than this close by, and the search goes further out. */
+/** Out in the country the next supermarket can be an hour away. */
+const FARTHER_MILES = [25, 50, 100];
+/** With fewer large stores than this, the search goes a step further out. */
 const ENOUGH = 5;
-const LARGE = `'Supermarket','Super Store'`;
-/** Corner shops too, where there is little else. */
-const ANY = `${LARGE},'Grocery Store'`;
+const LARGE = ['Supermarket', 'Super Store'];
+/** Small grocers too, where there is little else. */
+const ANY = [...LARGE, 'Grocery Store'];
 
 export type StoreRecord = {
   id: number;
@@ -27,7 +28,7 @@ export type StoreRecord = {
   latitude: number;
   longitude: number;
 };
-type Point = { latitude: number; longitude: number };
+export type Point = { latitude: number; longitude: number };
 /** Where a ZIP code is, as the middle of the stores in it, and the stores around that. */
 export type StoreSearch = { center: Point; stores: StoreRecord[] };
 
@@ -39,6 +40,7 @@ const storesSchema = answer(
   z.object({
     ObjectId: z.number(),
     Store_Name: z.string(),
+    Store_Type: z.string(),
     Store_Street_Address: z.string().nullable(),
     City: z.string().nullable(),
     State: z.string().nullable(),
@@ -75,29 +77,33 @@ export async function fetchStoresNear(zip: string): Promise<StoreSearch | null> 
     onStatisticField: field,
     outStatisticFieldName: name,
   });
-  const found = await ask(centerSchema, {
+  const middle = await ask(centerSchema, {
     where: `Zip_Code='${zip}'`,
     outStatistics: JSON.stringify([average('Latitude', 'lat'), average('Longitude', 'lon')]),
   });
-  const { lat, lon } = found.features[0]?.attributes ?? {};
+  const { lat, lon } = middle.features[0]?.attributes ?? {};
   if (lat == null || lon == null) return null;
   const center = { latitude: lat, longitude: lon };
-  const near = await around(center, NEAR_MILES, LARGE);
-  return { center, stores: near.length >= ENOUGH ? near : await around(center, FAR_MILES, ANY) };
+  let found = await around(center, NEAR_MILES, LARGE);
+  for (const miles of FARTHER_MILES) {
+    if (found.large >= ENOUGH) break;
+    found = await around(center, miles, ANY);
+  }
+  return { center, stores: found.stores };
 }
 
-async function around(center: Point, miles: number, types: string): Promise<StoreRecord[]> {
+async function around(center: Point, miles: number, types: readonly string[]) {
   const { features } = await ask(storesSchema, {
-    where: `Store_Type IN (${types})`,
+    where: `Store_Type IN (${types.map((type) => `'${type}'`).join(',')})`,
     geometry: `${center.longitude},${center.latitude}`,
     geometryType: 'esriGeometryPoint',
     inSR: '4326',
     distance: String(miles),
     units: 'esriSRUnit_StatuteMile',
-    outFields: 'ObjectId,Store_Name,Store_Street_Address,City,State,Latitude,Longitude',
+    outFields: 'ObjectId,Store_Name,Store_Type,Store_Street_Address,City,State,Latitude,Longitude',
     returnGeometry: 'false',
   });
-  return features.map(({ attributes: store }) => ({
+  const stores = features.map(({ attributes: store }): StoreRecord => ({
     id: store.ObjectId,
     name: store.Store_Name,
     address: store.Store_Street_Address ?? '',
@@ -106,4 +112,6 @@ async function around(center: Point, miles: number, types: string): Promise<Stor
     latitude: store.Latitude,
     longitude: store.Longitude,
   }));
+  const large = features.filter(({ attributes }) => LARGE.includes(attributes.Store_Type)).length;
+  return { stores, large };
 }
