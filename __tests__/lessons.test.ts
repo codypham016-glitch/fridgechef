@@ -1,4 +1,5 @@
 import { cookbook } from '@/constants/cookbook';
+import { lessonPictures } from '@/constants/lesson-pictures';
 import { lessons } from '@/constants/lessons';
 import { findDrawing } from '@/features/inventory/food-picture';
 import { byTopic, lessonForToday, practiceFor } from '@/features/lessons/lessons';
@@ -15,6 +16,17 @@ it('has lessons that are complete', () => {
     expect(lesson.answers[lesson.right]).toBeDefined();
     expect(lesson.recipes.filter((slug) => !slugs.has(slug))).toEqual([]);
     expect(lesson.foods.filter((food) => !findDrawing(food))).toEqual([]);
+  }
+});
+
+it('has a picture for every step, and none left over', () => {
+  expect(Object.keys(lessonPictures).sort()).toEqual(lessons.map(({ id }) => id).sort());
+  for (const lesson of lessons) {
+    expect([lesson.id, lessonPictures[lesson.id]?.length]).toEqual([
+      lesson.id,
+      lesson.steps.length,
+    ]);
+    expect(new Set(lesson.steps.map(({ title }) => title)).size).toBe(lesson.steps.length);
   }
 });
 

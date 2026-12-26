@@ -59,6 +59,10 @@ your food, and the food itself has faces.
 - Writing down a meal takes as few taps as possible: photo, words, barcode or search, then one list to confirm.
   A guess says so, and what the app isn't sure of starts unticked. Calorie screens lie on sky blue.
 - Say "at least" when something could not be counted.
+- Every step of a lesson has a title, how to do it, and a drawing of exactly that step. All of them are drawings, in the
+  style of the food drawings, and never photos or AI pictures. They are put together from the hands, tools and signs in
+  `scripts/lesson-art`: change `scenes-1.mjs` or `scenes-2.mjs`, then run `node scripts/build-lesson-art.mjs`. A drawing
+  must show the right technique. A wrong way is crossed out, and never told by color alone.
 - A lesson is one skill: why, a few steps, something to try and one question. A wrong answer gets the reason, not
   a red cross. Lessons don't expire and nothing is lost by skipping a day.
 
