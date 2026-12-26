@@ -88,7 +88,7 @@ export default function OnboardingScreen() {
   return (
     <Screen key={stepIndex}>
       <View style={styles.top}>
-        <Logo width={132} />
+        <Logo height={56} />
         <AppText variant="label">{`${stepIndex + 1} of ${steps.length}`}</AppText>
       </View>
       <View style={styles.title}>

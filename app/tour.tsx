@@ -1,3 +1,4 @@
+import { brand } from '@/constants/brand';
 import { useRouter } from 'expo-router';
 
 import { TourPlayer } from '@/components/tour/tour-player';
@@ -16,7 +17,7 @@ export default function TourScreen() {
       finish={
         signedOut
           ? { label: 'Create a free account', onPress: () => router.replace('/signup') }
-          : { label: 'Go to FridgeChef', onPress: close }
+          : { label: `Go to ${brand.name}`, onPress: close }
       }
     />
   );

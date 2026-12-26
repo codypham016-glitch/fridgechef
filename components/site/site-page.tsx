@@ -18,7 +18,7 @@ export function SitePage(props: { title: string; intro?: string; children: React
     <Screen>
       <View style={styles.top}>
         <Button variant="text" label="Back" onPress={close} />
-        <HomeLogo width={104} />
+        <HomeLogo height={48} />
       </View>
       <AppText variant="title" headingLevel={1}>
         {props.title}

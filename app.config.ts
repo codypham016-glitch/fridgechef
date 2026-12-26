@@ -1,10 +1,12 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
+import { description, name } from './constants/brand.json';
+
 // Apple wants these to say what the app does with the pictures.
 const CAMERA_PERMISSION =
-  'FridgeChef uses the camera to scan barcodes and to take photos of your food, so you can add it to your kitchen.';
+  `${name} uses the camera to scan barcodes and to take photos of your food, so you can add it to your kitchen.`;
 const PHOTOS_PERMISSION =
-  'FridgeChef uses the photos you choose as pictures of your food, or to read which food is in them.';
+  `${name} uses the photos you choose as pictures of your food, or to read which food is in them.`;
 
 // Set by `eas init`; needed for EAS Update. Builds and local development work without it.
 const easProjectId = process.env.EAS_PROJECT_ID;
@@ -14,9 +16,9 @@ const easProjectId = process.env.EAS_PROJECT_ID;
  * EAS sets APP_VARIANT for each build profile in eas.json. Without it this is the store version.
  */
 const variants = {
-  development: { name: 'FridgeChef Dev', suffix: '.dev' },
-  preview: { name: 'FridgeChef Preview', suffix: '.preview' },
-  production: { name: 'FridgeChef', suffix: '' },
+  development: { name: `${name} Dev`, suffix: '.dev' },
+  preview: { name: `${name} Preview`, suffix: '.preview' },
+  production: { name, suffix: '' },
 } as const;
 const variantName = process.env.APP_VARIANT || 'production';
 if (!(variantName in variants)) throw new Error(`Unknown APP_VARIANT "${variantName}"`);
@@ -25,10 +27,11 @@ const variant = variants[variantName as keyof typeof variants];
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: variant.name,
+  // Technical names. They stay the same when the product's name changes.
   slug: 'fridgechef',
   scheme: 'fridgechef',
   version: '1.0.0',
-  description: 'Everything in your kitchen, working together.',
+  description,
   orientation: 'default',
   userInterfaceStyle: 'light',
   icon: './assets/images/icon.png',
@@ -51,7 +54,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'android.permission.WRITE_EXTERNAL_STORAGE',
     ],
     adaptiveIcon: {
-      backgroundColor: '#FFFFFF',
+      backgroundColor: '#FFD45E',
       foregroundImage: './assets/images/android-icon-foreground.png',
       monochromeImage: './assets/images/android-icon-monochrome.png',
     },
@@ -94,7 +97,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'expo-notifications',
       {
         enableRemoteNotifications: false,
-        color: '#1E4A2F',
+        color: '#1E5A3A',
         icon: './assets/images/android-icon-monochrome.png',
         sounds: ['./assets/sounds/timer.wav'],
       },

@@ -1,3 +1,4 @@
+import Check from 'lucide-react-native/icons/check';
 import Play from 'lucide-react-native/icons/play';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -10,13 +11,13 @@ import { Logo } from '@/components/common/logo';
 import { FoodDrawing } from '@/components/inventory/food-drawing';
 import { TipCards } from '@/components/inventory/make-it-last';
 import { WhatsIn } from '@/components/recipes/whats-in';
-import { ComingSoon } from '@/components/tour/parts';
-import { colors, foodColors, layout, radius, spacing } from '@/constants/theme';
+import { colors, layout, spacing } from '@/constants/theme';
 import { keepingTip } from '@/features/inventory/keeping';
 import { categoryOf } from '@/features/inventory/starters';
-import { chapters, isComingSoon } from '@/features/tour/chapters';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 
+import { FeaturedMeals } from './featured-meals';
+import { KartBand } from './kart-band';
 import { MovingPicture } from './moving-picture';
 import { SiteFooter } from './site-footer';
 
@@ -32,27 +33,34 @@ const parade = [
   { drawing: 'lemon', mood: 'happy' },
 ] as const;
 
-/** Each claim is something the app does today, or is marked as coming soon. */
-const jobs = [
+/** Said right under the headline, because it is what people come for. */
+const benefits = [
+  'See what to use before it goes bad',
+  'Get meals ranked by what is already at home',
+  'Compare what the rest costs at your stores',
+] as const;
+
+/** From a full fridge to dinner, in the order it happens. */
+const steps = [
   {
     chapter: 'kitchen',
-    title: 'Know what to use first',
-    text: 'Type your food in or scan the barcode. What is closest to its date moves to the top.',
-  },
-  {
-    chapter: 'shopping',
-    title: 'Shop by aisle',
-    text: 'Your list sorts itself. What you buy goes straight into your kitchen.',
+    title: 'Put your food in',
+    text: 'Scan a barcode, tap what you see or type a list. What is closest to its date moves to the top.',
   },
   {
     chapter: 'recipes',
-    title: 'Cook what is there',
-    text: 'Recipe ideas from your own kitchen, with what you have and what is missing.',
+    title: 'Pick a meal you can nearly make',
+    text: 'Every recipe shows what you have, what is missing, and what could stand in for it.',
   },
   {
-    chapter: 'week',
-    title: 'Plan the week',
-    text: 'Put meals on days. One tap puts everything the week lacks on your list.',
+    chapter: 'shopping',
+    title: 'Buy only what is missing',
+    text: 'Compare the cost at your stores, choose one, and get a list sorted by aisle.',
+  },
+  {
+    chapter: 'cooking',
+    title: 'Cook one step at a time',
+    text: 'Big steps, timers that keep running, and your kitchen is up to date when you finish.',
   },
 ] as const;
 
@@ -67,11 +75,15 @@ const questions = [
   ['What does it cost?', 'Nothing. No purchases and no ads.'],
   [
     'What about allergies?',
-    'Every AI recipe is checked against the allergies and diet you enter. The check goes by ingredient names, so always read labels too.',
+    'Every recipe is checked against the allergies and diet you enter. The check goes by ingredient names, so always read labels too.',
   ],
   [
     'Do I have to use AI?',
-    'No. Nothing goes to an AI service until you allow it. The kitchen and shopping list work without it.',
+    'No. The recipes, kitchen, prices and shopping list work without it. Nothing goes to an AI service until you allow it.',
+  ],
+  [
+    'Where do the prices come from?',
+    'From you, and from US averages published by the government. Each price says which it is and how old it is. We never make one up.',
   ],
   ['Does it work in the store?', 'Yes, also without signal. Keep crossing off your list.'],
 ] as const;
@@ -88,7 +100,7 @@ export function Landing() {
         <Column>
           <View style={styles.bar}>
             <View style={styles.logo}>
-              <Logo width={104} />
+              <Logo height={wide ? 104 : 72} />
             </View>
             <Button variant="text" label="Sign in" href="/login" />
           </View>
@@ -102,9 +114,16 @@ export function Landing() {
               >
                 Your fridge just learned to cook.
               </AppText>
-              <AppText color="onHeader" style={styles.lead}>
-                Keep track of your food, cook what needs using, and shop for only what is missing.
-              </AppText>
+              <View role="list" aria-label="What it does" style={styles.benefits}>
+                {benefits.map((benefit) => (
+                  <View key={benefit} role="listitem" style={styles.benefit}>
+                    <Check size={22} strokeWidth={3} color={colors.forest} aria-hidden />
+                    <AppText variant="strong" color="onHeader" style={styles.benefitText}>
+                      {benefit}
+                    </AppText>
+                  </View>
+                ))}
+              </View>
               <View style={styles.start}>
                 <Button label="Create a free account" href="/signup" />
                 <Button
@@ -117,7 +136,7 @@ export function Landing() {
             </View>
             <View style={[styles.chef, wide && styles.fill]}>
               <ChefSays size={chef}>
-                <AppText variant="heading">Eggs, cheddar, spinach. I see an omelette.</AppText>
+                <AppText variant="heading">Bread, cheddar, butter. I see a grilled cheese.</AppText>
               </ChefSays>
             </View>
           </View>
@@ -137,16 +156,24 @@ export function Landing() {
           ))}
         </View>
       </View>
-      <Band title="What's in your fridge?" text="Tap what you have and see what it could become.">
-        <WhatsIn start={['Eggs', 'Cheddar', 'Spinach']} />
+      <Band title="Good food from what you have">
+        <FeaturedMeals />
       </Band>
-      <Band title="Your whole kitchen, working together" tint={colors.raised}>
-        <View style={styles.jobs}>
-          {jobs.map((job) => (
-            <Job key={job.chapter} job={job} />
+      <Band
+        title="What's in your fridge?"
+        text="Tap what you have and see what it could become."
+        tint={colors.raised}
+      >
+        <WhatsIn start={['Eggs', 'Cheddar', 'Spinach', 'Butter']} />
+      </Band>
+      <Band title="From the fridge to the table">
+        <View role="list" style={styles.steps}>
+          {steps.map((step, index) => (
+            <Step key={step.chapter} step={step} flipped={index % 2 === 1} />
           ))}
         </View>
       </Band>
+      <KartBand />
       <Band title="Make it last" text="A few ways to keep food fresh for longer.">
         <TipCards tips={keeping} />
       </Band>
@@ -196,28 +223,22 @@ function Band(props: { title: string; text?: string; tint?: string; children: Re
   );
 }
 
-function Job({ job }: { job: (typeof jobs)[number] }) {
-  const { width } = useWindowDimensions();
-  const chapter = chapters.find(({ id }) => id === job.chapter)!;
-  const wide = width >= 700;
-  const desktop = useBreakpoint() === 'desktop';
+function Step({ step, flipped }: { step: (typeof steps)[number]; flipped: boolean }) {
+  const wide = useBreakpoint() !== 'mobile';
   return (
     <View
-      style={[
-        styles.job,
-        { backgroundColor: foodColors[chapter.backdrop].tile },
-        wide && styles.jobRow,
-        desktop && styles.half,
-      ]}
+      role="listitem"
+      style={[styles.step, wide && styles.stepRow, wide && flipped && styles.flipped]}
     >
-      <View style={[styles.jobText, wide && styles.fill]}>
-        {isComingSoon(chapter) && <ComingSoon />}
-        <AppText variant="title" headingLevel={2} style={styles.jobTitle}>
-          {job.title}
+      <View style={[styles.stepText, wide && styles.fill]}>
+        <AppText variant="title" headingLevel={3} style={wide && styles.stepTitle}>
+          {step.title}
         </AppText>
-        <AppText>{job.text}</AppText>
+        <AppText style={styles.lead}>{step.text}</AppText>
       </View>
-      <MovingPicture chapter={job.chapter} label={job.title} scale={0.78} />
+      <View style={[styles.stepPicture, wide && styles.fill]}>
+        <MovingPicture chapter={step.chapter} label={step.title} scale={wide ? 0.95 : 0.85} />
+      </View>
     </View>
   );
 }
@@ -236,10 +257,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
   },
   bar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  logo: { padding: spacing.sm, borderRadius: radius.card, backgroundColor: colors.white },
+  logo: { flexShrink: 1 },
+  benefits: { gap: spacing.sm },
+  benefit: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  benefitText: { flex: 1, fontSize: 18, lineHeight: 26 },
   heroRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxl },
   pitch: { marginTop: spacing.xxl, gap: spacing.lg },
-  headline: { fontSize: 64, lineHeight: 64, letterSpacing: -1 },
+  headline: { fontSize: 72, lineHeight: 70, letterSpacing: -1.4 },
   headlineSmall: { fontSize: 44, lineHeight: 45, letterSpacing: -0.6 },
   lead: { fontSize: 18, lineHeight: 27, maxWidth: 460 },
   start: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
@@ -262,18 +286,14 @@ const styles = StyleSheet.create({
   },
   band: { paddingVertical: spacing.xxxl + spacing.md, backgroundColor: colors.paper },
   bandTitle: { marginBottom: spacing.xl, gap: spacing.xs },
-  jobs: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg },
-  job: {
-    width: '100%',
-    alignItems: 'center',
-    gap: spacing.xl,
-    padding: spacing.xl,
-    borderRadius: radius.sheet,
-  },
-  jobRow: { flexDirection: 'row' },
+  steps: { gap: spacing.xxxl },
+  step: { gap: spacing.xl, alignItems: 'center' },
+  stepRow: { flexDirection: 'row', gap: spacing.xxxl },
+  flipped: { flexDirection: 'row-reverse' },
+  stepText: { gap: spacing.sm },
+  stepTitle: { fontSize: 40, lineHeight: 42 },
+  stepPicture: { alignItems: 'center' },
   half: { width: '48%', flexGrow: 1 },
-  jobText: { gap: spacing.sm },
-  jobTitle: { fontSize: 28, lineHeight: 31 },
   fill: { flex: 1 },
   questions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xl },
   question: { width: '100%', gap: spacing.xs },

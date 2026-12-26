@@ -1,3 +1,4 @@
+import { brand } from '@/constants/brand';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 
@@ -36,7 +37,7 @@ export default function AuthCallbackScreen() {
           This address is confirmed. Now open the link we sent to your other address, and your email
           changes.
         </AppText>
-        <Button label="Go to FridgeChef" href="/" replace />
+        <Button label={`Go to ${brand.name}`} href="/" replace />
       </AuthLayout>
     );
   }

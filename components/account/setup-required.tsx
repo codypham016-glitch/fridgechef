@@ -16,7 +16,7 @@ export function SetupRequired({ missing }: { missing: readonly string[] }) {
 
   return (
     <Screen>
-      <Logo width={180} />
+      <Logo height={72} />
       <AppText variant="title" headingLevel={1} style={styles.title}>
         Connect Supabase
       </AppText>

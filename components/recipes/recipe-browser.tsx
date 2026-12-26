@@ -17,11 +17,13 @@ import {
   filterCards,
   mealOptions,
   noFilters,
+  rankCards,
   views,
   type Filters,
   type View as RecipeView,
 } from '@/features/recipes/browse';
 import { useRecipeCards } from '@/features/recipes/queries';
+import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useNow } from '@/hooks/use-now';
 import { requestErrorMessage } from '@/utils/errors';
 
@@ -41,6 +43,7 @@ const emptyMessages: Record<RecipeView, string> = {
 export function RecipeBrowser() {
   const { today } = useNow();
   const { cards, stock, isError, isFetching, retry } = useRecipeCards(today);
+  const wide = useBreakpoint() !== 'mobile';
   const [view, setView] = useState<RecipeView>('all');
   const [filters, setFilters] = useState(noFilters);
   const [filtering, setFiltering] = useState(false);
@@ -69,7 +72,7 @@ export function RecipeBrowser() {
       </View>
     );
   }
-  const shown = filterCards(cards, view, filters);
+  const shown = rankCards(filterCards(cards, view, filters));
   const active = describeFilters(filters);
   return (
     <View style={styles.page}>
@@ -83,11 +86,18 @@ export function RecipeBrowser() {
         <FilterFields value={filters} onChange={setFilters} />
       </Disclosure>
       {shown.length > 0 ? (
-        <Grid large label="Recipes">
-          {shown.map((card) => (
-            <RecipeCard key={card.recipe.id} card={card} stock={stock} />
-          ))}
-        </Grid>
+        <View style={styles.results}>
+          <View role="list" aria-label="Best match">
+            <RecipeCard card={shown[0]!} stock={stock} lead={wide ? 'beside' : 'stacked'} />
+          </View>
+          {shown.length > 1 && (
+            <Grid large label="Recipes">
+              {shown.slice(1).map((card) => (
+                <RecipeCard key={card.recipe.id} card={card} stock={stock} />
+              ))}
+            </Grid>
+          )}
+        </View>
       ) : active ? (
         <EmptyState mood="worried" message="No recipe matches those filters.">
           <Button variant="secondary" label="Clear filters" onPress={() => setFilters(noFilters)} />
@@ -162,4 +172,7 @@ function describeFilters(filters: Filters): string | null {
   return parts.length > 0 ? parts.join(', ') : null;
 }
 
-const styles = StyleSheet.create({ page: { gap: spacing.md } });
+const styles = StyleSheet.create({
+  page: { gap: spacing.md },
+  results: { gap: spacing.lg, marginTop: spacing.sm },
+});

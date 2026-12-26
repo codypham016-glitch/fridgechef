@@ -83,7 +83,7 @@ const stands = new Map(
   ),
 );
 
-/** One of the drawings from the collection, by name, or one of FridgeChef's own. */
+/** One of the drawings from the collection, by name, or one of our own. */
 export type FoodLook = FoodDrawing | FoodArt;
 
 function lookOf(key: string): FoodLook | null {
@@ -107,7 +107,7 @@ export function findDrawing(name: string): FoodLook | null {
   return null;
 }
 
-/** Tiles for the colors of FridgeChef's own drawings. White and gray say nothing. */
+/** Tiles for the colors of our own drawings. White and gray say nothing. */
 const artTints: Partial<Record<ArtColor, FoodTint>> = {
   red: 'rose',
   rose: 'rose',

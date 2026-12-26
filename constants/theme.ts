@@ -11,10 +11,12 @@ export const colors = {
   raised: '#FFFFFF',
   /** Quiet fills on white: a pressed row, a tile without a photo. */
   neutral: '#F7EFD9',
+  /** Under a drawing on a photo. */
+  sticker: '#FFF1C9',
   ink: '#17352A',
   inkSoft: '#50635A',
   /** Hairlines. Too faint to be the only edge of an input. */
-  rule: '#F0E7CF',
+  rule: '#E8DCBC',
   /** Edges of inputs and chips. */
   edge: '#7F8A78',
 

@@ -6,7 +6,7 @@ export type AppTextProps = TextProps & {
   variant?: keyof typeof typography;
   color?: keyof typeof colors;
   /** Marks this as a heading for screen readers. Use 1 once per screen. */
-  headingLevel?: 1 | 2;
+  headingLevel?: 1 | 2 | 3;
 };
 
 export function AppText({ variant = 'body', color, headingLevel, style, ...props }: AppTextProps) {

@@ -1,3 +1,4 @@
+import { brand } from '@/constants/brand';
 import * as Crypto from 'expo-crypto';
 import { Image } from 'expo-image';
 import { useState } from 'react';
@@ -216,7 +217,7 @@ function Describe(props: {
           </View>
         )}
         <AppText variant="fine" style={styles.fine}>
-          Your words or photo are sent to Claude, an AI service from Anthropic. FridgeChef
+          Your words or photo are sent to Claude, an AI service from Anthropic. {brand.name}{' '}
           doesn&apos;t keep the photo.
         </AppText>
       </Section>

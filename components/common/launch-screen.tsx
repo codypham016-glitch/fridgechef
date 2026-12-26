@@ -1,3 +1,4 @@
+import { brand } from '@/constants/brand';
 import { StyleSheet, View } from 'react-native';
 
 import { colors } from '@/constants/theme';
@@ -8,9 +9,9 @@ import { Pulse } from './motion';
 /** Continues the splash screen while the session loads. */
 export function LaunchScreen() {
   return (
-    <View role="status" aria-label="Loading FridgeChef" style={styles.screen}>
+    <View role="status" aria-label={`Loading ${brand.name}`} style={styles.screen}>
       <Pulse>
-        <LogoMark width={140} />
+        <LogoMark height={170} />
       </Pulse>
     </View>
   );

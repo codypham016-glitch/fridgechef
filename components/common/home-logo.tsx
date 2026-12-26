@@ -1,3 +1,4 @@
+import { brand } from '@/constants/brand';
 import { StyleSheet } from 'react-native';
 
 import { useHome } from '@/hooks/use-home';
@@ -7,7 +8,7 @@ import { Touchable } from './touchable';
 
 /** The logo as the way home, as people expect on a website. */
 export function HomeLogo(props: {
-  width: number;
+  height: number;
   /** The picture alone, where the name is too small to read. */
   mark?: boolean;
 }) {
@@ -17,12 +18,12 @@ export function HomeLogo(props: {
     <Touchable
       squish
       href={home}
-      accessibilityLabel="FridgeChef, go to the homepage"
+      accessibilityLabel={`${brand.name}, go to the homepage`}
       baseStyle={styles.link}
       hoverStyle={styles.active}
       pressedStyle={styles.active}
     >
-      <Picture width={props.width} />
+      <Picture height={props.height} />
     </Touchable>
   );
 }

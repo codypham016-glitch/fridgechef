@@ -33,7 +33,7 @@ export function AppNavigation({ breakpoint, activeRoute }: AppNavigationProps) {
     >
       {!mobile && (
         <View style={desktop ? styles.logo : styles.railLogo}>
-          <HomeLogo width={desktop ? 148 : 56} mark={!desktop} />
+          <HomeLogo height={desktop ? 56 : 62} mark={!desktop} />
         </View>
       )}
       {navigationItems.map((item) => (

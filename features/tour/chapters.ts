@@ -1,3 +1,4 @@
+import { brand } from '@/constants/brand';
 import type { foodColors } from '@/constants/theme';
 
 /**
@@ -29,7 +30,7 @@ export type Chapter = {
   text: string;
   /** How long it plays. Long enough to read the text twice. */
   ms: number;
-  /** Cannot be used without AI. Recipes come only from there, and so does what is made of them. */
+  /** Cannot be used without AI. Nothing in the tour is, since the app has recipes of its own. */
   needsAi?: boolean;
   backdrop: keyof typeof foodColors;
 };
@@ -38,7 +39,7 @@ export const chapters: readonly Chapter[] = [
   {
     id: 'hello',
     name: 'Welcome',
-    title: 'Meet FridgeChef',
+    title: `Meet ${brand.name}`,
     text: 'Everything in your kitchen, working together. Here is the whole app in a minute and a half.',
     ms: 6500,
     backdrop: 'butter',
@@ -71,18 +72,16 @@ export const chapters: readonly Chapter[] = [
     id: 'recipes',
     name: 'Recipes',
     title: 'Cook what you already have',
-    text: 'Recipe ideas from your own kitchen, checked against your allergies and diet.',
+    text: 'Meals in order of what is already at home, checked against your allergies and diet.',
     ms: 8000,
-    needsAi: true,
     backdrop: 'butter',
   },
   {
     id: 'week',
     name: 'My week',
     title: 'Plan the week',
-    text: 'Put meals on days yourself, or let Plan for me fill the empty ones.',
+    text: 'Put meals on days. One tap puts everything the week lacks on your list.',
     ms: 8500,
-    needsAi: true,
     backdrop: 'blue',
   },
   {
@@ -97,9 +96,8 @@ export const chapters: readonly Chapter[] = [
     id: 'cooking',
     name: 'Cooking',
     title: 'Cook one step at a time',
-    text: 'The screen stays on, timers keep running, and you can ask when you get stuck.',
+    text: 'The screen stays on, and timers keep running while you do something else.',
     ms: 8500,
-    needsAi: true,
     backdrop: 'peach',
   },
   {
@@ -108,7 +106,6 @@ export const chapters: readonly Chapter[] = [
     title: 'See what is in your week',
     text: 'Food groups and variety, worked out from USDA values. No scores and no weight goals.',
     ms: 7500,
-    needsAi: true,
     backdrop: 'green',
   },
   {
@@ -130,7 +127,7 @@ export const chapters: readonly Chapter[] = [
   {
     id: 'end',
     name: 'Start',
-    title: "That's FridgeChef",
+    title: `That's ${brand.name}`,
     text: 'Free, with no ads. You can watch this again whenever you like.',
     ms: 4500,
     backdrop: 'butter',

@@ -1,3 +1,4 @@
+import { brand } from '@/constants/brand';
 import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ListCard, ListRow, Section } from '@/components/common/list';
@@ -13,7 +14,7 @@ export default function NutritionScreen() {
       </AppText>
       <Section title="Where the numbers come from" space="lg">
         <AppText>
-          FridgeChef adds up the ingredients of a recipe with values for raw food from the US
+          {brand.name} adds up the ingredients of a recipe with values for raw food from the US
           Department of Agriculture (FoodData Central, SR Legacy, 2018). AI writes many of the
           recipes, but never the numbers.
         </AppText>
@@ -36,7 +37,7 @@ export default function NutritionScreen() {
       <Section title="If you have a medical condition" space="lg">
         <AppText>
           This is general information. It doesn&apos;t replace a diet from your doctor or dietitian,
-          so follow their advice, also when a recipe here says something else. FridgeChef
+          so follow their advice, also when a recipe here says something else. {brand.name}{' '}
           doesn&apos;t ask about conditions. You can enter allergies and foods to avoid.
         </AppText>
       </Section>

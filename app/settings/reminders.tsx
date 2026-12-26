@@ -1,3 +1,4 @@
+import { brand } from '@/constants/brand';
 import { useEffect, useState } from 'react';
 import { AppState, Linking, StyleSheet, View } from 'react-native';
 
@@ -90,7 +91,7 @@ export default function RemindersScreen() {
         {failed && <ErrorNote>{requestErrorMessage('save this')()}</ErrorNote>}
         {anyOn && permission !== null && permission !== 'granted' && (
           <View style={styles.blocked}>
-            <ErrorNote>Your phone is blocking notifications from FridgeChef.</ErrorNote>
+            <ErrorNote>{`Your phone is blocking notifications from ${brand.name}.`}</ErrorNote>
             <Button
               variant="secondary"
               label="Open phone settings"

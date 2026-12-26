@@ -1,3 +1,4 @@
+import { brand } from '@/constants/brand';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Stack, usePathname, useSegments } from 'expo-router';
@@ -82,7 +83,7 @@ function RootNavigator() {
     signedOut: '(auth)',
     loading: '(auth)',
   }[status];
-  // Visitors to the website see what FridgeChef is. A link to a page inside asks them to sign in.
+  // Visitors to the website see what the app is. A link to a page inside asks them to sign in.
   const entrance = home === '(auth)' && isWeb && pathname === '/' ? 'welcome' : home;
   return (
     <>
@@ -163,11 +164,11 @@ function RootNavigator() {
           <Stack.Screen name="onboarding" options={{ title: 'Set up your kitchen' }} />
         </Stack.Protected>
         <Stack.Protected guard={home === '(auth)'} redirectTo={home}>
-          <Stack.Screen name="welcome" options={{ title: 'FridgeChef' }} />
+          <Stack.Screen name="welcome" options={{ title: brand.name }} />
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
         {/* Open to everyone. The stores link to these. */}
-        <Stack.Screen name="tour" options={{ title: 'Tour of FridgeChef' }} />
+        <Stack.Screen name="tour" options={{ title: `Tour of ${brand.name}` }} />
         <Stack.Screen name="privacy" options={{ title: 'Privacy policy' }} />
         <Stack.Screen name="terms" options={{ title: 'Terms of use' }} />
         <Stack.Screen name="support" options={{ title: 'Support' }} />

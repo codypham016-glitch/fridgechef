@@ -1,3 +1,4 @@
+import { brand } from '@/constants/brand';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -14,6 +15,7 @@ import { Stepper } from '@/components/common/stepper';
 import { useToast } from '@/components/common/toast';
 import { BuyMissing } from '@/components/recipes/buy-missing';
 import { IngredientLine } from '@/components/recipes/ingredient-line';
+import { stickersOf } from '@/components/recipes/recipe-card';
 import { RecipePicture } from '@/components/recipes/recipe-picture';
 import { colors, radius, spacing } from '@/constants/theme';
 import { useAccount } from '@/features/auth/use-account';
@@ -150,7 +152,12 @@ function RecipeDetails(props: {
   return (
     <>
       <View style={styles.picture}>
-        <RecipePicture recipe={recipe} stock={stock} height={210} />
+        <RecipePicture
+          recipe={recipe}
+          stock={stock}
+          stickers={stickersOf({ match })}
+          ratio={3 / 2}
+        />
       </View>
       <AppText variant="title" headingLevel={1} style={styles.title}>
         {recipe.title}
@@ -268,7 +275,7 @@ function RecipeDetails(props: {
             <AppText>Going by the ingredient names, this looks {joinWords(diets)}.</AppText>
           )}
           <AppText>
-            If you have an allergy, check every label and ask about cross-contact. FridgeChef
+            If you have an allergy, check every label and ask about cross-contact. {brand.name}{' '}
             can&apos;t guarantee that a recipe is free of an allergen.
           </AppText>
           {recipe.source === 'ai' && (
@@ -310,8 +317,8 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     marginTop: spacing.lg,
   },
-  picture: { borderRadius: radius.card, overflow: 'hidden' },
-  title: { marginTop: spacing.lg, marginBottom: spacing.xs },
+  picture: { marginBottom: spacing.sm },
+  title: { marginTop: spacing.xl, marginBottom: spacing.xs },
   warning: {
     marginTop: spacing.lg,
     padding: spacing.lg,

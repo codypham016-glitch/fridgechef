@@ -1,3 +1,4 @@
+import { brand } from '@/constants/brand';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -65,7 +66,7 @@ export default function LoginScreen() {
       </View>
       <GoogleSignIn />
       <View style={styles.switch}>
-        <AppText>New to FridgeChef?</AppText>
+        <AppText>New to {brand.name}?</AppText>
         <Button variant="text" label="Create account" href="/signup" replace />
       </View>
     </AuthLayout>

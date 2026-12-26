@@ -1,3 +1,4 @@
+import { brand } from '@/constants/brand';
 import Constants from 'expo-constants';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -121,8 +122,8 @@ export default function ProfileScreen() {
         </View>
       </Section>
 
-      <Section title="About FridgeChef">
-        <ListCard label="About FridgeChef">
+      <Section title={`About ${brand.name}`}>
+        <ListCard label={`About ${brand.name}`}>
           <ListRow title="Watch the tour" href="/tour" />
           <ListRow title="About nutrition" href="/nutrition" />
           <ListRow title="Support" href="/support" />

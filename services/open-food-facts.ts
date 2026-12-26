@@ -1,3 +1,4 @@
+import { brand } from '@/constants/brand';
 import { Platform } from 'react-native';
 import { z } from 'zod';
 
@@ -46,7 +47,7 @@ export async function fetchProduct(barcode: string): Promise<ProductDetails | nu
     const response = await fetch(`${API}/${barcode}?fields=${FIELDS}`, {
       signal: controller.signal,
       // Browsers send their own.
-      headers: Platform.OS === 'web' ? undefined : { 'User-Agent': 'FridgeChef/1.0' },
+      headers: Platform.OS === 'web' ? undefined : { 'User-Agent': `${brand.name}/1.0` },
     });
     if (response.status === 404) return null;
     if (!response.ok) throw new Error(`Product lookup failed with ${response.status}`);

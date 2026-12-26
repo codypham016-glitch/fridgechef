@@ -6,7 +6,7 @@ import { useAuth } from './auth-provider';
 
 const accountKey = (userId: string | undefined) => ['account', userId] as const;
 
-function useUserId(): string | undefined {
+export function useUserId(): string | undefined {
   const auth = useAuth();
   return auth.status === 'signedIn' ? auth.session.user.id : undefined;
 }

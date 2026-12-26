@@ -2,6 +2,7 @@ import { Children, type ReactNode } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { Appear } from '@/components/common/motion';
+import { spacing } from '@/constants/theme';
 import { breakpointFor } from '@/hooks/use-breakpoint';
 
 export const GRID_GAP = 10;
@@ -33,9 +34,13 @@ export function Grid(props: {
   const fitting = useGridColumns(large);
   const columnWidth = `${100 / (props.columns ?? fitting)}%` as const;
   return (
-    <View role="list" aria-label={label} style={styles.grid}>
+    <View role="list" aria-label={label} style={[styles.grid, large && styles.airy]}>
       {Children.map(children, (child, index) => (
-        <Appear role="presentation" index={index} style={[styles.cell, { width: columnWidth }]}>
+        <Appear
+          role="presentation"
+          index={index}
+          style={[styles.cell, large && styles.airyCell, { width: columnWidth }]}
+        >
           {child}
         </Appear>
       ))}
@@ -46,4 +51,6 @@ export function Grid(props: {
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', margin: -GRID_GAP / 2 },
   cell: { padding: GRID_GAP / 2 },
+  airy: { margin: -spacing.md },
+  airyCell: { padding: spacing.md },
 });

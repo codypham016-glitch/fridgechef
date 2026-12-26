@@ -1,3 +1,4 @@
+import { brand } from '@/constants/brand';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
@@ -12,7 +13,7 @@ import { useAuth } from '@/features/auth/auth-provider';
 export default function DeleteAccountInfoScreen() {
   const signedIn = useAuth().status === 'signedIn';
   return (
-    <SitePage title="Delete your FridgeChef account">
+    <SitePage title={`Delete your ${brand.name} account`}>
       <Section title="Do it yourself, right away" space="lg">
         <View style={styles.part}>
           <AppText>
@@ -38,8 +39,8 @@ export default function DeleteAccountInfoScreen() {
           </AppText>
           <Contact
             label="Email a deletion request"
-            subject="Delete my FridgeChef account"
-            body="Please delete the FridgeChef account that belongs to this email address."
+            subject={`Delete my ${brand.name} account`}
+            body={`Please delete the ${brand.name} account that belongs to this email address.`}
           />
         </View>
       </Section>

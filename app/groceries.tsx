@@ -1,3 +1,4 @@
+import { brand } from '@/constants/brand';
 import { randomUUID } from 'expo-crypto';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
@@ -251,7 +252,7 @@ export default function GroceriesScreen() {
         </>
       )}
       <AppText variant="fine" style={styles.fine}>
-        Brand names belong to their owners. FridgeChef isn&apos;t connected with them, and the
+        Brand names belong to their owners. {brand.name} isn&apos;t connected with them, and the
         pictures are our own, not the real packages.
       </AppText>
     </TabScreen>

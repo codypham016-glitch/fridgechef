@@ -106,6 +106,39 @@ export async function setRecipeSaved(id: string, saved: boolean): Promise<void> 
   if (error) throw error;
 }
 
+/**
+ * Stores a cookbook recipe as this person's own, so it can be saved, planned and cooked. The ids are
+ * made by the app, so doing it twice changes nothing.
+ */
+export async function keepRecipe(recipe: Recipe): Promise<void> {
+  const { error } = await getSupabase()
+    .from('recipes')
+    .upsert(
+      {
+        id: recipe.id,
+        source: recipe.source,
+        title: recipe.title,
+        description: recipe.description,
+        meals: recipe.meals,
+        prep_minutes: recipe.prep_minutes,
+        cook_minutes: recipe.cook_minutes,
+        difficulty: recipe.difficulty,
+        servings: recipe.servings,
+        equipment: recipe.equipment,
+        instructions: recipe.steps,
+      },
+      { ignoreDuplicates: true },
+    );
+  if (error) throw error;
+  const ingredients = await getSupabase()
+    .from('recipe_ingredients')
+    .upsert(
+      recipe.ingredients.map((item, position) => ({ ...item, recipe_id: recipe.id, position })),
+      { ignoreDuplicates: true },
+    );
+  if (ingredients.error) throw ingredients.error;
+}
+
 const answerSchema = z.object({ ids: z.array(z.uuid()).min(1) });
 
 /** Asks for new recipes, which are stored as suggestions. Returns their ids. */

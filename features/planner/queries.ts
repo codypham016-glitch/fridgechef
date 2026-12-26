@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { kitchenKey } from '@/features/inventory/queries';
-import { recipesKey } from '@/features/recipes/queries';
+import { recipesKey, useKeepRecipe } from '@/features/recipes/queries';
 import {
   applySavedWeek,
   deleteSavedWeek,
@@ -65,7 +65,13 @@ function usePlanMutation<Input, Result>(mutationFn: (input: Input) => Promise<Re
   });
 }
 
-export const usePlanMeal = () => usePlanMutation(planMeal);
+export function usePlanMeal() {
+  const keep = useKeepRecipe();
+  return usePlanMutation(async (place: MealPlace) => {
+    await keep(place.recipe_id);
+    await planMeal(place);
+  });
+}
 
 export const useRemoveMeals = () => usePlanMutation(removePlannedMeals);
 
@@ -74,10 +80,13 @@ export const useApplySavedWeek = () =>
     applySavedWeek(input.id, input.start, input.today),
   );
 
-export const useUpdateMeal = () =>
-  usePlanMutation((input: { id: string; changes: Partial<MealPlace> }) =>
-    updatePlannedMeal(input.id, input.changes),
-  );
+export function useUpdateMeal() {
+  const keep = useKeepRecipe();
+  return usePlanMutation(async (input: { id: string; changes: Partial<MealPlace> }) => {
+    if (input.changes.recipe_id) await keep(input.changes.recipe_id);
+    await updatePlannedMeal(input.id, input.changes);
+  });
+}
 
 /** Moves a meal at once, and puts it back when that fails. */
 export function useMoveMeal() {

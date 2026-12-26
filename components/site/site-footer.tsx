@@ -1,3 +1,4 @@
+import { brand } from '@/constants/brand';
 import type { Href } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
@@ -8,7 +9,7 @@ import { colors, isWeb, layout, MIN_TOUCH_TARGET, radius, spacing } from '@/cons
 
 const columns: readonly { title: string; links: readonly (readonly [string, Href])[] }[] = [
   {
-    title: 'FridgeChef',
+    title: brand.name,
     links: [
       ['Tour', '/tour'],
       ['Create account', '/signup'],
@@ -37,7 +38,7 @@ export function SiteFooter() {
     <View role={isWeb ? 'contentinfo' : undefined} style={styles.band}>
       <View style={styles.row}>
         <View style={styles.logo}>
-          <Logo width={132} />
+          <Logo height={56} />
         </View>
         {columns.map(({ title, links }) => (
           <View key={title} style={styles.column}>
