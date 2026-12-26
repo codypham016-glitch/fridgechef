@@ -164,6 +164,7 @@ function RootNavigator() {
           />
           <Stack.Screen name="lessons/index" options={{ title: 'Cooking lessons' }} />
           <Stack.Screen name="lessons/[id]" options={{ title: 'Cooking lesson' }} />
+          <Stack.Screen name="good-for/[topic]" options={{ title: 'Good for you' }} />
           <Stack.Screen name="games/index" options={{ title: 'Fridge Catch' }} />
           <Stack.Screen
             name="games/play"

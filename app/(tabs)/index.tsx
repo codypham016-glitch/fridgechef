@@ -7,6 +7,7 @@ import { LoadingRows } from '@/components/common/list';
 import { TabScreen } from '@/components/common/tab-screen';
 import { NowCooking } from '@/components/cooking/now-cooking';
 import { TodayEaten } from '@/components/diary/today-eaten';
+import { TodayFact } from '@/components/good-for/today-fact';
 import { GameCards } from '@/components/games/game-card';
 import { EmptyKitchen } from '@/components/inventory/empty-kitchen';
 import { PastDate } from '@/components/inventory/past-date';
@@ -92,6 +93,7 @@ export default function TodayScreen() {
           <TodayEaten today={today} />
         </View>
         <View style={[styles.column, desktop && styles.side]}>
+          <TodayFact today={today} />
           <TodayLesson today={today} />
           <ShoppingPreview />
           <GameCards />
