@@ -9,12 +9,13 @@ import { ErrorNote } from '@/components/common/feedback';
 import { ListCard, ListRow, Section } from '@/components/common/list';
 import { Screen } from '@/components/common/screen';
 import { Touchable } from '@/components/common/touchable';
-import { LessonPicture } from '@/components/lessons/lesson-picture';
+import { LessonSteps } from '@/components/lessons/lesson-steps';
 import type { Lesson } from '@/constants/lessons';
 import { colors, MIN_TOUCH_TARGET, radius, spacing } from '@/constants/theme';
 import { useUserId } from '@/features/auth/use-account';
 import { findLesson, practiceFor } from '@/features/lessons/lessons';
 import { useFinishLesson, useLessonsDone } from '@/features/lessons/queries';
+import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useClose } from '@/hooks/use-close';
 import { useNow } from '@/hooks/use-now';
 import { requestErrorMessage } from '@/utils/errors';
@@ -24,7 +25,12 @@ export default function LessonScreen() {
   const close = useClose('/lessons');
   const lesson = findLesson(id);
   return (
-    <Screen title={lesson?.title ?? 'There is no such lesson'} summary={lesson?.why} onBack={close}>
+    <Screen
+      wide
+      title={lesson?.title ?? 'There is no such lesson'}
+      summary={lesson?.why}
+      onBack={close}
+    >
       {lesson ? (
         <LessonPage key={lesson.id} lesson={lesson} />
       ) : (
@@ -39,6 +45,7 @@ function LessonPage({ lesson }: { lesson: Lesson }) {
   const userId = useUserId()!;
   const done = useLessonsDone();
   const finish = useFinishLesson();
+  const wide = useBreakpoint() !== 'mobile';
   const [answer, setAnswer] = useState<number | null>(null);
   const finished = done.data?.some((entry) => entry.lesson === lesson.id) ?? false;
   const right = answer === lesson.right;
@@ -51,73 +58,64 @@ function LessonPage({ lesson }: { lesson: Lesson }) {
 
   return (
     <>
-      <View style={styles.top}>
-        <LessonPicture foods={lesson.foods} size={150} />
-        <View style={styles.intro}>
-          <AppText variant="heading" headingLevel={2}>
-            How to do it
-          </AppText>
-          <View role="list" aria-label="How to do it" style={styles.steps}>
-            {lesson.steps.map((step) => (
-              <View key={step} role="listitem" style={styles.step}>
-                <View aria-hidden style={styles.dot} />
-                <AppText style={styles.stepText}>{step}</AppText>
-              </View>
-            ))}
+      <Section title="How to do it" space="none">
+        <LessonSteps lesson={lesson}>
+          <View style={styles.tryIt}>
+            <AppText variant="strong">Try it</AppText>
+            <AppText>{lesson.tryIt}</AppText>
           </View>
-        </View>
-      </View>
-
-      <View style={styles.tryIt}>
-        <AppText variant="strong">Try it</AppText>
-        <AppText>{lesson.tryIt}</AppText>
-      </View>
-
-      <Section title={lesson.question}>
-        <View role="radiogroup" aria-label={lesson.question} style={styles.answers}>
-          {lesson.answers.map((text, index) => {
-            const chosen = answer === index;
-            return (
-              <Touchable
-                squish
-                key={text}
-                role="radio"
-                aria-checked={chosen}
-                onPress={() => choose(index)}
-                baseStyle={[
-                  styles.answer,
-                  chosen && (index === lesson.right ? styles.right : styles.wrong),
-                ]}
-                hoverStyle={styles.hover}
-              >
-                <AppText variant="strong">{text}</AppText>
-              </Touchable>
-            );
-          })}
-        </View>
-        {answer !== null && (
-          <View role="status" style={styles.reply}>
-            <Chef size={84} mood={right ? 'cheering' : 'happy'} />
-            <View style={styles.replyText}>
-              <AppText variant="heading">{right ? "That's it" : 'Not quite'}</AppText>
-              <AppText>{lesson.because}</AppText>
+        </LessonSteps>
+      </Section>
+      <View style={[styles.after, wide && styles.beside]}>
+        <View style={wide && styles.half}>
+          <Section title={lesson.question} space="none">
+            <View role="radiogroup" aria-label={lesson.question} style={styles.answers}>
+              {lesson.answers.map((text, index) => {
+                const chosen = answer === index;
+                return (
+                  <Touchable
+                    squish
+                    key={text}
+                    role="radio"
+                    aria-checked={chosen}
+                    onPress={() => choose(index)}
+                    baseStyle={[
+                      styles.answer,
+                      chosen && (index === lesson.right ? styles.right : styles.wrong),
+                    ]}
+                    hoverStyle={styles.hover}
+                  >
+                    <AppText variant="strong">{text}</AppText>
+                  </Touchable>
+                );
+              })}
             </View>
-          </View>
-        )}
-        {finish.isError && <ErrorNote>{requestErrorMessage('save your progress')()}</ErrorNote>}
-      </Section>
-
-      <Section title="Practice with">
-        <ListCard label="Practice with">
-          {practiceFor(lesson, userId).map((recipe) => (
-            <ListRow
-              key={recipe.id}
-              title={recipe.title}
-              href={{ pathname: '/recipes/[id]', params: { id: recipe.id } }}
-            />
-          ))}
-        </ListCard>
-      </Section>
+            {answer !== null && (
+              <View role="status" style={styles.reply}>
+                <Chef size={84} mood={right ? 'cheering' : 'happy'} />
+                <View style={styles.replyText}>
+                  <AppText variant="heading">{right ? "That's it" : 'Not quite'}</AppText>
+                  <AppText>{lesson.because}</AppText>
+                </View>
+              </View>
+            )}
+            {finish.isError && <ErrorNote>{requestErrorMessage('save your progress')()}</ErrorNote>}
+          </Section>
+        </View>
+        <View style={wide && styles.half}>
+          <Section title="Practice with" space="none">
+            <ListCard label="Practice with">
+              {practiceFor(lesson, userId).map((recipe) => (
+                <ListRow
+                  key={recipe.id}
+                  title={recipe.title}
+                  href={{ pathname: '/recipes/[id]', params: { id: recipe.id } }}
+                />
+              ))}
+            </ListCard>
+          </Section>
+        </View>
+      </View>
       <Button variant="secondary" label="See all lessons" href="/lessons" style={styles.start} />
     </>
   );
@@ -125,21 +123,10 @@ function LessonPage({ lesson }: { lesson: Lesson }) {
 
 const styles = StyleSheet.create({
   start: { alignSelf: 'flex-start', marginTop: spacing.xl },
-  top: { marginTop: spacing.sm, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xl },
-  intro: { flexGrow: 1, flexBasis: 260, flexShrink: 1, gap: spacing.xs },
-  steps: { marginTop: spacing.sm, gap: spacing.lg },
-  step: { flexDirection: 'row', gap: spacing.md },
-  dot: {
-    width: 12,
-    height: 12,
-    marginTop: 6,
-    flexShrink: 0,
-    borderRadius: radius.pill,
-    backgroundColor: colors.orange,
-  },
-  stepText: { flex: 1 },
+  after: { marginTop: spacing.xxl, gap: spacing.xl },
+  beside: { flexDirection: 'row', gap: spacing.xl },
+  half: { flex: 1, minWidth: 0 },
   tryIt: {
-    marginTop: spacing.xl,
     gap: 2,
     padding: spacing.lg,
     borderRadius: radius.card,
