@@ -1,9 +1,11 @@
 import { brand } from '@/constants/brand';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 
 import { ReportAnswer } from '@/components/ai/report-answer';
+import { Macros } from '@/components/diary/day-total';
+import { describeCalories, eatenOfRecipe } from '@/features/diary/diary';
 import { NutritionFacts } from '@/components/nutrition/nutrition-facts';
 import { reasonsFor } from '@/features/nutrition/reasons';
 import { AppText } from '@/components/common/app-text';
@@ -19,7 +21,7 @@ import { stickersOf } from '@/components/recipes/recipe-card';
 import { PhotoCredit } from '@/components/recipes/photo-credit';
 import { RecipePicture } from '@/components/recipes/recipe-picture';
 import { colors, radius, spacing } from '@/constants/theme';
-import { useAccount } from '@/features/auth/use-account';
+import { useAccount, useUserId } from '@/features/auth/use-account';
 import {
   checkedDiets,
   conflictsWith,
@@ -32,8 +34,16 @@ import { useCooking } from '@/features/cooking/cooking-provider';
 import { lacksFor } from '@/features/kitchen/setup';
 import { enoughFor, matchRecipe, MAX_SERVINGS, type Enough } from '@/features/recipes/match';
 import { photoOf } from '@/features/recipes/photos';
-import { useRecipe, useSaveRecipe } from '@/features/recipes/queries';
+import { findInCookbook } from '@/features/recipes/cookbook';
+import { siteOf } from '@/features/recipes/import';
+import {
+  useAddOwnRecipe,
+  useDeleteRecipe,
+  useRecipe,
+  useSaveRecipe,
+} from '@/features/recipes/queries';
 import { useStock } from '@/features/shopping/queries';
+import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useBusy } from '@/hooks/use-busy';
 import { useClose } from '@/hooks/use-close';
 import { useNow } from '@/hooks/use-now';
@@ -51,6 +61,7 @@ export default function RecipeScreen() {
   const recipe = useRecipe(id);
   const stock = useStock();
   const close = useClose('/recipes');
+  const desktop = useBreakpoint() === 'desktop';
   const failed = [recipe, stock].filter((query) => query.isError && !query.data);
 
   if (recipe.data === null) {
@@ -65,13 +76,19 @@ export default function RecipeScreen() {
     );
   }
   return (
-    <Screen onBack={close} actions={recipe.data && <SaveButton recipe={recipe.data} />}>
+    <Screen
+      wide={desktop}
+      onBack={close}
+      actions={recipe.data && <SaveButton recipe={recipe.data} />}
+    >
       {recipe.data && stock.data ? (
         <RecipeDetails
           recipe={recipe.data}
           stock={stock.data}
           planned={Number(servings) || null}
           mealId={meal ?? null}
+          desktop={desktop}
+          onGone={close}
         />
       ) : failed.length > 0 ? (
         <ErrorState
@@ -120,8 +137,12 @@ function RecipeDetails(props: {
   /** Servings, when it was opened from the week. */
   planned: number | null;
   mealId: string | null;
+  /** Room for two columns. */
+  desktop: boolean;
+  /** After it was deleted. */
+  onGone: () => void;
 }) {
-  const { recipe, stock, planned, mealId } = props;
+  const { recipe, stock, planned, mealId, desktop } = props;
   const router = useRouter();
   const { today } = useNow();
   const { preferences } = useAccount();
@@ -140,6 +161,9 @@ function RecipeDetails(props: {
   const conflicts = conflictsWith(recipe, preferences);
   const lacks = lacksFor(recipe, preferences.kitchen_equipment);
   const diets = checkedDiets.filter((diet) => fitsDiet(recipe, diet));
+  const userId = useUserId()!;
+  const own = recipe.source === 'manual' && findInCookbook(recipe.id, userId) === null;
+  const eaten = eatenOfRecipe(recipe, 1);
   const photo = photoOf(recipe.title);
   const facts = [
     ['Prep', formatMinutes(recipe.prep_minutes)],
@@ -159,179 +183,250 @@ function RecipeDetails(props: {
 
   return (
     <>
-      <View style={styles.picture}>
-        <RecipePicture
-          recipe={recipe}
-          stock={stock}
-          stickers={stickersOf({ match })}
-          ratio={3 / 2}
-        />
-      </View>
-      <AppText variant="title" headingLevel={1} style={styles.title}>
-        {recipe.title}
-      </AppText>
-      {recipe.description !== '' && <AppText>{recipe.description}</AppText>}
-      {conflicts.length > 0 && (
-        <View style={styles.warning}>
-          <ErrorNote>
-            {conflicts
-              .map(({ restriction, found }) => `Contains ${found}. You told us: ${restriction}.`)
-              .join(' ')}
-          </ErrorNote>
-        </View>
-      )}
-      {lacks.length > 0 && (
-        <View style={styles.lacks}>
-          <AppText variant="strong">Not in your kitchen: {joinWords(lacks)}.</AppText>
-          <Button
-            variant="text"
-            label="Ask for another way"
-            href={{
-              pathname: '/cooking/ask',
-              params: { recipe: recipe.id, servings: String(servings) },
-            }}
+      <View style={desktop && styles.columns}>
+        <View style={[styles.picture, desktop && styles.left]}>
+          <RecipePicture
+            recipe={recipe}
+            stock={stock}
+            stickers={stickersOf({ match })}
+            ratio={desktop ? 4 / 3 : 3 / 2}
           />
-          <Button variant="text" label="Change my kitchen" href="/settings/kitchen" />
         </View>
-      )}
-      <View style={styles.facts}>
-        {facts.map(([label, value]) => (
-          <View key={label} style={styles.fact}>
-            <AppText variant="fine">{label}</AppText>
-            <AppText variant="strong">{value}</AppText>
-          </View>
-        ))}
-      </View>
-      <View style={styles.actions}>
-        <Button label={cooking ? 'Resume cooking' : 'Start cooking'} onPress={cook} />
-        <Button
-          variant="secondary"
-          label="Add to my week"
-          href={{ pathname: '/plan/add', params: { recipe: recipe.id } }}
-        />
-      </View>
-
-      {reasons.length > 0 && (
-        <Section title="Why this recipe">
-          <View role="list" style={styles.reasons}>
-            {reasons.map((reason) => (
-              <AppText key={reason} role="listitem">
-                {reason}
-              </AppText>
+        <View style={desktop && styles.right}>
+          <AppText variant="title" headingLevel={1} style={!desktop && styles.title}>
+            {recipe.title}
+          </AppText>
+          {recipe.description !== '' && (
+            <AppText style={styles.description}>{recipe.description}</AppText>
+          )}
+          {recipe.source_url && (
+            <Button
+              variant="text"
+              label={`From ${siteOf(recipe.source_url)}`}
+              onPress={() => void Linking.openURL(recipe.source_url!)}
+            />
+          )}
+          {conflicts.length > 0 && (
+            <View style={styles.warning}>
+              <ErrorNote>
+                {conflicts
+                  .map(
+                    ({ restriction, found }) => `Contains ${found}. You told us: ${restriction}.`,
+                  )
+                  .join(' ')}
+              </ErrorNote>
+            </View>
+          )}
+          {lacks.length > 0 && (
+            <View style={styles.lacks}>
+              <AppText variant="strong">Not in your kitchen: {joinWords(lacks)}.</AppText>
+              <Button
+                variant="text"
+                label="Ask for another way"
+                href={{
+                  pathname: '/cooking/ask',
+                  params: { recipe: recipe.id, servings: String(servings) },
+                }}
+              />
+              <Button variant="text" label="Change my kitchen" href="/settings/kitchen" />
+            </View>
+          )}
+          <View style={styles.facts}>
+            {facts.map(([label, value]) => (
+              <View key={label} style={styles.fact}>
+                <AppText variant="fine">{label}</AppText>
+                <AppText variant="strong">{value}</AppText>
+              </View>
             ))}
           </View>
-        </Section>
-      )}
-
-      <Section
-        title="Ingredients"
-        aside={<AppText variant="label">{describeMatch(match)}</AppText>}
-      >
-        <View style={styles.servings}>
-          <Stepper
-            label="Servings"
-            value={servings}
-            min={1}
-            max={MAX_SERVINGS}
-            format={(value) => pluralize(value, 'serving')}
-            onChange={setServings}
-          />
-        </View>
-        {match.have > 0 && <HowMuch enough={enough} wanted={servings} />}
-        {(
-          [
-            ['To buy', needed],
-            ['At home', here],
-          ] as const
-        ).map(
-          ([title, items]) =>
-            items.length > 0 && (
-              <View key={title} style={styles.group}>
-                <AppText variant="strong" headingLevel={3}>
-                  {title}
-                </AppText>
-                <ListCard label={title}>
-                  {items.map((item) => (
-                    <IngredientLine
-                      key={item.id}
-                      item={item}
-                      stock={stock}
-                      today={today}
-                      limits={preferences}
-                    />
-                  ))}
-                </ListCard>
-              </View>
-            ),
-        )}
-        {match.missing.length > 0 && (
-          <View style={styles.buy}>
+          {eaten.calories !== null && (
+            <View style={styles.serving}>
+              <AppText variant="strong">{describeCalories(eaten)} in a serving</AppText>
+              <Macros values={eaten} />
+            </View>
+          )}
+          <View style={styles.actions}>
+            <Button label={cooking ? 'Resume cooking' : 'Start cooking'} onPress={cook} />
             <Button
-              label="Compare the cost at stores"
               variant="secondary"
+              label="Add to my week"
+              href={{ pathname: '/plan/add', params: { recipe: recipe.id } }}
+            />
+            <Button
+              variant="text"
+              label="I ate this"
+              href={{ pathname: '/diary/add', params: { recipe: recipe.id } }}
+            />
+          </View>
+
+          {reasons.length > 0 && (
+            <Section title="Why this recipe">
+              <View role="list" style={styles.reasons}>
+                {reasons.map((reason) => (
+                  <AppText key={reason} role="listitem">
+                    {reason}
+                  </AppText>
+                ))}
+              </View>
+            </Section>
+          )}
+        </View>
+      </View>
+
+      <View style={desktop && styles.columns}>
+        <View style={desktop && styles.left}>
+          <Section
+            title="Ingredients"
+            aside={<AppText variant="label">{describeMatch(match)}</AppText>}
+          >
+            <View style={styles.servings}>
+              <Stepper
+                label="Servings"
+                value={servings}
+                min={1}
+                max={MAX_SERVINGS}
+                format={(value) => pluralize(value, 'serving')}
+                onChange={setServings}
+              />
+            </View>
+            {match.have > 0 && <HowMuch enough={enough} wanted={servings} />}
+            {(
+              [
+                ['To buy', needed],
+                ['At home', here],
+              ] as const
+            ).map(
+              ([title, items]) =>
+                items.length > 0 && (
+                  <View key={title} style={styles.group}>
+                    <AppText variant="strong" headingLevel={3}>
+                      {title}
+                    </AppText>
+                    <ListCard label={title}>
+                      {items.map((item) => (
+                        <IngredientLine
+                          key={item.id}
+                          item={item}
+                          stock={stock}
+                          today={today}
+                          limits={preferences}
+                        />
+                      ))}
+                    </ListCard>
+                  </View>
+                ),
+            )}
+            {match.missing.length > 0 && (
+              <View style={styles.buy}>
+                <Button
+                  label="Compare the cost at stores"
+                  variant="secondary"
+                  href={{
+                    pathname: '/shopping/compare',
+                    params: { recipe: recipe.id, servings: String(servings) },
+                  }}
+                />
+                <BuyMissing secondary missing={match.missing} stock={stock} />
+              </View>
+            )}
+          </Section>
+        </View>
+        <View style={desktop && styles.right}>
+          {recipe.equipment.length > 0 && (
+            <Section title="Tools">
+              <AppText>{recipe.equipment.join(', ')}</AppText>
+            </Section>
+          )}
+
+          <Section title="Steps">
+            <View role="list" aria-label="Steps" style={styles.steps}>
+              {recipe.steps.map((step, index) => (
+                <View role="listitem" key={index} style={styles.step}>
+                  <View style={styles.number}>
+                    <AppText variant="strong" color="leaf">
+                      {index + 1}
+                    </AppText>
+                  </View>
+                  <AppText style={styles.stepText}>{step.text}</AppText>
+                </View>
+              ))}
+            </View>
+            <Button
+              variant="secondary"
+              label="Ask a question"
               href={{
-                pathname: '/shopping/compare',
+                pathname: '/cooking/ask',
                 params: { recipe: recipe.id, servings: String(servings) },
               }}
+              style={styles.start}
             />
-            <BuyMissing secondary missing={match.missing} stock={stock} />
-          </View>
-        )}
-      </Section>
+          </Section>
 
-      {recipe.equipment.length > 0 && (
-        <Section title="Tools">
-          <AppText>{recipe.equipment.join(', ')}</AppText>
-        </Section>
-      )}
+          <NutritionFacts recipe={recipe} />
 
-      <Section title="Steps">
-        <View role="list" aria-label="Steps" style={styles.steps}>
-          {recipe.steps.map((step, index) => (
-            <View role="listitem" key={index} style={styles.step}>
-              <View style={styles.number}>
-                <AppText variant="strong" color="leaf">
-                  {index + 1}
+          <Section title="Good to know">
+            <View style={styles.notes}>
+              {diets.length > 0 && (
+                <AppText>Going by the ingredient names, this looks {joinWords(diets)}.</AppText>
+              )}
+              <AppText>
+                If you have an allergy, check every label and ask about cross-contact. {brand.name}{' '}
+                can&apos;t guarantee that a recipe is free of an allergen.
+              </AppText>
+              {photo && <PhotoCredit photo={photo} />}
+              {!own && (
+                <AppText variant="fine">
+                  Written by AI and not tested in a kitchen. Salt, pepper and water aren&apos;t
+                  counted.
                 </AppText>
-              </View>
-              <AppText style={styles.stepText}>{step.text}</AppText>
+              )}
+              {recipe.source === 'ai' && (
+                <ReportAnswer what="recipe" content={describeRecipe(recipe)} />
+              )}
             </View>
-          ))}
+          </Section>
+          {own && <DeleteRecipe recipe={recipe} onGone={props.onGone} />}
         </View>
-        <Button
-          variant="secondary"
-          label="Ask a question"
-          href={{
-            pathname: '/cooking/ask',
-            params: { recipe: recipe.id, servings: String(servings) },
-          }}
-          style={styles.start}
-        />
-      </Section>
-
-      <NutritionFacts recipe={recipe} />
-
-      <Section title="Good to know">
-        <View style={styles.notes}>
-          {diets.length > 0 && (
-            <AppText>Going by the ingredient names, this looks {joinWords(diets)}.</AppText>
-          )}
-          <AppText>
-            If you have an allergy, check every label and ask about cross-contact. {brand.name}{' '}
-            can&apos;t guarantee that a recipe is free of an allergen.
-          </AppText>
-          {photo && <PhotoCredit photo={photo} />}
-          {recipe.source === 'ai' && (
-            <AppText variant="fine">
-              Written by AI and not tested in a kitchen. Salt, pepper and water aren&apos;t counted.
-            </AppText>
-          )}
-          {recipe.source === 'ai' && (
-            <ReportAnswer what="recipe" content={describeRecipe(recipe)} />
-          )}
-        </View>
-      </Section>
+      </View>
     </>
+  );
+}
+
+/** Only for recipes people added themselves. Undo brings it back as it was. */
+function DeleteRecipe({ recipe, onGone }: { recipe: Recipe; onGone: () => void }) {
+  const toast = useToast();
+  const remove = useDeleteRecipe();
+  const add = useAddOwnRecipe();
+  const { busy, run } = useBusy();
+
+  async function putBack() {
+    try {
+      await add.mutateAsync(recipe);
+    } catch {
+      toast(requestErrorMessage('put that recipe back')(), { tone: 'error' });
+    }
+  }
+
+  async function take() {
+    try {
+      await remove.mutateAsync(recipe.id);
+    } catch {
+      toast(requestErrorMessage('delete this recipe')(), { tone: 'error' });
+      return;
+    }
+    onGone();
+    toast('Recipe deleted', { action: { label: 'Undo', onPress: putBack } });
+  }
+
+  return (
+    <Button
+      variant="text"
+      label="Delete this recipe"
+      loading={busy}
+      loadingLabel="Deleting"
+      onPress={() => run(take)}
+      style={styles.start}
+    />
   );
 }
 
@@ -377,6 +472,11 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
   },
   picture: { marginBottom: spacing.sm },
+  columns: { flexDirection: 'row', gap: spacing.xxxl },
+  left: { flex: 1, minWidth: 0 },
+  right: { flex: 1.1, minWidth: 0 },
+  description: { marginTop: spacing.xs },
+  serving: { marginTop: spacing.lg, gap: spacing.xs },
   title: { marginTop: spacing.xl, marginBottom: spacing.xs },
   warning: {
     marginTop: spacing.lg,

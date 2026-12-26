@@ -33,12 +33,19 @@ const screens = [
   ['recipes', '/recipes'],
   ['recipe', `/recipes/${recipeIds[0]}`],
   ['week', '/recipes?section=week'],
-  ['insights', '/recipes?section=week&insights=open'],
   ['nutrition', '/nutrition'],
   ['shopping', '/shopping'],
   ['cooking', `/cooking/${recipeIds[0]}`],
   ['add', '/ingredients/new'],
   ['profile', '/profile'],
+  ['diary', '/diary'],
+  ['eaten', '/diary/add'],
+  ['lessons', '/lessons'],
+  ['lesson', '/lessons/read-the-recipe'],
+  ['import', '/recipes/import'],
+  ['compare', `/shopping/compare?recipe=${recipeIds[0]}`],
+  ['games', '/games'],
+  ['kart', '/kart'],
 ];
 for (const [name, path] of screens) {
   await page.goto(base + path);

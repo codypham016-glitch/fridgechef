@@ -13,6 +13,7 @@ import { usableFoods } from '@/features/inventory/freshness';
 import { startersIn } from '@/features/inventory/starters';
 import { goalLabel, goalOptions } from '@/features/nutrition/goals';
 import {
+  cardsWith,
   checkedDiets,
   filterCards,
   mealOptions,
@@ -27,8 +28,8 @@ import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useNow } from '@/hooks/use-now';
 import { requestErrorMessage } from '@/utils/errors';
 
+import { PickFoods } from './pick-foods';
 import { RecipeCard } from './recipe-card';
-import { StartWithFood } from './start-with-food';
 import { WhatsIn } from './whats-in';
 
 const emptyMessages: Record<RecipeView, string> = {
@@ -40,12 +41,17 @@ const emptyMessages: Record<RecipeView, string> = {
 };
 
 /** Ideas and saved recipes, compared with the kitchen. */
-export function RecipeBrowser() {
+export function RecipeBrowser({
+  first = 'all',
+}: {
+  /** What is shown to begin with. */ first?: RecipeView;
+}) {
   const { today } = useNow();
   const { cards, stock, isError, isFetching, retry } = useRecipeCards(today);
   const wide = useBreakpoint() !== 'mobile';
-  const [view, setView] = useState<RecipeView>('all');
+  const [view, setView] = useState<RecipeView>(first);
   const [filters, setFilters] = useState(noFilters);
+  const [chosen, setChosen] = useState<readonly string[]>([]);
   const [filtering, setFiltering] = useState(false);
 
   if (!cards || !stock) {
@@ -65,17 +71,27 @@ export function RecipeBrowser() {
         <EmptyState message={emptyMessages.all}>
           <Button label="Find recipes" href="/recipes/find" />
         </EmptyState>
-        <StartWithFood stock={stock} today={today} />
         <Section title="What could it become?">
           <WhatsIn start={startersIn(usableFoods(stock, today))} />
         </Section>
       </View>
     );
   }
-  const shown = rankCards(filterCards(cards, view, filters));
+  const foods = stock.filter((food) => chosen.includes(food.id));
+  // Sorting is stable, so of two that use as much of the chosen food the better match comes first.
+  const shown = cardsWith(rankCards(filterCards(cards, view, filters)), foods);
+  const newIdeas = (
+    <Button
+      variant="secondary"
+      label={foods.length > 0 ? 'Find new ideas with these' : 'Find new ideas'}
+      href={{ pathname: '/recipes/find', params: { use: chosen.join(',') || undefined } }}
+      style={styles.more}
+    />
+  );
   const active = describeFilters(filters);
   return (
     <View style={styles.page}>
+      <PickFoods stock={stock} today={today} value={chosen} onChange={setChosen} />
       <PillTabs onSheet label="Show" options={views} value={view} onChange={setView} />
       <Disclosure
         label="Filter"
@@ -98,6 +114,11 @@ export function RecipeBrowser() {
             </Grid>
           )}
         </View>
+      ) : foods.length > 0 ? (
+        <EmptyState
+          mood="worried"
+          message={`No recipe here uses ${foods.length > 1 ? 'those' : 'that'}.`}
+        />
       ) : active ? (
         <EmptyState mood="worried" message="No recipe matches those filters.">
           <Button variant="secondary" label="Clear filters" onPress={() => setFilters(noFilters)} />
@@ -105,7 +126,7 @@ export function RecipeBrowser() {
       ) : (
         <EmptyState message={emptyMessages[view]} />
       )}
-      <StartWithFood stock={stock} today={today} />
+      {newIdeas}
     </View>
   );
 }
@@ -174,5 +195,6 @@ function describeFilters(filters: Filters): string | null {
 
 const styles = StyleSheet.create({
   page: { gap: spacing.md },
+  more: { alignSelf: 'center', marginTop: spacing.lg },
   results: { gap: spacing.lg, marginTop: spacing.sm },
 });

@@ -9,5 +9,5 @@ export const company = {
 };
 
 /** The day the privacy policy and terms last changed. Change it together with their text. */
-export const LEGAL_DATE = 'December 25, 2026';
+export const LEGAL_DATE = 'December 26, 2026';
 export const MINIMUM_AGE = 13;

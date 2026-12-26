@@ -14,8 +14,7 @@ type Swap = {
 };
 
 /**
- * What can stand in for an ingredient, and what it does to the dish. Common kitchen knowledge, written
- * by hand. A swap that only works in some dishes says so.
+ * What can stand in for an ingredient, and what it does to the dish. Common kitchen knowledge. A swap that only works in some dishes says so.
  */
 const swaps: Readonly<Record<string, readonly Swap[]>> = {
   butter: [
@@ -78,7 +77,11 @@ const swaps: Readonly<Record<string, readonly Swap[]>> = {
   onion: [
     { use: 'Shallots', how: 'About three for one onion', effect: 'Sweeter and milder.' },
     { use: 'Leeks', how: 'One leek for one onion', effect: 'Milder. Wash the sand out first.' },
-    { use: 'Scallions', how: 'About five for one onion', effect: 'Fresher and quicker to cook.' },
+    {
+      use: 'Green onions',
+      how: 'About five for one onion',
+      effect: 'Fresher and quicker to cook.',
+    },
   ],
   'red onion': [
     { use: 'Onions', how: 'Use the same amount', effect: 'Sharper when raw. Rinse the slices.' },
@@ -149,7 +152,7 @@ const swaps: Readonly<Record<string, readonly Swap[]>> = {
   pea: [{ use: 'Corn', how: 'Use the same amount', effect: 'Sweeter and crunchier.' }],
   chicken: [
     { use: 'Turkey', how: 'Use the same amount', effect: 'Leaner. Cook it to 165°F (74°C) too.' },
-    { use: 'Tofu', how: 'Use the same amount', effect: 'Milder. Press and brown it first.' },
+    { use: 'Firm tofu', how: 'Use the same amount', effect: 'Milder. Press and brown it first.' },
   ],
   'ground beef': [
     {
@@ -173,7 +176,7 @@ const swaps: Readonly<Record<string, readonly Swap[]>> = {
   bread: [{ use: 'Bagels', how: 'One for two slices', effect: 'Chewier.' }],
   tortilla: [
     {
-      use: 'Pita bread',
+      use: 'Pita',
       how: 'One for each tortilla',
       effect: 'Thicker, and it folds less easily.',
     },
@@ -274,7 +277,7 @@ const swaps: Readonly<Record<string, readonly Swap[]>> = {
   apple: [{ use: 'Pears', how: 'Use the same amount', effect: 'Softer and juicier.' }],
   ginger: [
     {
-      use: 'Ground ginger',
+      use: 'Ginger powder',
       how: '1/4 teaspoon for each tablespoon',
       effect: 'Warmer and less fresh.',
     },

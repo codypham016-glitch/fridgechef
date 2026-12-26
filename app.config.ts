@@ -3,10 +3,8 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 import { description, name } from './constants/brand.json';
 
 // Apple wants these to say what the app does with the pictures.
-const CAMERA_PERMISSION =
-  `${name} uses the camera to scan barcodes and to take photos of your food, so you can add it to your kitchen.`;
-const PHOTOS_PERMISSION =
-  `${name} uses the photos you choose as pictures of your food, or to read which food is in them.`;
+const CAMERA_PERMISSION = `${name} uses the camera to scan barcodes and to take photos of your food, so you can add it to your kitchen.`;
+const PHOTOS_PERMISSION = `${name} uses the photos you choose as pictures of your food, or to read which food is in them.`;
 
 // Set by `eas init`; needed for EAS Update. Builds and local development work without it.
 const easProjectId = process.env.EAS_PROJECT_ID;

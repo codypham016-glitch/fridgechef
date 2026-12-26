@@ -115,8 +115,8 @@ function LessonPage({ lesson }: { lesson: Lesson }) {
         {finish.isError && <ErrorNote>{requestErrorMessage('save your progress')()}</ErrorNote>}
       </Section>
 
-      <Section title="Practise with">
-        <ListCard label="Practise with">
+      <Section title="Practice with">
+        <ListCard label="Practice with">
           {practiceFor(lesson, userId).map((recipe) => (
             <ListRow
               key={recipe.id}

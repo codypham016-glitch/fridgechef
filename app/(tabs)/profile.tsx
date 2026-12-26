@@ -65,17 +65,23 @@ export default function ProfileScreen() {
 
   return (
     <TabScreen title={profile.full_name || 'Profile'}>
+      <Section title="Yours" space="none">
+        <ListCard label="Yours">
+          <ListRow title="What I ate" href="/diary" />
+          <ListRow title="Cooking lessons" href="/lessons" />
+          <ListRow title="Saved recipes" href="/recipes?view=saved" />
+          <ListRow title="Games" href="/games" />
+        </ListCard>
+      </Section>
+
       <Section
         title="Preferences"
-        space="none"
         aside={
           <Button variant="text" label="Edit" subject="preferences" href="/settings/preferences" />
         }
       >
         <ListCard label="Your preferences">
-          {rows.map(([label, value]) => (
-            <Fact key={label} label={label} value={value} />
-          ))}
+          <Facts rows={rows} />
         </ListCard>
       </Section>
 
@@ -84,9 +90,7 @@ export default function ProfileScreen() {
         aside={<Button variant="text" label="Edit" subject="my kitchen" href="/settings/kitchen" />}
       >
         <ListCard label="My kitchen">
-          {kitchen.map(([label, value]) => (
-            <Fact key={label} label={label} value={value} />
-          ))}
+          <Facts rows={kitchen} />
         </ListCard>
       </Section>
 
@@ -145,21 +149,39 @@ export default function ProfileScreen() {
   );
 }
 
-function Fact({ label, value }: { label: string; value: string | number | null | undefined }) {
+type Fact = readonly [label: string, value: string | number | null | undefined];
+
+/** What someone told us. What they skipped fits on one line, instead of a row of blanks each. */
+function Facts({ rows }: { rows: readonly Fact[] }) {
+  const skipped = rows.filter(([, value]) => !value).map(([label]) => label.toLowerCase());
   return (
-    <ListRow
-      title={label}
-      end={
-        <AppText color="inkSoft" style={styles.value}>
-          {value || 'Not set'}
+    <>
+      {rows.map(
+        ([label, value]) =>
+          !!value && (
+            <ListRow
+              key={label}
+              title={label}
+              end={
+                <AppText color="inkSoft" style={styles.value}>
+                  {value}
+                </AppText>
+              }
+            />
+          ),
+      )}
+      {skipped.length > 0 && (
+        <AppText variant="fine" role="listitem" style={styles.skipped}>
+          Not filled in: {skipped.join(', ')}.
         </AppText>
-      }
-    />
+      )}
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   value: { textAlign: 'right' },
+  skipped: { padding: spacing.sm },
   credit: { marginTop: spacing.xxl },
   actions: {
     marginTop: spacing.lg,

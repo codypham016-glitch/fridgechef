@@ -1,5 +1,6 @@
 // Carries the name in constants/brand.json to the files that can't read it, and draws the app icons
 // from assets/brand/mark.svg. Run it after changing either: node scripts/apply-brand.mjs
+import { Buffer } from 'node:buffer';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';

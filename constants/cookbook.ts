@@ -1,8 +1,9 @@
 import type { Difficulty, RecipeMeal } from '@/services/recipes';
 
 /**
- * The house cookbook: everyday dishes written for this app by hand, so there is something to cook
- * without AI. `needs` in features/site/dishes.ts uses the same dishes on the front page.
+ * The house cookbook: everyday dishes written for this app with AI's help and not tested in a kitchen,
+ * which their pages say. With them there is something to cook without an AI request, and the front page
+ * uses the same dishes (features/site/dishes.ts).
  *
  * Writing one: call foods what the grocery list calls them, so they match the kitchen and get a drawing.
  * Meat, fish and egg dishes say the inside temperature from the USDA's safe cooking chart. A photo is

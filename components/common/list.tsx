@@ -36,11 +36,11 @@ export function Section(props: {
   );
 }
 
-/** A white card of rows with hairlines between them. */
+/** Rows on the page itself, with hairlines between them. They line up with the heading above. */
 export function ListCard({ children, label }: { children: ReactNode; label?: string }) {
   return (
     <View style={styles.card}>
-      <View role="list" aria-label={label} style={styles.rows}>
+      <View role="list" aria-label={label}>
         {children}
       </View>
     </View>
@@ -97,7 +97,7 @@ export function LoadingRows({ count }: { count: number }) {
   return (
     <View role="status" aria-label="Loading" style={styles.card}>
       <Pulse>
-        <View style={styles.rows}>
+        <View>
           {Array.from({ length: count }, (_, index) => (
             <View key={index} style={[styles.item, styles.row]}>
               <View style={styles.blankPhoto} />
@@ -119,13 +119,13 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   headingText: { flexShrink: 1 },
-  card: { borderRadius: radius.card, backgroundColor: colors.raised, overflow: 'hidden' },
-  /** Tucks the last row's hairline under the edge of the card. */
-  rows: { marginBottom: -1 },
+  /** Lets a pressed row light up past the text on both sides. */
+  card: { marginHorizontal: -spacing.sm },
   item: { borderBottomWidth: 1, borderBottomColor: colors.rule },
   row: {
-    minHeight: 56,
-    paddingHorizontal: spacing.lg,
+    minHeight: 60,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radius.control,
     paddingVertical: spacing.sm,
     flexDirection: 'row',
     alignItems: 'center',

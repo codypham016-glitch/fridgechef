@@ -67,7 +67,11 @@ export default function DiaryScreen() {
             onChoose={(date) => router.setParams({ date })}
           />
           <Section title={asked === today ? 'Today' : formatDate(asked, DAY)}>
-            <DayTotalFigure total={totalOf(entries)} daily={preferences.daily_calories} />
+            {entries.length > 0 ? (
+              <DayTotalFigure total={totalOf(entries)} daily={preferences.daily_calories} />
+            ) : (
+              <AppText>Nothing written down yet.</AppText>
+            )}
           </Section>
           <Button
             label="Add something"

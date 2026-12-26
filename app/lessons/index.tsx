@@ -39,7 +39,7 @@ export default function LessonsScreen() {
             Two minutes each, in the order they build on each other. You&apos;ve done{' '}
             {countDone(done.data)} of {lessons.length}.
           </AppText>
-          <TodayLesson today={today} />
+          <TodayLesson list today={today} />
           {byTopic(done.data).map((topic) => (
             <Section
               key={topic.topic}

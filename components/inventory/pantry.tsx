@@ -6,7 +6,7 @@ import { Button } from '@/components/common/button';
 import { ChoiceChips } from '@/components/common/choice-chips';
 import { Disclosure } from '@/components/common/disclosure';
 import { EmptyState, ErrorState } from '@/components/common/feedback';
-import { Grid, GRID_GAP, useGridColumns } from '@/components/common/grid';
+import { useGridColumns } from '@/components/common/grid';
 import { ListCard, ListRow, LoadingRows, Section } from '@/components/common/list';
 import {
   ingredientCategories,
@@ -25,6 +25,7 @@ import { requestErrorMessage } from '@/utils/errors';
 
 import { IngredientTile } from './ingredient-tile';
 import { MakeItLast } from './make-it-last';
+import { Shelves } from './shelf';
 
 const categoryOptions = [
   { value: 'all', label: 'Anything' } as const,
@@ -32,6 +33,7 @@ const categoryOptions = [
 ];
 /** From this many tiles to a line, places with little in them share one. */
 const SHARED_FROM = 6;
+const SHELF_GAP = spacing.lg;
 
 /** How many tiles wide a place is. Never one, because its name needs the room. */
 const spanOf = (count: number, columns: number) =>
@@ -43,7 +45,7 @@ const widthOf = (span: number, columns: number) =>
 
 const locations = Object.keys(storageLocations) as StorageLocation[];
 
-/** Everything in the kitchen as tiles, grouped by where it lives. */
+/** Everything in the kitchen on its shelves, grouped by where it lives. */
 export function Pantry(props: {
   today: DateKey;
   place: StorageLocation | null;
@@ -132,11 +134,11 @@ export function Pantry(props: {
                 style={[styles.place, { width: widthOf(span, columns) }]}
               >
                 <Section title={label} space="sm">
-                  <Grid label={label} columns={span}>
+                  <Shelves label={label} place={location} columns={span}>
                     {items.map((item) => (
                       <IngredientTile key={item.id} ingredient={item} today={today} />
                     ))}
-                  </Grid>
+                  </Shelves>
                 </Section>
               </View>
             );
@@ -179,8 +181,8 @@ export function Pantry(props: {
 }
 
 const styles = StyleSheet.create({
-  places: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -GRID_GAP / 2 },
-  place: { paddingHorizontal: GRID_GAP / 2 },
+  places: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -SHELF_GAP / 2 },
+  place: { paddingHorizontal: SHELF_GAP / 2 },
   setup: { marginTop: spacing.xl },
   loading: { marginTop: spacing.lg },
   more: { marginTop: spacing.xl, alignSelf: 'center' },

@@ -26,6 +26,15 @@ export default function NutritionScreen() {
           is higher. Salt you add to taste isn&apos;t counted.
         </AppText>
       </Section>
+      <Section title="Calories and what you ate" space="lg">
+        <AppText>
+          Calories are worked out from protein, carbohydrates and fat: 4 for a gram of the first two
+          and 9 for a gram of fat. For a scanned product they come from its label in Open Food
+          Facts, which people fill in and which can be wrong. {brand.name} never says how much you
+          should eat. If you want to compare a day with a number, it is one you choose.
+        </AppText>
+        <Button variant="text" label="What I ate" href="/diary" />
+      </Section>
       <Section title="Food goals" space="lg">
         <ListCard label="Food goals">
           {goalOptions.map(({ value, label, about }) => (

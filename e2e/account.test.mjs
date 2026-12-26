@@ -141,6 +141,8 @@ test('an account is deleted from the website, with everything in it', async () =
     'planned_meals',
     'shopping_items',
     'price_notes',
+    'food_log',
+    'lessons_done',
   ]) {
     const { count } = await admin
       .from(table)

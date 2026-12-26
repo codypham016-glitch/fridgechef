@@ -1,48 +1,36 @@
 import type { Href } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
 import Camera from 'lucide-react-native/icons/camera';
-import Package from 'lucide-react-native/icons/package';
 import Plus from 'lucide-react-native/icons/plus';
-import Refrigerator from 'lucide-react-native/icons/refrigerator';
 import ScanBarcode from 'lucide-react-native/icons/scan-barcode';
-import Snowflake from 'lucide-react-native/icons/snowflake';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
-import { Button } from '@/components/common/button';
 import { ErrorState } from '@/components/common/feedback';
-import { ListCard, ListRow, LoadingRows, Section } from '@/components/common/list';
+import { LoadingRows } from '@/components/common/list';
 import { TabScreen } from '@/components/common/tab-screen';
 import { Touchable } from '@/components/common/touchable';
 import { NowCooking } from '@/components/cooking/now-cooking';
-import { GameCard } from '@/components/games/game-card';
+import { TodayEaten } from '@/components/diary/today-eaten';
+import { GameCards } from '@/components/games/game-card';
 import { ChefGreeting } from '@/components/inventory/chef-greeting';
 import { EmptyKitchen } from '@/components/inventory/empty-kitchen';
-import { MakeItLast } from '@/components/inventory/make-it-last';
 import { PastDate, UseFirst } from '@/components/inventory/use-first';
+import { TodayLesson } from '@/components/lessons/today-lesson';
 import { ComingMeals } from '@/components/planner/coming-meals';
 import { TodayRecipes } from '@/components/recipes/today-recipes';
 import { RescueStreakCard } from '@/components/rescue/rescue-streak';
 import { ShoppingPreview } from '@/components/shopping/shopping-preview';
 import { colors, radius, spacing } from '@/constants/theme';
 import { useAccount } from '@/features/auth/use-account';
-import { splitShelf, summarizeKitchen, usableFoods } from '@/features/inventory/freshness';
-import { storageLocationOptions } from '@/features/inventory/options';
+import { splitShelf, summarizeKitchen } from '@/features/inventory/freshness';
 import { useKitchenOverview, useShelf } from '@/features/inventory/queries';
 import { fridgeMood } from '@/features/rescue/chef-says';
 import { useRescueStreak } from '@/features/rescue/queries';
-import { useStock } from '@/features/shopping/queries';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useNow } from '@/hooks/use-now';
-import type { StorageLocation } from '@/services/inventory';
 import { formatDate } from '@/utils/dates';
 import { requestErrorMessage } from '@/utils/errors';
-
-const placeIcons: Record<StorageLocation, LucideIcon> = {
-  refrigerator: Refrigerator,
-  freezer: Snowflake,
-  pantry: Package,
-};
 
 export default function HomeScreen() {
   const { profile } = useAccount();
@@ -53,7 +41,6 @@ export default function HomeScreen() {
   const isEmpty = overview.data?.tracked_ingredients === 0;
   const firstName = profile.full_name.split(' ')[0];
   const { soon, past } = splitShelf(shelf.data ?? [], today);
-  const stock = useStock().data ?? [];
   const { data: streak } = useRescueStreak(today);
   const chef =
     overview.data && shelf.data
@@ -116,40 +103,15 @@ export default function HomeScreen() {
               <TodayRecipes today={today} />
               <UseFirst items={soon} today={today} />
               <PastDate items={past} today={today} />
-              <MakeItLast foods={usableFoods(stock, today)} limit={desktop ? 4 : 2} />
             </>
           )}
         </View>
         <View style={desktop ? styles.side : styles.below}>
-          <GameCard />
+          <TodayEaten today={today} />
+          <TodayLesson today={today} />
           {!isEmpty && <ComingMeals today={today} />}
           <ShoppingPreview />
-          {!isEmpty && (
-            <Section
-              title="Your kitchen"
-              aside={
-                <Button variant="text" label="See all" subject="your kitchen" href="/kitchen" />
-              }
-            >
-              <ListCard label="Your kitchen">
-                {storageLocationOptions.map(({ value, label }) => {
-                  const Icon = placeIcons[value];
-                  return (
-                    <ListRow
-                      key={value}
-                      title={label}
-                      href={{ pathname: '/kitchen', params: { place: value } }}
-                      start={
-                        <View style={styles.place}>
-                          <Icon size={22} color={colors.leaf} aria-hidden />
-                        </View>
-                      }
-                    />
-                  );
-                })}
-              </ListCard>
-            </Section>
-          )}
+          <GameCards />
         </View>
       </View>
     </TabScreen>
@@ -205,14 +167,6 @@ const styles = StyleSheet.create({
   active: { opacity: 0.9 },
   columns: { flexDirection: 'row', gap: spacing.xxl },
   main: { flex: 3, minWidth: 0 },
-  side: { flex: 2, minWidth: 0, gap: spacing.xl },
-  below: { marginTop: spacing.xl, gap: spacing.xl },
-  place: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.control,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.forestTint,
-  },
+  side: { flex: 2, minWidth: 0, gap: spacing.xxl },
+  below: { marginTop: spacing.xxl, gap: spacing.xxl },
 });

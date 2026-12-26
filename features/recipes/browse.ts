@@ -10,7 +10,7 @@ import {
 } from '@/supabase/functions/_shared/food-rules';
 import type { DateKey } from '@/utils/dates';
 
-import { availabilityOf, matchRecipe, type RecipeMatch } from './match';
+import { availabilityOf, matchKey, matchKeys, matchRecipe, type RecipeMatch } from './match';
 
 export const mealOptions: readonly { value: RecipeMeal; label: string }[] = [
   { value: 'breakfast', label: 'Breakfast' },
@@ -131,6 +131,24 @@ export function filterCards(cards: readonly RecipeCard[], view: View, filters: F
       filters.goals.every((goal) => fitsGoal(goal, recipe) !== null)
     );
   });
+}
+
+/** The recipes that use the chosen food, and those that use the most of it first. */
+export function cardsWith(
+  cards: readonly RecipeCard[],
+  chosen: readonly { name: string }[],
+): RecipeCard[] {
+  if (chosen.length === 0) return [...cards];
+  const foods = chosen.map(({ name }) => new Set(matchKeys(name)));
+  const used = ({ recipe }: RecipeCard) => {
+    const needs = recipe.ingredients.map((item) => matchKey(item.ingredient_name));
+    return foods.filter((keys) => needs.some((need) => keys.has(need))).length;
+  };
+  return cards
+    .map((card) => ({ card, uses: used(card) }))
+    .filter(({ uses }) => uses > 0)
+    .sort((a, b) => b.uses - a.uses)
+    .map(({ card }) => card);
 }
 
 /** At most two foods lower the count, so using food up never beats a whole thing less to buy. */

@@ -2,8 +2,10 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
+import { Fidget } from '@/components/common/motion';
 import { Touchable } from '@/components/common/touchable';
-import { fonts, radius, spacing } from '@/constants/theme';
+import { fonts, spacing } from '@/constants/theme';
+import { findDrawing } from '@/features/inventory/food-picture';
 import { freshnessStatus } from '@/features/inventory/freshness';
 import { nameAndBrand } from '@/features/inventory/ingredient-form';
 import { formatQuantity } from '@/features/inventory/quantity';
@@ -11,9 +13,13 @@ import type { Ingredient } from '@/services/inventory';
 import type { DateKey } from '@/utils/dates';
 
 import { DateMark } from './date-mark';
-import { FoodPicture, tileColor } from './food-picture';
+import { FoodDrawing } from './food-drawing';
+import { foodLooks } from './food-picture';
+import { SHELF_HEIGHT } from './shelf';
 
-/** An ingredient at a glance: its picture, how long it has, and how much there is. */
+const DRAWING = 78;
+
+/** An ingredient standing on a shelf: how long it has, what it is, and how much there is. */
 export function IngredientTile(props: {
   ingredient: Ingredient;
   today: DateKey;
@@ -27,11 +33,15 @@ export function IngredientTile(props: {
   // Food past its date gets no face: what to do with it is for people to decide.
   const mood = status === 'past' ? undefined : status === 'approaching' ? 'worried' : 'happy';
   const quantity = formatQuantity(ingredient);
+  const drawing = findDrawing(name);
+  const { icon: Icon, color } = foodLooks[ingredient.category];
+  const food = drawing ? (
+    <FoodDrawing drawing={drawing} size={DRAWING} mood={mood} />
+  ) : (
+    <Icon size={DRAWING * 0.7} color={color.line} strokeWidth={1.75} aria-hidden />
+  );
   return (
-    <View
-      role="listitem"
-      style={[styles.tile, { backgroundColor: tileColor(name, ingredient.category) }]}
-    >
+    <View role="listitem" style={styles.tile}>
       <Touchable
         squish
         href={{ pathname: '/ingredients/[id]', params: { id: ingredient.id } }}
@@ -39,23 +49,26 @@ export function IngredientTile(props: {
         hoverStyle={styles.active}
         pressedStyle={styles.active}
       >
-        <FoodPicture
-          badged={date !== null}
-          name={name}
-          category={ingredient.category}
-          mood={mood}
-        />
+        <View aria-hidden style={styles.picture}>
+          {mood === 'worried' ? (
+            <Fidget move="shiver" index={name.length % 5}>
+              {food}
+            </Fidget>
+          ) : (
+            food
+          )}
+        </View>
         <View style={styles.text}>
-          <AppText variant="strong" numberOfLines={2} style={styles.name}>
+          <AppText numberOfLines={2} style={styles.name}>
             {name}
           </AppText>
           {brand && (
-            <AppText variant="fine" color="ink" numberOfLines={1}>
+            <AppText variant="fine" color="ink" numberOfLines={1} style={styles.center}>
               {brand}
             </AppText>
           )}
           {quantity && (
-            <AppText variant="label" color="ink">
+            <AppText variant="label" color="ink" style={styles.center}>
               {quantity}
             </AppText>
           )}
@@ -73,14 +86,19 @@ export function IngredientTile(props: {
 }
 
 const styles = StyleSheet.create({
-  tile: {
-    flexGrow: 1,
-    borderRadius: radius.card,
-    overflow: 'hidden',
-  },
+  tile: { flexGrow: 1, alignItems: 'stretch' },
   link: { flexGrow: 1 },
-  active: { opacity: 0.9 },
-  badge: { position: 'absolute', top: spacing.sm, left: spacing.sm, right: spacing.sm },
-  text: { paddingHorizontal: spacing.sm + 2, paddingBottom: spacing.md, gap: 2 },
-  name: { fontFamily: fonts.display, fontSize: 16, lineHeight: 19 },
+  active: { opacity: 0.8 },
+  /** The drawings have a little air under them, so they sink onto the shelf. */
+  picture: {
+    height: SHELF_HEIGHT,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    marginBottom: 7,
+    transform: [{ translateY: 6 }],
+  },
+  badge: { position: 'absolute', top: spacing.sm, left: 4, right: 4, alignItems: 'center' },
+  text: { paddingHorizontal: 6, paddingTop: spacing.sm, paddingBottom: spacing.md, gap: 1 },
+  name: { fontFamily: fonts.display, fontSize: 16, lineHeight: 19, textAlign: 'center' },
+  center: { textAlign: 'center' },
 });

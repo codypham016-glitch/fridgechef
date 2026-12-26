@@ -22,11 +22,8 @@ it('never marks something that works without AI as coming soon', () => {
   }
 });
 
-it('knows that recipes, and all that is made of them, wait for AI', () => {
-  expect(chapters.filter((one) => one.needsAi).map((one) => one.id)).toEqual([
-    'recipes',
-    'week',
-    'cooking',
-    'insights',
-  ]);
+it('shows recipes, the week and cooking as working without AI, thanks to the cookbook', () => {
+  for (const id of ['recipes', 'week', 'cooking', 'insights']) {
+    expect(isComingSoon(chapter(id))).toBe(false);
+  }
 });

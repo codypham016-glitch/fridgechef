@@ -48,7 +48,6 @@ export function DateMark(props: {
 
 const styles = StyleSheet.create({
   mark: {
-    alignSelf: 'flex-start',
     maxWidth: '100%',
     borderRadius: radius.pill,
     paddingHorizontal: spacing.sm,

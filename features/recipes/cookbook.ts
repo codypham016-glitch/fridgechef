@@ -69,10 +69,19 @@ export function cookbookFor(userId: string): readonly Recipe[] {
   return book;
 }
 
-/** Stored recipes and the cookbook together. A stored copy knows whether it is saved, so it wins. */
+/**
+ * Stored recipes and the cookbook together. A stored copy knows whether it is saved, so it wins, and so
+ * does somebody's own recipe for the same dish.
+ */
 export function withCookbook(stored: readonly Recipe[], userId: string): Recipe[] {
   const ids = new Set(stored.map(({ id }) => id));
-  return [...stored, ...cookbookFor(userId).filter(({ id }) => !ids.has(id))];
+  const titles = new Set(stored.map(({ title }) => title.toLowerCase()));
+  return [
+    ...stored,
+    ...cookbookFor(userId).filter(
+      ({ id, title }) => !ids.has(id) && !titles.has(title.toLowerCase()),
+    ),
+  ];
 }
 
 export const findInCookbook = (id: string, userId: string): Recipe | null =>

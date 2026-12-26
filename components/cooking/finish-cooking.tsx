@@ -9,10 +9,19 @@ import { ChoiceChips } from '@/components/common/choice-chips';
 import { ErrorNote } from '@/components/common/feedback';
 import { Section } from '@/components/common/list';
 import { useToast } from '@/components/common/toast';
-import { colors, radius, spacing } from '@/constants/theme';
+import { colors, spacing } from '@/constants/theme';
+import { CheckRow } from '@/components/common/check-row';
+import { useAccount } from '@/features/auth/use-account';
 import { useCooking } from '@/features/cooking/cooking-provider';
 import type { UsedFood } from '@/features/cooking/food';
 import { useFinishCooking } from '@/features/cooking/queries';
+import {
+  describeCalories,
+  describeServings,
+  eatenOfRecipe,
+  mealForRecipe,
+} from '@/features/diary/diary';
+import { useSaveEntry } from '@/features/diary/queries';
 import { goToStep, type CookingSession } from '@/features/cooking/session';
 import { formatAmount } from '@/features/recipes/units';
 import { useBusy } from '@/hooks/use-busy';
@@ -44,6 +53,11 @@ export function FinishCooking(props: { session: CookingSession; food: readonly U
   const finish = useFinishCooking();
   const { busy, run } = useBusy();
   const [feedback, setFeedback] = useState<CookingFeedback | null>(null);
+  const { daily_calories: daily } = useAccount().preferences;
+  const eaten = eatenOfRecipe(session.recipe, 1);
+  // On without asking only for people who said they keep track.
+  const [log, setLog] = useState(daily !== null);
+  const saveEntry = useSaveEntry();
   const [choices, setChoices] = useState<Readonly<Record<string, Outcome>>>({});
   const outcomeOf = (item: UsedFood) => choices[item.id] ?? suggested(item);
 
@@ -64,6 +78,18 @@ export function FinishCooking(props: { session: CookingSession; food: readonly U
         mealId: session.mealId,
         today,
       });
+      if (log) {
+        await saveEntry.mutateAsync({
+          // The same as the cooking's, so trying again never writes it down twice.
+          id: session.id,
+          eaten_on: today,
+          meal: mealForRecipe(session.recipe.meals, new Date().getHours()),
+          title: session.recipe.title,
+          portion: describeServings(1),
+          source: 'recipe',
+          ...eaten,
+        });
+      }
     } catch {
       return;
     }
@@ -117,7 +143,15 @@ export function FinishCooking(props: { session: CookingSession; food: readonly U
           </View>
         </Section>
       )}
-      {finish.isError && !busy && <ErrorNote>{requestErrorMessage('save this')()}</ErrorNote>}
+      <CheckRow
+        label="Add my serving to what I ate"
+        detail={describeCalories(eaten)}
+        checked={log}
+        onPress={() => setLog(!log)}
+      />
+      {(finish.isError || saveEntry.isError) && !busy && (
+        <ErrorNote>{requestErrorMessage('save this')()}</ErrorNote>
+      )}
       <View style={styles.actions}>
         <Button
           label={food.length > 0 ? 'Update my kitchen' : 'Finish'}
@@ -141,10 +175,10 @@ export function FinishCooking(props: { session: CookingSession; food: readonly U
 
 const styles = StyleSheet.create({
   page: { gap: spacing.xl },
-  card: { borderRadius: radius.card, backgroundColor: colors.raised, overflow: 'hidden' },
+  card: { borderTopWidth: 1, borderTopColor: colors.rule },
   food: {
     gap: spacing.sm,
-    padding: spacing.lg,
+    paddingVertical: spacing.lg,
     borderBottomWidth: 1,
     borderBottomColor: colors.rule,
   },

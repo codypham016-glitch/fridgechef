@@ -12,14 +12,21 @@ import type { DateKey } from '@/utils/dates';
 import { LessonPicture } from './lesson-picture';
 
 /** One small thing to learn about cooking, a new one each day. */
-export function TodayLesson({ today }: { today: DateKey }) {
+export function TodayLesson({
+  today,
+  list,
+}: {
+  today: DateKey;
+  /** Above the list of all lessons. */ list?: boolean;
+}) {
   const { data } = useLessonsDone();
   if (!data) return null;
   const { lesson, done } = lessonForToday(data, today);
   return (
     <Section
       title="Today's lesson"
-      aside={<Button variant="text" label="All lessons" href="/lessons" />}
+      space={list ? 'xl' : 'none'}
+      aside={!list && <Button variant="text" label="All lessons" href="/lessons" />}
     >
       <Touchable
         squish

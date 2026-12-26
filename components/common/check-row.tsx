@@ -6,7 +6,7 @@ import { AppText } from './app-text';
 import { CheckMark } from './check-mark';
 import { Touchable } from './touchable';
 
-/** A choice that is on or off, with a line about what it does. Belongs in a white card. */
+/** A choice that is on or off, with a line about what it does. Belongs in a list. */
 export function CheckRow(props: {
   label: string;
   detail: string;
@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.sm,
     paddingVertical: spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.rule,
