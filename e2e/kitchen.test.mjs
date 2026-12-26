@@ -261,6 +261,7 @@ test('stores near a ZIP code are found, and a price says where something was che
       attributes: {
         ObjectId: id,
         Store_Name: name,
+        Store_Type: 'Supermarket',
         Store_Street_Address: address,
         City: 'Houston',
         State: 'TX',
@@ -290,7 +291,11 @@ test('stores near a ZIP code are found, and a price says where something was che
     return route.fulfill({
       json: {
         status: 'ok',
-        store: { name: 'Kroger - Test', address: '5150 Buffalo Speedway, Houston' },
+        store: {
+          name: 'Kroger - Test',
+          address: '5150 Buffalo Speedway, Houston',
+          place: { latitude: 30.08, longitude: -95.43 },
+        },
         foods: [
           {
             food: 'eggs',
@@ -318,6 +323,7 @@ test('stores near a ZIP code are found, and a price says where something was che
   assert.equal(await page.getByRole('button', { name: 'Weekly ad, H-E-B' }).count(), 1);
   await page.getByRole('button', { name: 'Search for its ad, Pop Super Market' }).waitFor();
   await page.getByText('Kroger® Large Eggs').waitFor();
+  await page.getByText('5150 Buffalo Speedway, Houston, about 25 miles').waitFor();
   await page.getByText('12 ct, usually $3.99').waitFor();
   assert.deepEqual(asked, [{ zip: '77005', foods: ['Eggs'] }]);
 

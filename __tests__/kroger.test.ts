@@ -42,6 +42,7 @@ test('fuel stations and jewelers are not grocery stores', () => {
     chain,
     name,
     address: { addressLine1: '1 Main St', city: 'Houston' },
+    geolocation: { latitude: 29.7, longitude: -95.4, latLng: '29.7,-95.4' },
   });
   const data = [
     at('1', 'SHELL COMPANY', 'Shell Company'),
@@ -49,7 +50,12 @@ test('fuel stations and jewelers are not grocery stores', () => {
     at('3', 'KROGER', 'Kroger - Buffalo'),
   ];
   expect(readStores({ data })).toEqual([
-    { id: '3', name: 'Kroger - Buffalo', address: '1 Main St, Houston' },
+    {
+      id: '3',
+      name: 'Kroger - Buffalo',
+      address: '1 Main St, Houston',
+      place: { latitude: 29.7, longitude: -95.4 },
+    },
   ]);
 });
 

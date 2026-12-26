@@ -2,11 +2,12 @@ import { z } from 'npm:zod@4.6.7';
 
 import { createAdminClient, requireUser } from '../_shared/auth.ts';
 import { HttpError, json, servePost } from '../_shared/http.ts';
-import { readSales, readStores, toSearchTerm } from '../_shared/kroger.ts';
+import { readSales, readStores, toSearchTerm, type KrogerStore } from '../_shared/kroger.ts';
 
 const API = 'https://api.kroger.com/v1';
 const TIMEOUT_MS = 12_000;
-const RADIUS_MILES = 15;
+/** Steps outward: in the country the nearest store can be far. Kroger allows up to 100. */
+const RADIUS_MILES = [15, 40, 100];
 const PAGE = 50;
 
 const inputSchema = z.strictObject({
@@ -70,13 +71,17 @@ servePost('kroger-deals', async (request) => {
       return await response.json();
     };
 
-    const [store] = readStores(
-      await ask('/locations', {
-        'filter.zipCode.near': input.data.zip,
-        'filter.radiusInMiles': String(RADIUS_MILES),
-        'filter.limit': '10',
-      }),
-    );
+    let store: KrogerStore | undefined;
+    for (const miles of RADIUS_MILES) {
+      [store] = readStores(
+        await ask('/locations', {
+          'filter.zipCode.near': input.data.zip,
+          'filter.radiusInMiles': String(miles),
+          'filter.limit': '10',
+        }),
+      );
+      if (store) break;
+    }
     if (!store) return json({ status: 'none_near' });
 
     const foods = await Promise.all(
@@ -92,10 +97,10 @@ servePost('kroger-deals', async (request) => {
         return { food, items: readSales(answer) };
       }),
     );
-    const { name, address } = store;
+    const { name, address, place } = store;
     return json({
       status: 'ok',
-      store: { name, address },
+      store: { name, address, place },
       foods: foods.filter(({ items }) => items.length > 0),
     });
   } catch (error) {
