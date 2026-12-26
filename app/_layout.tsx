@@ -114,6 +114,10 @@ function RootNavigator() {
             name="recipes/find"
             options={{ presentation: 'modal', title: 'Find recipes' }}
           />
+          <Stack.Screen
+            name="recipes/import"
+            options={{ presentation: 'modal', title: 'Add your own recipe' }}
+          />
           <Stack.Screen name="recipes/[id]" options={{ title: 'Recipe' }} />
           <Stack.Screen name="plan/add" options={{ presentation: 'modal', title: 'Add a meal' }} />
           <Stack.Screen
@@ -148,6 +152,8 @@ function RootNavigator() {
             name="diary/add"
             options={{ presentation: 'modal', title: 'What did you eat?' }}
           />
+          <Stack.Screen name="lessons/index" options={{ title: 'Cooking lessons' }} />
+          <Stack.Screen name="lessons/[id]" options={{ title: 'Cooking lesson' }} />
           <Stack.Screen name="games/index" options={{ title: 'Fridge Catch' }} />
           <Stack.Screen
             name="games/play"

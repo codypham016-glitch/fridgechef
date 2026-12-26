@@ -4,9 +4,11 @@ import { useAccount, useUserId } from '@/features/auth/use-account';
 import { shoppingKey, useStock } from '@/features/shopping/queries';
 import {
   addMissingToList,
+  deleteRecipe,
   fetchRecipe,
   fetchRecipes,
   keepRecipe,
+  readRecipeLink,
   setRecipeSaved,
   suggestRecipes,
   type Recipe,
@@ -84,6 +86,25 @@ export function useSaveRecipe() {
       await setRecipeSaved(id, saved);
     },
     onSuccess: () => client.invalidateQueries({ queryKey: recipesKey }),
+  });
+}
+
+/** Reads the recipe on a web page. Nothing is stored until the person saves it. */
+export const useReadLink = () => useMutation({ mutationFn: readRecipeLink });
+
+export function useAddOwnRecipe() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: keepRecipe,
+    onSuccess: () => client.invalidateQueries({ queryKey: recipesKey }),
+  });
+}
+
+export function useDeleteRecipe() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: deleteRecipe,
+    onSuccess: () => client.invalidateQueries(),
   });
 }
 
