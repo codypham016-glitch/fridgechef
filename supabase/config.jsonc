@@ -499,6 +499,11 @@
       "enabled": true,
       // Verifies the caller itself, as above.
       "verify_jwt": false
+    },
+    "read-meal": {
+      "enabled": true,
+      // Verifies the caller itself, as above.
+      "verify_jwt": false
     }
   },
 

@@ -1,17 +1,18 @@
 import {
-  dailySchema,
+  averageDay,
   describeAgainst,
-  describeCalories,
-  eatenOfFood,
+  describeStreak,
+  describeTimes,
   eatenOfOwn,
   eatenOfProduct,
   eatenOfRecipe,
   mealAt,
   mealForRecipe,
   ownEntrySchema,
-  searchFoods,
+  oftenEaten,
+  scaleEaten,
+  targetsSchema,
   totalOf,
-  unitsFor,
   weekUpTo,
 } from '@/features/diary/diary';
 import { cookbookFor } from '@/features/recipes/cookbook';
@@ -30,6 +31,7 @@ const entry = (changes: Partial<LogEntry> = {}): LogEntry => ({
   carbs: 30,
   fat: 10,
   is_partial: false,
+  is_estimate: false,
   created_at: '2026-12-26T12:00:00Z',
   ...changes,
 });
@@ -76,16 +78,17 @@ describe('what was in it', () => {
     expect(Math.abs(two.calories! - one.calories! * 2)).toBeLessThanOrEqual(1);
   });
 
-  it('works out a food by weight, close to the USDA label', () => {
-    const { calories } = eatenOfFood('Banana', 100, 'g');
-    expect(calories).toBeGreaterThan(85);
-    expect(calories).toBeLessThan(115);
-  });
-
-  it('never makes up a number for a food it does not know', () => {
-    expect(eatenOfFood('Moon dust', 100, 'g').calories).toBeNull();
-    expect(unitsFor('Moon dust')).toEqual([]);
-    expect(describeCalories(eatenOfFood('Moon dust', 1, 'g'))).toBe('Calories not known');
+  it('halves and doubles what was written down, and leaves unknown numbers unknown', () => {
+    expect(scaleEaten(entry({ fat: null }), 0.5)).toEqual({
+      calories: 150,
+      protein: 10,
+      carbs: 15,
+      fat: null,
+      is_partial: false,
+    });
+    expect(describeTimes('1 bowl', 0.5)).toBe('Half of 1 bowl');
+    expect(describeTimes('1 bowl', 1)).toBe('1 bowl');
+    expect(describeTimes(null, 2)).toBeNull();
   });
 
   it('goes by the label of a product, for the amount eaten', () => {
@@ -112,7 +115,14 @@ describe('what was in it', () => {
   });
 
   it('takes what someone typed, and works out calories only from all three', () => {
-    const typed = { title: 'Cake', calories: '', protein: '4', carbs: '40', fat: '10' };
+    const typed = {
+      title: 'Cake',
+      serving: '',
+      calories: '',
+      protein: '4',
+      carbs: '40',
+      fat: '10',
+    };
     expect(eatenOfOwn(typed).calories).toBe(266);
     expect(eatenOfOwn({ ...typed, fat: '' }).calories).toBeNull();
     expect(eatenOfOwn({ ...typed, calories: '300' }).calories).toBe(300);
@@ -120,10 +130,31 @@ describe('what was in it', () => {
   });
 });
 
-it('finds foods by the start of their name first', () => {
-  expect(searchFoods('egg')[0]!.toLowerCase()).toMatch(/^egg/);
-  expect(searchFoods('bananas').length).toBeGreaterThan(0);
-  expect(searchFoods('b')).toEqual([]);
+describe('what is offered again', () => {
+  const log = [
+    entry({ id: '1', title: 'Oatmeal', meal: 'breakfast' }),
+    entry({ id: '2', title: 'Soup', meal: 'lunch' }),
+    entry({ id: '3', title: 'soup', meal: 'lunch' }),
+    entry({ id: '4', title: 'Soup', meal: 'lunch', portion: '2 servings' }),
+  ];
+
+  it('puts what goes with the meal first, once per amount', () => {
+    expect(oftenEaten(log, 'breakfast').map(({ id }) => id)).toEqual(['1', '2', '4']);
+    expect(oftenEaten(log, 'lunch').map(({ id }) => id)).toEqual(['2', '4', '1']);
+    expect(oftenEaten(log, 'lunch', 1)).toHaveLength(1);
+  });
+});
+
+it('averages only the days with something written down', () => {
+  expect(averageDay([])).toBeNull();
+  expect(averageDay([entry(), entry(), entry({ eaten_on: '2026-12-24', calories: 1000 })])).toEqual(
+    { days: 2, calories: 800 },
+  );
+});
+
+it('calls two days a row, and one day nothing', () => {
+  expect([describeStreak(0), describeStreak(1)]).toEqual([null, null]);
+  expect(describeStreak(6)).toBe('6 days in a row written down');
 });
 
 it('guesses the meal from the time and the recipe', () => {
@@ -138,8 +169,10 @@ it('guesses the meal from the time and the recipe', () => {
   expect(mealForRecipe(['lunch', 'dinner'], 19)).toBe('dinner');
 });
 
-it('takes a daily number within reason, or none', () => {
-  const ok = (daily: string) => dailySchema.safeParse({ daily }).success;
+it('takes daily numbers within reason, or none', () => {
+  const none = { daily_calories: '', daily_protein: '', daily_carbs: '', daily_fat: '' };
+  const ok = (daily: string) => targetsSchema.safeParse({ ...none, daily_calories: daily }).success;
   expect(['', '2000', '1000', '9000'].every(ok)).toBe(true);
   expect(['500', '20000', 'a lot', '-2000'].some(ok)).toBe(false);
+  expect(targetsSchema.safeParse({ ...none, daily_protein: '900' }).success).toBe(false);
 });

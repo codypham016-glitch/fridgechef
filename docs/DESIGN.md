@@ -54,7 +54,10 @@ your food, and the food itself has faces.
 - A price says where it is from: "Your price" with its date, or "US average" with its month. What has no price is
   named and not counted. Never call something a deal: stores only show those on their own pages.
 - Calories are a big number and three colors, for people who want them. The app never suggests a daily number,
-  never praises or scolds, and shows no zeros on an empty day. No streaks, gifts or ranking for eating.
+  never praises or scolds, and shows no zeros on an empty day. The only streak counts days written down, whatever
+  was eaten. No gifts or ranking for eating, no goal weight, and exercise never earns food.
+- Writing down a meal takes as few taps as possible: photo, words, barcode or search, then one list to confirm.
+  A guess says so, and what the app isn't sure of starts unticked. Calorie screens lie on sky blue.
 - Say "at least" when something could not be counted.
 - A lesson is one skill: why, a few steps, something to try and one question. A wrong answer gets the reason, not
   a red cross. Lessons don't expire and nothing is lost by skipping a day.

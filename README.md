@@ -92,9 +92,9 @@ npm run types:db
 
 ## AI provider
 
-Three features use Claude, each through its own server function. "Add several" (`suggest-ingredients`)
+These features use Claude, each through its own server function. "Add several" (`suggest-ingredients`)
 turns words or a photo into a list of ingredients to confirm. "Find recipes" (`suggest-recipes`) writes
-recipes from what is in the kitchen. "Plan for me" (`suggest-plan`) fills the empty meals of a week. "Ask a question" (`cooking-help`) answers questions about a recipe. Without these settings the rest of the app works as usual, typed
+recipes from what is in the kitchen. "Plan for me" (`suggest-plan`) fills the empty meals of a week. "Ask a question" (`cooking-help`) answers questions about a recipe. "Photo", "Describe" and label photos in the food diary (`read-meal`) turn a meal into a list to confirm. Without these settings the rest of the app works as usual, typed
 lists can still be split at the commas, and saved recipes stay readable.
 
 1. Create an API key in the [Claude Console](https://platform.claude.com), and set a monthly spend
@@ -106,7 +106,7 @@ lists can still be split at the commas, and saved recipes stay readable.
 
    ```bash
    npx supabase secrets set AI_PROVIDER_API_KEY=your-key AI_MODEL=your-model-id
-   npx supabase functions deploy suggest-ingredients suggest-recipes suggest-plan cooking-help
+   npx supabase functions deploy suggest-ingredients suggest-recipes suggest-plan cooking-help read-meal
    ```
 
 | Optional setting       | Default | What it limits, over 24 hours                         |

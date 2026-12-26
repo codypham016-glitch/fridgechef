@@ -119,6 +119,31 @@ export type Database = {
         };
         Relationships: [];
       };
+      body_log: {
+        Row: {
+          day: string;
+          user_id: string;
+          waist_cm: number | null;
+          water_ml: number;
+          weight_kg: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          day: string;
+          user_id?: string;
+          waist_cm?: number | null;
+          water_ml?: number;
+          weight_kg?: number | null;
+        };
+        Update: {
+          day?: string;
+          user_id?: string;
+          waist_cm?: number | null;
+          water_ml?: number;
+          weight_kg?: number | null;
+        };
+        Relationships: [];
+      };
       cooking_history: {
         Row: {
           cooked_at: string;
@@ -158,6 +183,37 @@ export type Database = {
           },
         ];
       };
+      exercise_log: {
+        Row: {
+          calories: number | null;
+          created_at: string;
+          done_on: string;
+          id: string;
+          minutes: number;
+          title: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          calories?: number | null;
+          created_at?: string;
+          done_on: string;
+          id?: string;
+          minutes: number;
+          title: string;
+          user_id?: string;
+        };
+        Update: {
+          calories?: number | null;
+          created_at?: string;
+          done_on?: string;
+          id?: string;
+          minutes?: number;
+          title?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       food_log: {
         Row: {
           calories: number | null;
@@ -166,6 +222,7 @@ export type Database = {
           eaten_on: string;
           fat: number | null;
           id: string;
+          is_estimate: boolean;
           is_partial: boolean;
           meal: string;
           portion: string | null;
@@ -182,6 +239,7 @@ export type Database = {
           eaten_on: string;
           fat?: number | null;
           id?: string;
+          is_estimate?: boolean;
           is_partial?: boolean;
           meal: string;
           portion?: string | null;
@@ -197,6 +255,7 @@ export type Database = {
           eaten_on?: string;
           fat?: number | null;
           id?: string;
+          is_estimate?: boolean;
           is_partial?: boolean;
           meal?: string;
           portion?: string | null;
@@ -534,6 +593,43 @@ export type Database = {
         };
         Relationships: [];
       };
+      my_foods: {
+        Row: {
+          calories: number | null;
+          carbs: number | null;
+          created_at: string;
+          fat: number | null;
+          id: string;
+          name: string;
+          protein: number | null;
+          serving: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          calories?: number | null;
+          carbs?: number | null;
+          created_at?: string;
+          fat?: number | null;
+          id?: string;
+          name: string;
+          protein?: number | null;
+          serving?: string | null;
+          user_id?: string;
+        };
+        Update: {
+          calories?: number | null;
+          carbs?: number | null;
+          created_at?: string;
+          fat?: number | null;
+          id?: string;
+          name?: string;
+          protein?: number | null;
+          serving?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       planned_meals: {
         Row: {
           cooked_at: string | null;
@@ -860,6 +956,10 @@ export type Database = {
           always_home: string[];
           created_at: string;
           daily_calories: number | null;
+          daily_carbs: number | null;
+          daily_fat: number | null;
+          daily_protein: number | null;
+          daily_water_ml: number | null;
           dietary_preferences: string[];
           disliked_ingredients: string[];
           favorite_cuisines: string[];
@@ -868,6 +968,7 @@ export type Database = {
           freezer_spots: string[];
           kitchen_equipment: string[];
           kitchen_notes: string;
+          measures: string;
           notify_expiring: boolean;
           notify_planned_meals: boolean;
           notify_shopping: boolean;
@@ -885,6 +986,10 @@ export type Database = {
           always_home?: string[];
           created_at?: string;
           daily_calories?: number | null;
+          daily_carbs?: number | null;
+          daily_fat?: number | null;
+          daily_protein?: number | null;
+          daily_water_ml?: number | null;
           dietary_preferences?: string[];
           disliked_ingredients?: string[];
           favorite_cuisines?: string[];
@@ -893,6 +998,7 @@ export type Database = {
           freezer_spots?: string[];
           kitchen_equipment?: string[];
           kitchen_notes?: string;
+          measures?: string;
           notify_expiring?: boolean;
           notify_planned_meals?: boolean;
           notify_shopping?: boolean;
@@ -909,6 +1015,10 @@ export type Database = {
           always_home?: string[];
           created_at?: string;
           daily_calories?: number | null;
+          daily_carbs?: number | null;
+          daily_fat?: number | null;
+          daily_protein?: number | null;
+          daily_water_ml?: number | null;
           dietary_preferences?: string[];
           disliked_ingredients?: string[];
           favorite_cuisines?: string[];
@@ -917,6 +1027,7 @@ export type Database = {
           freezer_spots?: string[];
           kitchen_equipment?: string[];
           kitchen_notes?: string;
+          measures?: string;
           notify_expiring?: boolean;
           notify_planned_meals?: boolean;
           notify_shopping?: boolean;
@@ -936,6 +1047,8 @@ export type Database = {
     Functions: {
       add_missing_to_list: { Args: { p_items: Json }; Returns: number };
       add_saved_list: { Args: { p_list_id: string }; Returns: number };
+      add_water: { Args: { p_day: string; p_ml: number }; Returns: number };
+      get_diary_streak: { Args: { p_today: string }; Returns: number };
       add_shopping_item: {
         Args: {
           p_category: Database['public']['Enums']['grocery_category'];
@@ -1066,7 +1179,11 @@ export type Database = {
         | 'ingredients_from_photo'
         | 'recipes'
         | 'meal_plan'
-        | 'cooking_help';
+        | 'cooking_help'
+        | 'meal_from_photo'
+        | 'meal_from_text'
+        | 'meal_change'
+        | 'label_from_photo';
       ai_request_status: 'started' | 'succeeded' | 'refused' | 'unusable' | 'failed';
       cooking_experience: 'beginner' | 'intermediate' | 'advanced';
       cooking_feedback: 'loved' | 'liked' | 'disliked';
@@ -1218,6 +1335,10 @@ export const Constants = {
         'recipes',
         'meal_plan',
         'cooking_help',
+        'meal_from_photo',
+        'meal_from_text',
+        'meal_change',
+        'label_from_photo',
       ],
       ai_request_status: ['started', 'succeeded', 'refused', 'unusable', 'failed'],
       cooking_experience: ['beginner', 'intermediate', 'advanced'],

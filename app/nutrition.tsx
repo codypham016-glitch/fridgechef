@@ -27,8 +27,11 @@ export default function NutritionScreen() {
         <AppText>
           Calories are worked out from protein, carbohydrates and fat: 4 for a gram of the first two
           and 9 for a gram of fat. For a scanned product they come from its label in Open Food
-          Facts, which people fill in and which can be wrong. {brand.name} never says how much you
-          should eat. If you want to compare a day with a number, it is one you choose.
+          Facts, which people fill in and which can be wrong. Foods and dishes you search for have
+          the values and usual amounts of the USDA&apos;s FNDDS survey table. Reading a photo or a
+          description only finds out what it is and how much, so check that. {brand.name} never says
+          how much you should eat. If you want to compare a day with a number, it is one you choose.
+          Exercise is not taken off what you ate.
         </AppText>
         <Button variant="text" label="What I ate" href="/diary" />
       </Section>

@@ -60,7 +60,17 @@ the recipe that websites publish for search engines (JSON-LD), or a TikTok capti
 private addresses at every redirect and stops at a size and a time limit. People check the result before saving.
 
 **What someone ate** is in `food_log`, with the numbers as they were that day, so changing a recipe never changes the
-past. They are worked out by `features/diary/`, never by AI, and never sent to it.
+past. They are worked out by `features/diary/`, never by AI, and the diary is never sent to it.
+`assets/data/dishes.json` has 5,250 foods and dishes with their usual amounts, written by `scripts/build-dishes.mjs`
+from the USDA's FNDDS table. It loads only where food is searched.
+
+**A meal from words or a photo** becomes a list to confirm. `features/diary/meal-words.ts` reads words on the device,
+and only what it doesn't know goes to `read-meal`. That function names foods and judges grams for a photo, words or
+a correction ("no rice"), and copies nutrition labels. `findDescribed` then looks the calories up in the table. A food
+that isn't there has none. Nothing is saved before the person confirms.
+
+**Water, exercise, weight and waist** are in `body_log` and `exercise_log`, always metric. `add_water` adds in the
+database, so quick taps and two devices never lose a glass.
 
 **What things cost** is worked out in `features/shopping/meal-cost.ts`. Only things with a price in every compared
 store decide which is cheapest, for the same amount. `constants/price-averages.ts` has the US averages and their month.

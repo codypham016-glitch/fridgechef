@@ -146,6 +146,8 @@ Still to do: choosing a named place while putting shopping away or adding severa
 - Compare what is missing by store, from people's own prices and US averages, then make the list
 - What food to use this week is worth
 - What I ate: calories, protein, carbs and fat from recipes, foods, scanned labels or typed in
+- Faster ways to write down a meal: a photo, a description, a nutrition label, own foods and one-tap repeats, with
+  corrections in words. Daily numbers, days in a row, water, exercise, weight and waist
 - Recipes from a link, a TikTok caption or pasted text
 - A cooking lesson a day, 30 in all
 - Produce Kart
@@ -153,7 +155,8 @@ Still to do: choosing a named place while putting shopping away or adding severa
 Still to do:
 
 - Instagram, YouTube and Facebook don't let us read their posts, so people paste the words
-- Calories from a photo, once the AI key is there
+- Try photos of real meals and labels once the AI key is there. So far only fixed test answers have been through it
+- Apple Health and Google Health Connect. They need native code and an installed app on a real phone
 - Meal photographs for the six dishes without one
 - Nobody has cooked the 35 dishes from these pages yet
 

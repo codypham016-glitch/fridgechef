@@ -154,6 +154,14 @@ function RootNavigator() {
             name="diary/add"
             options={{ presentation: 'modal', title: 'What did you eat?' }}
           />
+          <Stack.Screen
+            name="diary/read"
+            options={{ presentation: 'modal', title: 'Photo or words' }}
+          />
+          <Stack.Screen
+            name="diary/[id]"
+            options={{ presentation: 'modal', title: 'Change what I ate' }}
+          />
           <Stack.Screen name="lessons/index" options={{ title: 'Cooking lessons' }} />
           <Stack.Screen name="lessons/[id]" options={{ title: 'Cooking lesson' }} />
           <Stack.Screen name="games/index" options={{ title: 'Fridge Catch' }} />
