@@ -152,7 +152,7 @@ Still to do: choosing a named place while putting shopping away or adding severa
 - Faster ways to write down a meal: a photo, a description, a nutrition label, own foods and one-tap repeats, with
   corrections in words. Daily numbers, days in a row, water, exercise, weight and waist
 - Recipes from a link, a TikTok caption or pasted text
-- A cooking lesson a day, 30 in all
+- A cooking lesson a day, 30 in all, with a drawing for every step
 - Produce Kart
 
 Still to do:
