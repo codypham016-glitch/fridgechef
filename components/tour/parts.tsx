@@ -2,8 +2,9 @@ import { createContext, use, type ReactNode } from 'react';
 import { Animated, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { AppText } from '@/components/common/app-text';
+import { Awning } from '@/components/common/awning';
 import { Chef, type ChefMood } from '@/components/common/chef';
-import { colors, floatShadow, radius, spacing } from '@/constants/theme';
+import { colors, floatShadow, radius, rooms, spacing, type Room } from '@/constants/theme';
 
 import { usePassed, useTrack } from './clock';
 
@@ -26,6 +27,8 @@ export const ShowsChef = createContext(true);
 /** A small copy of one of the app's screens, with the chef looking over the top of it. */
 export function MiniScreen(props: {
   title: string;
+  /** The color it has in the app. */
+  room?: Room;
   tool?: ReactNode;
   moods?: Moods;
   /** The chef is in the screen itself, so it doesn't look over the top as well. */
@@ -33,16 +36,19 @@ export function MiniScreen(props: {
   children: ReactNode;
 }) {
   const showsChef = use(ShowsChef);
+  const { room = 'today' } = props;
+  const { wall, floor } = rooms[room];
   return (
     <View style={showsChef && styles.stage}>
       {showsChef && !props.chefInside && <PeekingChef moods={props.moods ?? []} />}
-      <View style={styles.screen}>
-        <View style={styles.header}>
+      <View style={[styles.screen, { backgroundColor: floor }]}>
+        <View style={[styles.header, { backgroundColor: wall }]}>
           <AppText variant="heading" color="onHeader">
             {props.title}
           </AppText>
           {props.tool}
         </View>
+        <Awning room={room} flap={26} />
         <View style={styles.sheet}>{props.children}</View>
       </View>
     </View>
@@ -103,10 +109,9 @@ const styles = StyleSheet.create({
     height: SCREEN.height,
     borderRadius: radius.sheet,
     overflow: 'hidden',
-    backgroundColor: colors.header,
   },
   header: {
-    height: 60,
+    height: 52,
     paddingHorizontal: spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
@@ -115,9 +120,7 @@ const styles = StyleSheet.create({
   sheet: {
     flex: 1,
     padding: spacing.lg,
-    borderTopLeftRadius: radius.sheet,
-    borderTopRightRadius: radius.sheet,
-    backgroundColor: colors.paper,
+    paddingTop: spacing.sm,
   },
   button: {
     minHeight: 36,

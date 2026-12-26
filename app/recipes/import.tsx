@@ -39,9 +39,17 @@ export default function ImportRecipeScreen() {
   const close = useClose('/recipes');
   const [draft, setDraft] = useState<{ values: RecipeDraft; note: string | null } | null>(null);
   return (
-    <Screen onBack={draft ? () => setDraft(null) : close}>
+    <Screen
+      title={draft ? 'Check the recipe' : 'Add your own recipe'}
+      summary={
+        draft
+          ? draft.note
+          : "Paste a link, a video's caption, or the recipe itself. You check it before it is saved."
+      }
+      onBack={draft ? () => setDraft(null) : close}
+    >
       {draft ? (
-        <CheckRecipe start={draft.values} note={draft.note} />
+        <CheckRecipe start={draft.values} />
       ) : (
         <PasteRecipe onRead={(values, note = null) => setDraft({ values, note })} />
       )}
@@ -106,12 +114,6 @@ function PasteRecipe(props: { onRead: (values: RecipeDraft, note?: string | null
 
   return (
     <>
-      <AppText variant="title" headingLevel={1} style={styles.title}>
-        Add your own recipe
-      </AppText>
-      <AppText>
-        Paste a link, a video&apos;s caption, or the recipe itself. You check it before it is saved.
-      </AppText>
       <View style={styles.fields}>
         <TextField
           label="Link or recipe"
@@ -161,7 +163,7 @@ const Help = ({ title, children }: { title: string; children: string | string[] 
   </View>
 );
 
-function CheckRecipe({ start, note }: { start: RecipeDraft; note: string | null }) {
+function CheckRecipe({ start }: { start: RecipeDraft }) {
   const router = useRouter();
   const toast = useToast();
   const add = useAddOwnRecipe();
@@ -186,15 +188,11 @@ function CheckRecipe({ start, note }: { start: RecipeDraft; note: string | null 
 
   return (
     <>
-      <AppText variant="title" headingLevel={1} style={styles.title}>
-        Check the recipe
-      </AppText>
       {values.link && (
         <AppText>
           Read from {siteOf(values.link)}. The link stays with it, so you can always go back.
         </AppText>
       )}
-      {note && <AppText>{note}</AppText>}
       <View style={styles.fields}>
         <TextField
           label="Name"

@@ -14,9 +14,9 @@ Each milestone ends with passing checks, a tested flow and updated docs.
 ## 2. Kitchen management: done
 
 - Edit, remove, change amounts, move and mark as used (with undo); log waste with a reason
-- "Used it up" straight from Use first, and ordering by date
+- "Used it up" straight from Today, and ordering by date
 - Search, category filter, purchase date, notes and photos
-- The design in [DESIGN.md](DESIGN.md) across every screen: five tabs, food pictures and the logo
+- The design in [DESIGN.md](DESIGN.md) across every screen: food pictures and the logo
 - Barcode lookup: camera or typed number, product details, and memory of past corrections
 - "Add several": typed or spoken words, or a photo, become a list to confirm before saving
 - Shared AI plumbing: provider call, response validation, limits per person and in total, usage log
@@ -28,7 +28,7 @@ Each milestone ends with passing checks, a tested flow and updated docs.
 - What is at home, short, past its date or missing, with unit conversion and any number of servings
 - Make now, Almost there, Use it up and Saved, with filters for meal, time, difficulty and diet
 - Missing ingredients to the shopping list in one tap, without repeating what is already on it
-- Cook today on Home
+- What to cook next on Today
 
 Still to do:
 
@@ -73,6 +73,15 @@ Left out on purpose: snacks, notes on a day, and planning to a budget, which nee
 - Dishes people loved or don't want again steer later suggestions
 
 Left out: reading steps aloud and moving through them by voice.
+
+## Rooms: done
+
+- A new look on the same foundation: every section in its own color, a floating navigation with one + for everything
+- Today: one dish for the next meal with its reasons, and the "Eat me first" box with cook, freeze and used up
+- Fridge check: tap what is gone, clear it all out at once, put it on the list, undo
+- Leftovers after cooking go in the kitchen with a date, and never count as an ingredient
+- Your usuals in Recipes, and the arrow keys in Cooking Mode
+- A photograph for every dish in the cookbook
 
 ## 7. Production
 

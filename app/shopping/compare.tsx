@@ -80,10 +80,7 @@ export default function CompareStoresScreen() {
   }
 
   return (
-    <Screen onBack={close}>
-      <AppText variant="title" headingLevel={1} style={styles.title}>
-        Compare stores
-      </AppText>
+    <Screen title="Compare stores" onBack={close}>
       {failed.length > 0 ? (
         <ErrorState
           message={requestErrorMessage('load your prices')()}
@@ -210,7 +207,6 @@ function useNearby(priced: readonly string[]) {
 }
 
 const styles = StyleSheet.create({
-  title: { marginTop: spacing.sm, marginBottom: spacing.xs },
   stores: { marginTop: spacing.xl, gap: spacing.md },
   actions: {
     marginTop: spacing.xl,

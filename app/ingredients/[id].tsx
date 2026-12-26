@@ -56,10 +56,7 @@ export default function IngredientScreen() {
   }
   if (query.data === null) {
     return (
-      <Screen>
-        <AppText variant="title" headingLevel={1} style={styles.missing}>
-          This isn&apos;t in your kitchen
-        </AppText>
+      <Screen title="This isn't in your kitchen">
         <Button label="Go to Kitchen" href="/kitchen" replace style={styles.start} />
       </Screen>
     );
@@ -67,10 +64,7 @@ export default function IngredientScreen() {
   if (editing) {
     return (
       // A new page, so it starts at the top.
-      <Screen key="edit" onBack={() => setEditing(false)}>
-        <AppText variant="title" headingLevel={1}>
-          Edit {query.data.name}
-        </AppText>
+      <Screen title={`Edit ${query.data.name}`} key="edit" onBack={() => setEditing(false)}>
         <IngredientForm
           existing={query.data}
           onCancel={() => setEditing(false)}
@@ -85,6 +79,10 @@ export default function IngredientScreen() {
   return (
     <Screen
       key="record"
+      title={query.data.name}
+      summary={[storageLocations[query.data.storage_location].label, query.data.spot]
+        .filter(Boolean)
+        .join(', ')}
       onBack={close}
       actions={<Button variant="text" label="Edit" onPress={() => setEditing(true)} />}
     >
@@ -113,19 +111,7 @@ function IngredientRecord(props: { ingredient: Ingredient; onDone: () => void })
           <FoodPicture name={ingredient.name} category={ingredient.category} />
         </View>
       )}
-      <View style={styles.heading}>
-        <View style={styles.name}>
-          <AppText variant="title" headingLevel={1}>
-            {ingredient.name}
-          </AppText>
-          <AppText color="inkSoft">
-            {[storageLocations[ingredient.storage_location].label, ingredient.spot]
-              .filter(Boolean)
-              .join(', ')}
-          </AppText>
-        </View>
-        {date && <DateMark date={date} today={today} />}
-      </View>
+      <View style={styles.heading}>{date && <DateMark date={date} today={today} />}</View>
       <ListCard label="Details">
         {date && (
           <ListRow
@@ -177,7 +163,6 @@ function IngredientRecord(props: { ingredient: Ingredient; onDone: () => void })
 }
 
 const styles = StyleSheet.create({
-  missing: { marginTop: spacing.xxl },
   start: { alignSelf: 'flex-start', marginTop: spacing.lg },
   picture: { borderRadius: radius.card, overflow: 'hidden' },
   heading: {

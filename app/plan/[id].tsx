@@ -2,7 +2,6 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ErrorNote, ErrorState } from '@/components/common/feedback';
 import { LoadingRows } from '@/components/common/list';
@@ -20,7 +19,6 @@ import {
 } from '@/features/planner/queries';
 import { dayLabel } from '@/features/planner/week';
 import { conflictsWith } from '@/features/recipes/browse';
-import { useStock } from '@/features/shopping/queries';
 import { useBusy } from '@/hooks/use-busy';
 import { useClose } from '@/hooks/use-close';
 import { useNow } from '@/hooks/use-now';
@@ -36,16 +34,13 @@ export default function PlannedMealScreen() {
 
   if (meal.data === null) {
     return (
-      <Screen>
-        <AppText variant="title" headingLevel={1}>
-          This meal isn&apos;t planned anymore
-        </AppText>
+      <Screen title="This meal isn't planned anymore">
         <Button label="Go to my week" href={week} replace style={styles.start} />
       </Screen>
     );
   }
   return (
-    <Screen onBack={close}>
+    <Screen title={meal.data?.recipe.title} onBack={close}>
       {meal.data ? (
         <MealForm key={meal.data.id} meal={meal.data} onDone={close} />
       ) : meal.isLoadingError ? (
@@ -64,7 +59,6 @@ export default function PlannedMealScreen() {
 function MealForm({ meal, onDone }: { meal: PlannedMeal; onDone: () => void }) {
   const { today } = useNow();
   const { preferences } = useAccount();
-  const stock = useStock();
   const toast = useToast();
   const update = useUpdateMeal();
   const remove = useRemoveMeals();
@@ -135,11 +129,8 @@ function MealForm({ meal, onDone }: { meal: PlannedMeal; onDone: () => void }) {
     <View style={styles.form}>
       <View>
         <View style={styles.picture}>
-          <RecipePicture recipe={recipe} stock={stock.data ?? []} ratio={3 / 2} />
+          <RecipePicture recipe={recipe} ratio={3 / 2} />
         </View>
-        <AppText variant="title" headingLevel={1} style={styles.title}>
-          {recipe.title}
-        </AppText>
         {conflictsWith(recipe, preferences).map(({ restriction, found }) => (
           <ErrorNote key={restriction}>
             {`Contains ${found}. You told us: ${restriction}.`}

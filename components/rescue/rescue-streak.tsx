@@ -63,7 +63,6 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     alignItems: 'center',
     gap: spacing.md,
-    marginBottom: spacing.xl,
     padding: spacing.lg,
     borderRadius: radius.card,
     backgroundColor: colors.raised,

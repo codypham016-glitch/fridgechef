@@ -97,7 +97,7 @@ test('signing out closes the app and clears the device', async () => {
   const person = await createPerson();
   await fillKitchen(person.id);
   const { page } = await signedIn(person);
-  await page.getByText('Use first').first().waitFor();
+  await page.getByText('Eat me first').first().waitFor();
   await page.waitForFunction(() =>
     Object.keys(localStorage).some((key) => key.startsWith('cache:')),
   );

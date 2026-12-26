@@ -1,7 +1,7 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { useIsFocused, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -16,7 +16,7 @@ import { Touchable } from '@/components/common/touchable';
 import { CookingIngredients } from '@/components/cooking/cooking-ingredients';
 import { FinishCooking } from '@/components/cooking/finish-cooking';
 import { OtherTimers, StepTimer } from '@/components/cooking/timers';
-import { colors, layout, radius, spacing, typography } from '@/constants/theme';
+import { colors, isWeb, layout, radius, rooms, spacing, typography } from '@/constants/theme';
 import { useCooking } from '@/features/cooking/cooking-provider';
 import { ingredientsByStep, usedFood, type StepIngredient } from '@/features/cooking/food';
 import { goToStep, type CookingSession } from '@/features/cooking/session';
@@ -63,12 +63,12 @@ function StartCooking({ id }: { id: string }) {
   }
   const data = recipe.data;
   return (
-    <Screen onBack={close}>
+    <Screen
+      title={data?.title ?? (recipe.data === null ? 'This recipe is gone' : undefined)}
+      onBack={close}
+    >
       {data ? (
         <View style={styles.begin}>
-          <AppText variant="title" headingLevel={1}>
-            {data.title}
-          </AppText>
           <AppText>
             {pluralize(data.steps.length, 'step')}, {formatMinutes(totalMinutes(data))}
           </AppText>
@@ -106,9 +106,7 @@ function StartCooking({ id }: { id: string }) {
           retrying={recipe.isFetching}
         />
       ) : (
-        <AppText variant="title" headingLevel={1}>
-          This recipe is gone
-        </AppText>
+        <Button label="Go to Recipes" href="/recipes" replace />
       )}
     </Screen>
   );
@@ -137,6 +135,23 @@ function Cooking({ session }: { session: CookingSession }) {
     update((current) => goToStep(current, to));
   };
 
+  // Hands full of dough can still reach the arrow keys.
+  const move = useEffectEvent((by: number) => {
+    const to = step + by;
+    if (focused && !done && to >= 0) go(to);
+  });
+  useEffect(() => {
+    if (!isWeb) return;
+    const onKey = ({ key, target, altKey, ctrlKey, metaKey }: KeyboardEvent) => {
+      if (altKey || ctrlKey || metaKey) return;
+      if (target instanceof Element && target.closest('input, textarea, select')) return;
+      if (key === 'ArrowRight') move(1);
+      if (key === 'ArrowLeft') move(-1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   function pause() {
     const timers = session.timers.some((timer) => timer.endsAt !== null);
     toast(timers ? 'Your place is kept, and timers go on' : 'Your place is kept');
@@ -151,9 +166,14 @@ function Cooking({ session }: { session: CookingSession }) {
           <View style={styles.bar}>
             <Button variant="text" onDark label="Pause" onPress={pause} />
             {!done && (
-              <AppText variant="strong" color="white" aria-live="polite">
-                Step {step + 1} of {count}
-              </AppText>
+              <View style={styles.where}>
+                <AppText variant="label" color="forestSoft" headingLevel={1} numberOfLines={1}>
+                  {recipe.title}
+                </AppText>
+                <AppText variant="heading" color="white" aria-live="polite">
+                  Step {step + 1} of {count}
+                </AppText>
+              </View>
             )}
             {!done && !wide ? (
               <Button
@@ -278,9 +298,6 @@ function Step(props: {
 
   return (
     <Appear from="side" style={styles.step}>
-      <AppText variant="label" headingLevel={1}>
-        {recipe.title}
-      </AppText>
       <AppText aria-live="polite" style={styles.instruction}>
         {recipe.steps[step]!.text}
       </AppText>
@@ -333,7 +350,8 @@ function Step(props: {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: colors.paper },
+  page: { flex: 1, backgroundColor: rooms.recipes.floor },
+  where: { flexShrink: 1, alignItems: 'center' },
   begin: { marginTop: spacing.sm, gap: spacing.md },
   row: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg, rowGap: spacing.sm },
   header: { backgroundColor: colors.forest, paddingBottom: spacing.lg },
@@ -363,7 +381,7 @@ const styles = StyleSheet.create({
   listTitle: { marginBottom: spacing.lg },
   step: { gap: spacing.xl },
   /** Large enough to read from the other side of the counter. */
-  instruction: { ...typography.title, fontSize: 26, lineHeight: 36, marginTop: -spacing.md },
+  instruction: { ...typography.title, fontSize: 34, lineHeight: 44 },
   named: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: {
     paddingVertical: spacing.sm,

@@ -118,6 +118,68 @@ test('using food in time cheers up the fridge and starts a streak, and undoing t
   assert.deepEqual(faults, []);
 });
 
+test('a fridge check clears out what is gone, puts it on the list, and can be undone', async () => {
+  const person = await createPerson();
+  await fillKitchen(person.id);
+  const { page, faults } = await signedIn(person);
+  await page.goto(`${APP}/kitchen`);
+  await page.getByRole('link', { name: 'Fridge check' }).click();
+  await page.getByRole('checkbox', { name: /^Eggs/ }).click();
+  await page.getByRole('checkbox', { name: /^Milk/ }).click();
+  await page.getByRole('checkbox', { name: /shopping list/ }).click();
+  await page.getByRole('button', { name: 'Clear them out' }).click();
+  await page.getByText('2 things cleared out').waitFor();
+  const gone = async () =>
+    (await rows('ingredients', person.id))
+      .filter(({ consumed_at }) => consumed_at !== null)
+      .map(({ name }) => name)
+      .sort();
+  assert.deepEqual(await gone(), ['Eggs', 'Milk']);
+  const listed = (await rows('shopping_items', person.id)).map((item) => item.ingredient_name);
+  assert.ok(listed.includes('Eggs') && listed.includes('Milk'));
+
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await page.getByText('2 things back in your kitchen').waitFor();
+  assert.deepEqual(await gone(), []);
+  assert.deepEqual(faults, []);
+});
+
+test('food is moved to the freezer from the box, and leftovers go in the kitchen once', async () => {
+  const person = await createPerson();
+  const { recipeIds } = await fillKitchen(person.id);
+  const { page, faults } = await signedIn(person);
+  await page.getByRole('radio', { name: /^Chicken breast/ }).click();
+  await page.getByRole('button', { name: /^Freeze it/ }).click();
+  await page.getByText('Chicken breast is in the freezer now').waitFor();
+  const chicken = async () =>
+    (await rows('ingredients', person.id)).find(({ name }) => name === 'Chicken breast');
+  assert.equal((await chicken()).storage_location, 'freezer');
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await page.getByRole('radio', { name: /^Chicken breast/ }).waitFor();
+  assert.equal((await chicken()).storage_location, 'refrigerator');
+
+  await page.goto(`${APP}/cooking/${recipeIds[0]}`);
+  await page.getByRole('button', { name: 'Start cooking' }).click();
+  await page.getByText('Step 1 of 4').waitFor();
+  for (const step of [2, 3, 4]) {
+    await page.keyboard.press('ArrowRight');
+    await page.getByText(`Step ${step} of 4`).waitFor();
+  }
+  await page.getByRole('button', { name: 'Finish', exact: true }).click();
+  await page
+    .getByRole('group', { name: 'Any leftovers?' })
+    .getByRole('button', { name: 'More' })
+    .click();
+  await page.getByRole('button', { name: /^(Update my kitchen|Finish)$/ }).dblclick();
+  await page.getByText('Eat me first').first().waitFor();
+  const kept = (await rows('ingredients', person.id)).filter(({ name }) =>
+    name.startsWith('Leftovers: '),
+  );
+  assert.equal(kept.length, 1);
+  assert.equal(kept[0].quantity, 1);
+  assert.deepEqual(faults, []);
+});
+
 test('trying again after a lost answer saves food once', async () => {
   const person = await createPerson();
   const { page, context } = await signedIn(person);

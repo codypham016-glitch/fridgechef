@@ -48,10 +48,7 @@ export default function PlanForMeScreen() {
   const days = weekFrom(start).filter((date) => date >= today);
 
   return (
-    <Screen onBack={close}>
-      <AppText variant="title" headingLevel={1} style={styles.title}>
-        Plan for me
-      </AppText>
+    <Screen title="Plan for me" onBack={close}>
       {days.length === 0 ? (
         <View style={styles.form}>
           <AppText>That week is over.</AppText>
@@ -201,7 +198,6 @@ function PlanForm(props: {
 }
 
 const styles = StyleSheet.create({
-  title: { marginBottom: spacing.lg },
   form: { gap: spacing.xl },
   start: { alignSelf: 'flex-start' },
   actions: {

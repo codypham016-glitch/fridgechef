@@ -44,10 +44,7 @@ export default function AskScreen() {
   const failed = recipe.isError && !recipe.data;
 
   return (
-    <Screen onBack={close}>
-      <AppText variant="title" headingLevel={1} style={styles.title}>
-        Ask a question
-      </AppText>
+    <Screen title="Ask a question" onBack={close}>
       {recipe.data ? (
         <AiGate onDecline={close}>
           <Conversation
@@ -210,7 +207,6 @@ function Answer(props: {
 }
 
 const styles = StyleSheet.create({
-  title: { marginTop: spacing.sm, marginBottom: spacing.xs },
   page: { gap: spacing.xl },
   answers: { gap: spacing.md },
   answer: {

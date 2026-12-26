@@ -41,10 +41,7 @@ export default function WhereToBuyScreen() {
   );
 
   return (
-    <Screen onBack={close}>
-      <AppText variant="title" headingLevel={1} style={styles.title}>
-        Where to buy
-      </AppText>
+    <Screen title="Where to buy" onBack={close}>
       {!known && near}
       {failed.length > 0 ? (
         <ErrorState
@@ -143,7 +140,6 @@ function Names(props: { title: string; note?: string; names: readonly string[] }
 }
 
 const styles = StyleSheet.create({
-  title: { marginTop: spacing.sm, marginBottom: spacing.lg },
   loading: { marginTop: spacing.xl },
   note: { marginTop: spacing.md },
   above: { marginBottom: spacing.md },

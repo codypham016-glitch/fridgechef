@@ -63,7 +63,7 @@ test('a slow server shows that something is loading, and a failure can be tried 
   const person = await createPerson();
   await fillKitchen(person.id);
   const { page, context } = await signedIn(person);
-  await page.getByText('Use first').first().waitFor();
+  await page.getByText('Eat me first').first().waitFor();
   await page.evaluate(() =>
     Object.keys(localStorage)
       .filter((key) => key.startsWith('cache:'))

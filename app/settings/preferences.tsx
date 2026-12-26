@@ -5,7 +5,6 @@ import {
   RestrictionFields,
   TasteFields,
 } from '@/components/account/preference-fields';
-import { AppText } from '@/components/common/app-text';
 import { Button } from '@/components/common/button';
 import { ErrorNote } from '@/components/common/feedback';
 import { Section } from '@/components/common/list';
@@ -41,10 +40,7 @@ export default function PreferencesScreen() {
   });
 
   return (
-    <Screen onBack={close}>
-      <AppText variant="title" headingLevel={1}>
-        Preferences
-      </AppText>
+    <Screen title="Preferences" onBack={close}>
       <Section title="Your household" space="lg">
         <View style={styles.fields}>
           <HouseholdFields {...form} />

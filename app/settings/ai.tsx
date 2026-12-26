@@ -18,10 +18,7 @@ export default function AiSettingsScreen() {
   const close = useClose('/profile');
 
   return (
-    <Screen onBack={close}>
-      <AppText variant="title" headingLevel={1} style={styles.title}>
-        AI features
-      </AppText>
+    <Screen title="AI features" onBack={close}>
       {allowed ? (
         <View style={styles.page}>
           <AppText>
@@ -54,7 +51,6 @@ export default function AiSettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { marginTop: spacing.sm, marginBottom: spacing.lg },
   page: { gap: spacing.lg },
   start: { alignSelf: 'flex-start' },
 });

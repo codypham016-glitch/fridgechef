@@ -61,10 +61,7 @@ const parts: { title: string; lines: string[] }[] = [
 export default function YourDataScreen() {
   const close = useClose('/profile');
   return (
-    <Screen onBack={close}>
-      <AppText variant="title" headingLevel={1} style={styles.title}>
-        Your data
-      </AppText>
+    <Screen title="Your data" onBack={close}>
       {parts.map(({ title, lines }, index) => (
         <Section key={title} title={title} space={index === 0 ? 'none' : 'lg'}>
           <View style={styles.lines}>
@@ -91,7 +88,6 @@ export default function YourDataScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { marginTop: spacing.sm, marginBottom: spacing.md },
   lines: { gap: spacing.md },
   delete: { alignSelf: 'flex-start', marginTop: spacing.lg },
 });

@@ -8,7 +8,7 @@ import { Screen } from '@/components/common/screen';
 import { LessonPicture } from '@/components/lessons/lesson-picture';
 import { TodayLesson } from '@/components/lessons/today-lesson';
 import { lessons } from '@/constants/lessons';
-import { colors, radius, spacing } from '@/constants/theme';
+import { colors, radius } from '@/constants/theme';
 import { byTopic, countDone } from '@/features/lessons/lessons';
 import { useLessonsDone } from '@/features/lessons/queries';
 import { useClose } from '@/hooks/use-close';
@@ -21,10 +21,7 @@ export default function LessonsScreen() {
   const { today } = useNow();
   const done = useLessonsDone();
   return (
-    <Screen onBack={close}>
-      <AppText variant="title" headingLevel={1} style={styles.title}>
-        Cooking lessons
-      </AppText>
+    <Screen title="Cooking lessons" onBack={close}>
       {done.isPending ? (
         <LoadingRows count={6} />
       ) : done.isLoadingError ? (
@@ -79,7 +76,6 @@ export default function LessonsScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { marginTop: spacing.sm, marginBottom: spacing.sm },
   done: {
     width: 26,
     height: 26,

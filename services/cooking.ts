@@ -39,6 +39,25 @@ export async function finishCooking(meal: FinishedMeal): Promise<void> {
   if (error) throw error;
 }
 
+export type CookedMeal = {
+  recipe_id: string | null;
+  feedback: CookingFeedback | null;
+  cooked_at: string;
+};
+
+/** Enough to know what someone cooks again and again. */
+const HISTORY = 200;
+
+export async function fetchCookedMeals(): Promise<CookedMeal[]> {
+  const { data, error } = await getSupabase()
+    .from('cooking_history')
+    .select('recipe_id, feedback, cooked_at')
+    .order('cooked_at', { ascending: false })
+    .limit(HISTORY);
+  if (error) throw error;
+  return data;
+}
+
 export type CookingQuestion = {
   today: DateKey;
   recipe_id: string;

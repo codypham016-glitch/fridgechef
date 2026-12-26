@@ -71,8 +71,8 @@ Our own: the chef, the games, freshness on shelves, honest store comparison and 
 
 ## By screen
 
-**Home.** What to do with your food today: quick ways to add, what to use first, what is past its date,
-and the shopping list. One or two recipes that fit today come first. Coming meals follow. Done so far.
+**Today.** One dish for the next meal with the reasons for it, then the food to eat first and what can be done
+with it, then what is past its date. Coming meals, the lesson, the list and the games follow. Done.
 
 **Kitchen.** Food grouped by place, with search, filters and order. Dated food can be acted on where it
 is listed. Writing, scanning and photos all add food. Done.
@@ -102,10 +102,24 @@ cheapest, from people's own prices, and shows nearby stores with their weekly ad
 Leave room for store integrations by keeping "bought" as its own step between list and kitchen. Don't
 build them in the MVP.
 
+## What people say about kitchen apps
+
+From articles, studies and store reviews read on December 26, 2026. Reddit doesn't open for automated visitors, so
+none of its threads were read, and neither were TikTok videos.
+
+| What comes back again and again                       | What we do about it                                                 |
+| ----------------------------------------------------- | ------------------------------------------------------------------- |
+| Keeping the pantry up to date is where people give up | Fridge check: tap only what is gone, all at once, with undo         |
+| Deciding what to cook is harder than cooking it       | One dish with its reasons, and "Something else"                     |
+| Food is forgotten at the back                         | "Eat me first", with cooking, freezing and using it up right there  |
+| Leftovers are thrown away                             | "Any leftovers?" after cooking puts them in the kitchen with a date |
+| People cook the same few dishes                       | Your usuals, first in Recipes                                       |
+| Apps scold about waste                                | Throwing something away never breaks a streak, and nobody is blamed |
+
 ## Still open
 
-Six dishes of the cookbook and every recipe from AI or a link have no photograph, only drawings. Add one only when it
-is freely licensed and really shows the dish.
+Recipes from AI or a link have no photograph and show a recipe card. Add a photo only when it is freely licensed
+and really shows the dish.
 
 ## What we took from food companies' websites
 

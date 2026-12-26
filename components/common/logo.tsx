@@ -21,7 +21,13 @@ const HOPS = [
 ] as const;
 
 /** The chef and the name beside it. The name is live text, so a new one needs no new drawing. */
-export function Logo({ height }: { height: number }) {
+export function Logo({
+  height,
+  onForest,
+}: {
+  height: number;
+  /** White letters. */ onForest?: boolean;
+}) {
   const size = height * 0.62;
   return (
     <View accessible role="img" aria-label={brand.name} style={styles.row}>
@@ -35,6 +41,7 @@ export function Logo({ height }: { height: number }) {
               allowFontScaling={false}
               style={[
                 styles.letter,
+                onForest && styles.onForest,
                 {
                   fontSize: size,
                   lineHeight: size * 1.2,
@@ -68,4 +75,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start' },
   letters: { flexDirection: 'row' },
   letter: { fontFamily: fonts.display, color: colors.ink },
+  onForest: { color: colors.white },
 });

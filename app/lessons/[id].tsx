@@ -10,7 +10,7 @@ import { ListCard, ListRow, Section } from '@/components/common/list';
 import { Screen } from '@/components/common/screen';
 import { Touchable } from '@/components/common/touchable';
 import { LessonPicture } from '@/components/lessons/lesson-picture';
-import { lessonTopics, type Lesson } from '@/constants/lessons';
+import type { Lesson } from '@/constants/lessons';
 import { colors, MIN_TOUCH_TARGET, radius, spacing } from '@/constants/theme';
 import { useUserId } from '@/features/auth/use-account';
 import { findLesson, practiceFor } from '@/features/lessons/lessons';
@@ -24,16 +24,11 @@ export default function LessonScreen() {
   const close = useClose('/lessons');
   const lesson = findLesson(id);
   return (
-    <Screen onBack={close}>
+    <Screen title={lesson?.title ?? 'There is no such lesson'} summary={lesson?.why} onBack={close}>
       {lesson ? (
         <LessonPage key={lesson.id} lesson={lesson} />
       ) : (
-        <>
-          <AppText variant="title" headingLevel={1}>
-            There is no such lesson
-          </AppText>
-          <Button label="See all lessons" href="/lessons" replace style={styles.start} />
-        </>
+        <Button label="See all lessons" href="/lessons" replace style={styles.start} />
       )}
     </Screen>
   );
@@ -59,21 +54,18 @@ function LessonPage({ lesson }: { lesson: Lesson }) {
       <View style={styles.top}>
         <LessonPicture foods={lesson.foods} size={150} />
         <View style={styles.intro}>
-          <AppText variant="label">{lessonTopics[lesson.topic]}</AppText>
-          <AppText variant="title" headingLevel={1}>
-            {lesson.title}
+          <AppText variant="heading" headingLevel={2}>
+            How to do it
           </AppText>
-          <AppText>{lesson.why}</AppText>
-        </View>
-      </View>
-
-      <View role="list" aria-label="How to do it" style={styles.steps}>
-        {lesson.steps.map((step) => (
-          <View key={step} role="listitem" style={styles.step}>
-            <View aria-hidden style={styles.dot} />
-            <AppText style={styles.stepText}>{step}</AppText>
+          <View role="list" aria-label="How to do it" style={styles.steps}>
+            {lesson.steps.map((step) => (
+              <View key={step} role="listitem" style={styles.step}>
+                <View aria-hidden style={styles.dot} />
+                <AppText style={styles.stepText}>{step}</AppText>
+              </View>
+            ))}
           </View>
-        ))}
+        </View>
       </View>
 
       <View style={styles.tryIt}>
@@ -135,7 +127,7 @@ const styles = StyleSheet.create({
   start: { alignSelf: 'flex-start', marginTop: spacing.xl },
   top: { marginTop: spacing.sm, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xl },
   intro: { flexGrow: 1, flexBasis: 260, flexShrink: 1, gap: spacing.xs },
-  steps: { marginTop: spacing.xl, gap: spacing.lg },
+  steps: { marginTop: spacing.sm, gap: spacing.lg },
   step: { flexDirection: 'row', gap: spacing.md },
   dot: {
     width: 12,

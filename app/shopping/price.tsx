@@ -40,19 +40,11 @@ export default function PriceScreen() {
   const notes = usePriceNotes();
 
   return (
-    <Screen onBack={close}>
+    <Screen title={name || 'Choose something first'} onBack={close}>
       {name === '' ? (
-        <>
-          <AppText variant="title" headingLevel={1} style={styles.title}>
-            Choose something first
-          </AppText>
-          <Button label="Go to Where to buy" href="/shopping/prices" replace style={styles.start} />
-        </>
+        <Button label="Go to Where to buy" href="/shopping/prices" replace style={styles.start} />
       ) : (
         <>
-          <AppText variant="title" headingLevel={1} style={styles.title}>
-            {name}
-          </AppText>
           {notes.isPending ? (
             <LoadingRows count={3} />
           ) : notes.isLoadingError ? (

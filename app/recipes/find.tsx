@@ -52,10 +52,7 @@ export default function FindRecipesScreen() {
   const foods = stock.data && usableFoods(stock.data, today);
 
   return (
-    <Screen onBack={close}>
-      <AppText variant="title" headingLevel={1} style={styles.title}>
-        Find recipes
-      </AppText>
+    <Screen title="Find recipes" onBack={close}>
       {foods ? (
         foods.length === 0 ? (
           <EmptyState message="Add some food first.">
@@ -201,7 +198,6 @@ function WishForm(props: { foods: readonly StockItem[]; today: DateKey; onCancel
 }
 
 const styles = StyleSheet.create({
-  title: { marginBottom: spacing.lg },
   form: { gap: spacing.xl },
   actions: {
     flexDirection: 'row',
