@@ -375,7 +375,7 @@ test('someone describes their own kitchen, and food and recipes follow it', asyn
     .eq('id', recipeIds[0]);
   const { page, faults } = await signedIn(person);
   await page.goto(`${APP}/kitchen`);
-  await page.getByRole('link', { name: /Make this your kitchen/ }).click();
+  await page.getByRole('button', { name: 'Set up my kitchen' }).click();
   await page.getByRole('checkbox', { name: 'Stovetop' }).click();
   await page.getByRole('checkbox', { name: 'Honey' }).click();
   await page.getByLabel('In the freezer').fill('Garage freezer');

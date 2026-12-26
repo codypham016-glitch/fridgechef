@@ -19,7 +19,7 @@ export function TodayEaten({ today }: { today: DateKey }) {
     <Section
       title="Eaten today"
       space="none"
-      aside={<Button variant="text" label="My day" subject="what I ate" href="/diary" />}
+      aside={<Button variant="text" label="What I ate" href="/diary" />}
     >
       <DayBlock>
         {entries.length > 0 ? (
